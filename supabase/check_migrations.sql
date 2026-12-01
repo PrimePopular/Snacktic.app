@@ -26,4 +26,5 @@ select
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ads' and column_name = 'video_url') as "033 ads video",
   to_regclass('public.reward_categories') is not null                                                  as "034 rewards expansion",
   to_regclass('public.find_friend_scan_log') is not null                                               as "035 friend scan log",
-  to_regclass('public.event_views') is not null                                                        as "036 event points";
+  to_regclass('public.event_views') is not null                                                        as "036 event points",
+  to_regclass('public.game_art') is not null                                                           as "037 game pictures";

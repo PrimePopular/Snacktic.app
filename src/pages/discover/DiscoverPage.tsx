@@ -250,7 +250,7 @@ export default function DiscoverPage() {
     <>
       <PageHeader tone="rose" title="Discover" description="Events, places to visit, shops, announcements and news around campus." />
 
-      <div className="segmented discover-tabs" role="group" aria-label="Discover sections">
+      <div className="segmented discover-tabs" role="group" aria-label="Discover sections" data-tour="discover-tabs">
         {tabs.map((t) => (
           <button key={t.id} type="button" aria-pressed={section === t.id} onClick={() => setSection(t.id)}>
             {t.label}

@@ -3,6 +3,9 @@ import { AdCard, useRotatedAds, weaveAds } from '../../features/ads';
 import { CrossEvent } from '../../features/events';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
+import { useGameArt } from '../../features/gameart';
+import { CardArt } from '../../features/feed';
+import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
 import { Button, Card, PageHeader } from '../../shared/components';
 import './games.css';
@@ -21,6 +24,7 @@ export default function GamesPage() {
   const activeEvents = specialEvents.filter((event) => isEventActive(event));
   const findFriend = useLiveFindFriend();
   const ads = useRotatedAds('games');
+  const art = useGameArt();
 
   return (
     <>
@@ -28,7 +32,7 @@ export default function GamesPage() {
 
       <section className="games-section" aria-labelledby="classic-heading">
         <h2 id="classic-heading">Classic games</h2>
-        <ul className="slot-grid">
+        <ul className="slot-grid" data-tour="game-grid">
           {weaveAds(classicSlots, ads).map((entry) => {
             if (entry.kind === 'ad') {
               return (
@@ -43,11 +47,13 @@ export default function GamesPage() {
               <li key={slot}>
                 {game ? (
                   <Card as="article" className="slot-card slot-card--compact">
+                    <div className="slot-card__art">{art[game.id] ? <img src={pictureUrl(art[game.id])} alt="" loading="lazy" decoding="async" /> : <CardArt />}</div>
                     <h3>{game.title}</h3>
                     <Button to={`/games/${game.id}`}>Play</Button>
                   </Card>
                 ) : (
                   <div className="slot-card slot-card--empty slot-card--compact">
+                    <div className="slot-card__art slot-card__art--empty" aria-hidden="true" />
                     <h3>{plannedName}</h3>
                     <p className="text-secondary text-small">Coming soon</p>
                   </div>

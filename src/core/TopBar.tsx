@@ -52,7 +52,7 @@ export function TopBar() {
         <ShareButton />
         <NotificationsBell />
         {balance !== null && (
-          <Link to="/rewards" className="points-chip" aria-label={`${balance} Crumb Points. Open Rewards`}>
+          <Link to="/rewards" className="points-chip" data-tour="points" aria-label={`${balance} Crumb Points. Open Rewards`}>
             <span className="points-chip__coin" aria-hidden="true" />
             {balance.toLocaleString()}
           </Link>

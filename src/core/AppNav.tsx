@@ -8,7 +8,7 @@ export function AppNav() {
   const path = useRoutePath();
 
   return (
-    <nav className="app-nav" aria-label="Main">
+    <nav className="app-nav" aria-label="Main" data-tour="nav">
       <div className="app-nav__brand">
         <Logo size={36} tone="light" />
       </div>
@@ -18,6 +18,7 @@ export function AppNav() {
             <Link
               to={item.path}
               className="app-nav__link"
+              data-tour={`tab-${item.id}`}
               aria-current={isActive(item, path) ? 'page' : undefined}
             >
               <span className="app-nav__icon">

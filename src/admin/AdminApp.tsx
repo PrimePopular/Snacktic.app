@@ -22,6 +22,7 @@ import { NewsAdminPage } from './pages/NewsAdminPage';
 import { PointsAdminPage } from './pages/PointsAdminPage';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { CrossMixPage } from './pages/CrossMixPage';
+import { GameArtPage } from './pages/GameArtPage';
 import { TreasureAdminPage } from './pages/TreasureAdminPage';
 import { RewardsAdminPage } from './pages/RewardsAdminPage';
 import { ShareLinkPage } from './pages/ShareLinkPage';
@@ -39,7 +40,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'games';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -65,6 +66,7 @@ interface Section {
 const sections: Section[] = [
   { id: 'announcements', label: 'Announcements', group: 'Content' },
   { id: 'billboards', label: 'Billboards', group: 'Content' },
+  { id: 'gameart', label: 'Game pictures', group: 'Content' },
   { id: 'news', label: 'News', group: 'Content' },
   { id: 'events', label: 'Events', group: 'Content' },
   { id: 'places', label: 'Places', group: 'Content' },
@@ -153,6 +155,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'games' && owner && <GamesAdminPage />}
       {tab === 'announcements' && <AnnouncementsPage />}
       {tab === 'billboards' && <BillboardsAdminPage />}
+      {tab === 'gameart' && <GameArtPage />}
       {tab === 'news' && <NewsAdminPage />}
       {tab === 'events' && <EventsPage />}
       {tab === 'places' && <PlacesPage />}

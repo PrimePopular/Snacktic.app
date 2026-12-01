@@ -82,7 +82,7 @@ export function PublicRewards({ focusId }: { focusId?: string }) {
       {items.length === 0 ? (
         <EmptyState title={tab === 'digital' ? 'No digital rewards yet' : 'No items yet'}>New things are added by the Snacktic team. Check back soon.</EmptyState>
       ) : (
-        <ul className="reward-grid">
+        <ul className="reward-grid" data-tour="reward-grid">
           {items.map((reward) => (
             <li key={reward.id}>
               <RewardCard reward={reward} balance={null} eligible={false} claimed={false} onGet={setOpen} onOpen={setOpen} />

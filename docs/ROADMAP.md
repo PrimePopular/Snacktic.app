@@ -201,3 +201,10 @@ Run `supabase/033_ads_video.sql`, `034_rewards_expansion.sql` and `035_friend_sc
 Run `supabase/036_event_points.sql`, then `check_migrations.sql`.
 - **News is no longer on Home.** It lives only in its own News tab in Discover (shown once stories exist), plus its page in Admin.
 - **Crumb Points for looking at an event.** In Admin, Events, each event has "Crumb Points for looking at this event" (0 means none, up to 50). A signed-in student who opens the event and keeps it open for the set time earns those points once. The time is set in Admin, Points and limits (starts at 3 seconds). The amount is not shown in advance; after earning, a small "+N Crumb Points" note appears. The server runs the clock and there is a limit of 20 event rewards a day per student.
+
+## Update 034
+Run `supabase/037_game_art.sql`, then `check_migrations.sql`.
+- **Interactive guided tour** replaces the slide tour. A guide (a smiling cookie that pops out and waves) takes the person through the real app: it moves to a screen, dims everything except one part, and explains it in typed-out text. On some steps the person taps the lit-up button themselves (Games, Rewards, Discover). A bold orange "Sign up free" button stays on screen the whole time and is always optional. Next and Skip still wait two seconds on each step. The last step offers Sign up, Sign up with Google, or Maybe later. Reopen it from Profile or Support. The lit-up parts come from `data-tour` marks in the app (nav, game grid, reward grid, Discover tabs).
+- **Game pictures.** Admin, Game pictures: upload one picture per game. Every game card on the Games page now has the same picture shape (empty slots too), so the grid is even.
+- **Crunchy sound.** Every tap on a button, tab or link makes a short cookie-bite sound. The sound switch in Profile turns it off. Add `data-silent` to anything that should stay quiet.
+- **Game developer guide:** `docs/ADDING_A_GAME.md` (also as a Word file) says what a game must be, how it reports a result, what to hand over, and what Snacktic does for the game (points, accounts, Daily Challenge limits, anti-cheat).

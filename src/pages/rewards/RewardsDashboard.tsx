@@ -272,7 +272,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
                 <h2 className="market-heading">More to get</h2>
               </section>
             )}
-          <ul className="reward-grid">
+          <ul className="reward-grid" data-tour="reward-grid">
             {shown.map((slot) =>
               slot.kind === 'ad' ? (
                 <li key={slot.key} className="reward-grid__ad">

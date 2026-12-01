@@ -60,3 +60,10 @@
 .slot-card--compact { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .slot-card--compact h3 { margin: 0; }
 .game-result__taunt { margin: 0; font-weight: 700; font-style: italic; color: var(--color-chocolate); }
+
+/* Every game card has the same picture shape, so the grid is even. */
+.slot-card__art { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: #ffe0c2; margin-bottom: var(--space-3); display: grid; place-items: center; }
+.slot-card__art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slot-card__art--empty { background: repeating-linear-gradient(135deg, #f6e9d6, #f6e9d6 10px, #efe0c9 10px, #efe0c9 20px); }
+.slot-card--compact { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 0; }
+.slot-card--compact .slot-card__art { grid-column: 1 / -1; }

@@ -8,9 +8,11 @@ export interface RewardSettings {
   dailyLogin: number[];
   /** How many seconds a student must keep an event open to earn its points. */
   eventViewSeconds: number;
+  /** Crumb Points for each finished part of the app tour (paid once per part). */
+  tourStepPoints: number;
 }
 
-export const DEFAULT_REWARD_SETTINGS: RewardSettings = { signupBonus: 10, dailyLogin: [5, 8, 10, 12, 15, 20, 30], eventViewSeconds: 3 };
+export const DEFAULT_REWARD_SETTINGS: RewardSettings = { signupBonus: 10, dailyLogin: [5, 8, 10, 12, 15, 20, 30], eventViewSeconds: 3, tourStepPoints: 1 };
 
 let cached: RewardSettings | null = null;
 
@@ -20,11 +22,12 @@ export async function getRewardSettings(force = false): Promise<RewardSettings> 
   if (!supabase) return DEFAULT_REWARD_SETTINGS;
   try {
     // The seconds column arrives with supabase/036; read without it if that has not been run.
-    let res = await supabase.from('reward_settings').select('signup_bonus, daily_login, event_view_seconds').limit(1).maybeSingle();
+    let res = await supabase.from('reward_settings').select('signup_bonus, daily_login, event_view_seconds, tour_step_points').limit(1).maybeSingle();
+    if (res.error) res = await supabase.from('reward_settings').select('signup_bonus, daily_login, event_view_seconds').limit(1).maybeSingle();
     if (res.error) res = await supabase.from('reward_settings').select('signup_bonus, daily_login').limit(1).maybeSingle();
     if (res.error || !res.data) return DEFAULT_REWARD_SETTINGS;
-    const row = res.data as { signup_bonus: number; daily_login: number[]; event_view_seconds?: number };
-    cached = { signupBonus: row.signup_bonus, dailyLogin: row.daily_login.length === 7 ? row.daily_login : DEFAULT_REWARD_SETTINGS.dailyLogin, eventViewSeconds: row.event_view_seconds ?? 3 };
+    const row = res.data as { signup_bonus: number; daily_login: number[]; event_view_seconds?: number; tour_step_points?: number };
+    cached = { signupBonus: row.signup_bonus, dailyLogin: row.daily_login.length === 7 ? row.daily_login : DEFAULT_REWARD_SETTINGS.dailyLogin, eventViewSeconds: row.event_view_seconds ?? 3, tourStepPoints: row.tour_step_points ?? 1 };
     return cached;
   } catch {
     return DEFAULT_REWARD_SETTINGS;
@@ -34,9 +37,18 @@ export async function getRewardSettings(force = false): Promise<RewardSettings> 
 /** Owner only. */
 export async function saveRewardSettings(input: RewardSettings): Promise<void> {
   if (!supabase) throw new Error('The database is not connected yet.');
-  let { error } = await supabase.from('reward_settings').update({ signup_bonus: input.signupBonus, daily_login: input.dailyLogin, event_view_seconds: input.eventViewSeconds }).eq('id', true);
-  // Before supabase/036 there is no seconds column: save the rest.
-  if (error && /event_view_seconds/.test(error.message)) ({ error } = await supabase.from('reward_settings').update({ signup_bonus: input.signupBonus, daily_login: input.dailyLogin }).eq('id', true));
+  // Newer columns arrive with later database updates: save as much as the database knows about.
+  const base = { signup_bonus: input.signupBonus, daily_login: input.dailyLogin };
+  const attempts: Record<string, unknown>[] = [
+    { ...base, event_view_seconds: input.eventViewSeconds, tour_step_points: input.tourStepPoints },
+    { ...base, event_view_seconds: input.eventViewSeconds },
+    base,
+  ];
+  let error: { message: string } | null = null;
+  for (const values of attempts) {
+    ({ error } = await supabase.from('reward_settings').update(values).eq('id', true));
+    if (!error || !/event_view_seconds|tour_step_points/.test(error.message)) break;
+  }
   if (error) throw new Error(error.message);
   cached = input;
 }

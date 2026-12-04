@@ -1,22 +1,34 @@
-/* The guided tour: a dimmed screen with one lit-up part, a guide, and typed-out text. */
-.tour { position: fixed; inset: 0; z-index: 3000; }
+/* The guided tour: a dimmed screen with one lit-up part, a guide with eyes, and typed-out text. */
+/* The tour layer itself lets taps through. Only the dimmed areas, the guide's bubble and the buttons catch taps, so the lit-up part stays tappable. */
+.tour { position: fixed; inset: 0; z-index: 3000; pointer-events: none; }
+.tour-dim, .tour-shield, .tour-bubble, .tour-signup-pill { pointer-events: auto; }
 .tour-dim { position: fixed; background: rgba(53, 35, 31, 0.78); transition: top 0.45s ease, left 0.45s ease, right 0.45s ease, bottom 0.45s ease, width 0.45s ease, height 0.45s ease; }
 .tour-dim--full { inset: 0; }
 .tour-ring { position: fixed; border-radius: 18px; border: 3px solid var(--color-orange); box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.35); pointer-events: none; transition: top 0.45s ease, left 0.45s ease, width 0.45s ease, height 0.45s ease; animation: tour-pulse 1.4s ease-in-out infinite; }
 .tour-ring--tap { animation-duration: 0.9s; }
+.tour-ring--nudge { animation: tour-nudge 0.5s ease 2; }
 @keyframes tour-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.35); } 50% { box-shadow: 0 0 0 12px rgba(255, 138, 61, 0.12); } }
+@keyframes tour-nudge { 0%, 100% { box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.5); } 50% { box-shadow: 0 0 0 18px rgba(255, 138, 61, 0.35); } }
 .tour-shield { position: fixed; background: transparent; }
 .tour-signup-pill { position: fixed; z-index: 3002; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 12px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--color-orange); color: var(--color-chocolate); font: inherit; font-weight: 900; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); cursor: pointer; }
 
-.tour-bubble { position: fixed; z-index: 3001; left: 50%; transform: translateX(-50%); width: min(26rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 24px; background: var(--color-cream); color: var(--color-chocolate); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); animation: tour-rise 0.35s ease both; }
-.tour-bubble--bottom { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
-.tour-bubble--top { top: calc(env(safe-area-inset-top, 0px) + 56px); }
+.tour-bubble { position: fixed; z-index: 3001; left: 50%; transform: translateX(-50%); width: min(26rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-radius: 24px; background: var(--color-cream); color: var(--color-chocolate); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); animation: tour-rise 0.35s ease both; }
+.tour-bubble--bottom { bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
+.tour-bubble--top { top: calc(env(safe-area-inset-top, 0px) + 60px); }
 .tour-bubble--center { top: 50%; transform: translate(-50%, -50%); }
 @keyframes tour-rise { from { opacity: 0; margin-top: 14px; } to { opacity: 1; margin-top: 0; } }
+/* On a wide screen the guide sits in a corner, away from what it explains. */
+@media (min-width: 900px) {
+  .tour-bubble--bottom { left: auto; right: 28px; bottom: 28px; transform: none; }
+  .tour-bubble--top { left: auto; right: 28px; top: 84px; transform: none; }
+}
 .tour-bubble__head { display: flex; align-items: center; gap: var(--space-3); }
-.tour-bubble__head h2 { margin: 0; font-size: 1.25rem; }
+.tour-bubble__head h2 { margin: 0; font-size: 1.2rem; }
 .tour-bubble__count { margin: 2px 0 0; font-size: var(--text-xs); color: var(--text-secondary); }
-.tour-bubble__text { margin: 0; min-height: 3.2em; font-size: 1.02rem; line-height: 1.5; }
+/* The full text is laid out invisibly so the bubble keeps its size while the typed text fills in. */
+.tour-bubble__text { position: relative; margin: 0; font-size: 1rem; line-height: 1.45; }
+.tour-bubble__ghost { display: block; visibility: hidden; }
+.tour-bubble__typed { position: absolute; inset: 0; }
 .tour-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -2px; background: var(--color-chocolate); animation: tour-blink 0.7s steps(1) infinite; }
 @keyframes tour-blink { 50% { opacity: 0; } }
 .tour-final { display: grid; gap: var(--space-2); }
@@ -24,20 +36,52 @@
 .tour__hold { height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .tour__hold-fill { display: block; height: 100%; width: 0; background: var(--color-orange); animation-name: tour-hold; animation-timing-function: linear; animation-fill-mode: forwards; }
 @keyframes tour-hold { from { width: 0; } to { width: 100%; } }
-.tour__small { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 
-/* The guide */
-.mascot { flex: none; overflow: visible; }
-.mascot__arm { transform-origin: 88px 58px; }
-.mascot--wave .mascot__arm { animation: mascot-wave 1.1s ease-in-out infinite; }
-.mascot__eyes { transform-origin: 58px 62px; animation: mascot-blink 4s infinite; }
+/* Points note */
+.tour-toast { position: fixed; z-index: 3003; top: calc(env(safe-area-inset-top, 0px) + 64px); left: 50%; transform: translateX(-50%); margin: 0; padding: 10px 18px; border-radius: 999px; background: var(--color-chocolate); color: var(--color-cream); font-weight: 800; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); animation: tour-toast 2.6s ease both; pointer-events: none; text-align: center; }
+.tour-toast--global { top: auto; bottom: 6.25rem; animation-duration: 4.5s; }
+@keyframes tour-toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); } 10%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px) scale(0.98); } }
+
+/* The guide: the real Snacktic cookie with a pair of eyes that look around. */
+.mascot { position: relative; display: inline-block; flex: none; }
+.mascot__cookie { position: absolute; inset: 0; mix-blend-mode: multiply; background: url('/images/logo-mark.png') no-repeat; background-size: 127% auto; background-position: 0% 77%; filter: drop-shadow(0 3px 4px rgba(53, 35, 31, 0.3));
+  /* The logo file has a little "1" badge beside the cookie. Cut it out so only the cookie shows. */
+  -webkit-mask-image: radial-gradient(circle at 91% 7%, transparent 0 19%, #000 19.5%); mask-image: radial-gradient(circle at 91% 7%, transparent 0 19%, #000 19.5%); }
+.mascot__eye { position: absolute; width: 23%; height: 27%; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--color-chocolate); border-radius: 50%; background: #fff; animation: mascot-blink 4.5s infinite; }
+.mascot__eye--left { left: 24%; top: 38%; }
+.mascot__eye--right { left: 50%; top: 35%; }
+.mascot__pupil { width: 50%; height: 50%; border-radius: 50%; background: var(--color-chocolate); transition: transform 0.25s ease; }
+.mascot--idle, .mascot--hop { animation: mascot-float 3s ease-in-out infinite; }
+.mascot--hop { animation: mascot-hop 0.6s ease-out 1, mascot-float 3s ease-in-out 0.6s infinite; }
+.mascot--shake { animation: mascot-shake 0.55s ease 1; }
+.mascot--cheer { animation: mascot-cheer 0.8s ease-out 1, mascot-float 3s ease-in-out 0.8s infinite; }
 .mascot--burst { animation: mascot-burst 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-@keyframes mascot-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
-@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-@keyframes mascot-burst { 0% { transform: scale(0) rotate(-25deg); } 100% { transform: scale(1) rotate(0deg); } }
+@keyframes mascot-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes mascot-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-16px) scale(0.95, 1.08); } 60% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes mascot-shake { 0%, 100% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-8px) rotate(-8deg); } 40% { transform: translateX(8px) rotate(8deg); } 60% { transform: translateX(-6px) rotate(-5deg); } 80% { transform: translateX(6px) rotate(5deg); } }
+@keyframes mascot-cheer { 0% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-18px) rotate(-12deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-12px) rotate(12deg); } 100% { transform: translateY(0) rotate(0deg); } }
+@keyframes mascot-burst { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0deg); } }
+@keyframes mascot-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+
+/* Install help */
+.install-step { display: grid; gap: var(--space-2); }
+.install-step__list { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; font-size: var(--text-sm); }
+.install-step__done { margin: 0; font-weight: 800; }
+.install-arrow { position: fixed; z-index: 3004; padding: 8px 14px; border-radius: 999px; background: var(--color-orange); color: var(--color-chocolate); font-weight: 900; font-size: var(--text-sm); pointer-events: none; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.install-arrow::after { content: ''; position: absolute; left: 50%; margin-left: -9px; border: 9px solid transparent; }
+.install-arrow--bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); left: 50%; transform: translateX(-50%); animation: arrow-down 0.9s ease-in-out infinite; }
+.install-arrow--bottom::after { top: 100%; border-top-color: var(--color-orange); }
+.install-arrow--top { top: calc(env(safe-area-inset-top, 0px) + 8px); right: 56px; animation: arrow-up 0.9s ease-in-out infinite; }
+.install-arrow--top::after { bottom: 100%; left: auto; right: 12px; margin-left: 0; border-bottom-color: var(--color-orange); }
+@keyframes arrow-down { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+@keyframes arrow-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .mascot--wave .mascot__arm, .mascot__eyes, .mascot--burst, .tour-ring, .tour-caret, .tour-bubble { animation: none; }
-  .tour-dim, .tour-ring { transition: none; }
+  .mascot, .mascot__eye, .tour-ring, .tour-caret, .tour-bubble, .install-arrow, .tour-toast { animation: none; }
+  .tour-dim, .tour-ring, .mascot__pupil { transition: none; }
+  .tour-toast { opacity: 1; }
 }
 
 .help-tour { margin-top: var(--space-5); }
+body[data-tour-open] .ad-slot { display: none; }
+[data-tour] { scroll-margin-top: 80px; }

@@ -57,48 +57,10 @@ export function playChime(): void {
 }
 
 /** A short tap. */
-let lastCrunch = 0;
-
-/** A short burst of filtered noise that fades fast: the building block of the crunch. */
-function noiseBurst(ctx: AudioContext, delay: number, length: number, frequency: number, q: number, volume: number): void {
-  const frames = Math.max(1, Math.floor(ctx.sampleRate * length));
-  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = frequency;
-  filter.Q.value = q;
-  const gain = ctx.createGain();
-  const start = ctx.currentTime + delay;
-  gain.gain.setValueAtTime(volume, start);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  source.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  source.start(start);
-}
-
-/**
- * The button sound: a short, crunchy bite, like a cookie. Two quick bursts of noise and a soft low thump. It follows the same
- * switch as every other sound (Profile). Rapid taps are thinned out (and a card tap that also calls playTap makes only one sound).
- */
-export function playCrunch(): void {
-  const now = Date.now();
-  if (now - lastCrunch < 220) return;
-  lastCrunch = now;
+export function playTap(): void {
   const ctx = audio();
   if (!ctx) return;
-  noiseBurst(ctx, 0, 0.05, 2600, 1.2, 0.2);
-  noiseBurst(ctx, 0.035, 0.07, 1500, 0.9, 0.16);
-  note(ctx, 140, 0, 0.06, 'triangle', 0.1);
-}
-
-/** The old name for the button sound. Every tap sound is now the crunch. */
-export function playTap(): void {
-  playCrunch();
+  note(ctx, 520, 0, 0.07, 'triangle', 0.12);
 }
 
 /** A bright coin sound, for earning, sending or spending points. */

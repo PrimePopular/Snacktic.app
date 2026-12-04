@@ -208,3 +208,14 @@ Run `supabase/037_game_art.sql`, then `check_migrations.sql`.
 - **Game pictures.** Admin, Game pictures: upload one picture per game. Every game card on the Games page now has the same picture shape (empty slots too), so the grid is even.
 - **Crunchy sound.** Every tap on a button, tab or link makes a short cookie-bite sound. The sound switch in Profile turns it off. Add `data-silent` to anything that should stay quiet.
 - **Game developer guide:** `docs/ADDING_A_GAME.md` (also as a Word file) says what a game must be, how it reports a result, what to hand over, and what Snacktic does for the game (points, accounts, Daily Challenge limits, anti-cheat).
+
+## Update 035 (fixes after testing the tour on a phone)
+Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
+- **The click sound is gone.** Every tap no longer makes a sound. (The soft tap on some cards and the coin sound for points stay, and the Profile switch still turns sounds off.) If you want a click sound later, send a short sound file and it can be added, off by default.
+- **The giant cookie on the Games page is fixed.** The picture box on game cards was not positioned, so the card art spread over the whole page.
+- **The tour's tap steps work.** The tour layer was covering the lit-up button and eating your tap. Now only the dimmed area catches taps, and tapping there makes the guide react ("Not there!") instead of doing nothing. On "tap it yourself" steps there is no Next button; after a few seconds "Can't find it? Take me there" appears.
+- **The guide no longer covers what it explains.** It sits at the other end of the screen, a tall list is only lit up as far as fits above it, and on a wide screen it sits in a corner. Ads are hidden from the lists while the tour runs, so the Rewards step shows real rewards.
+- **The guide is the real Snacktic cookie** (not a drawn one) with a pair of eyes that look at what it points at, or where you last touched. It floats, hops on each new step, shakes its head on a wrong tap and cheers when you earn points.
+- **Points for the tour.** Each part you finish earns 1 Crumb Point (you can change it in Admin, Points and limits), once per account. Visitors' points are saved on their phone and collected as soon as they sign up. A small note shows each point as it is earned.
+- **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
+- **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.

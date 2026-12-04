@@ -1,0 +1,35 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '../authentication';
+import { claimTourSteps, clearDone, loadDone } from './tourPoints';
+
+/**
+ * Invisible, except for one thank-you note. A visitor who did the tour before signing up has points saved on their phone. As soon
+ * as they are signed in, they are collected, and a small note says so.
+ */
+export function TourClaimer() {
+  const { status } = useAuth();
+  const [earned, setEarned] = useState(0);
+
+  useEffect(() => {
+    if (status !== 'signed-in') return;
+    const steps = loadDone();
+    if (steps.length === 0) return;
+    let active = true;
+    void claimTourSteps(steps).then((points) => {
+      clearDone();
+      if (!active || points <= 0) return;
+      setEarned(points);
+      window.setTimeout(() => setEarned(0), 4500);
+    });
+    return () => {
+      active = false;
+    };
+  }, [status]);
+
+  if (earned <= 0) return null;
+  return (
+    <p className="tour-toast tour-toast--global" role="status">
+      You earned {earned} Crumb {earned === 1 ? 'Point' : 'Points'} for the tour
+    </p>
+  );
+}

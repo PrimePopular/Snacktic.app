@@ -19,14 +19,26 @@ interface FormState {
   title: string;
   body: string;
   link: string;
+  /** A phone number. The ad's button opens WhatsApp with a message ready, so the owner never builds the link by hand. */
+  whatsapp: string;
   video: string;
   points: string;
   endDate: string;
   published: boolean;
 }
 
-const emptyForm: FormState = { advertiser: '', title: '', body: '', link: '', video: '', points: '1', endDate: '', published: true };
-type Errors = { title?: string; link?: string; video?: string; points?: string };
+/** A phone number as WhatsApp wants it: digits only, with the country code. Nigerian numbers starting with 0 get 234. Null if it is not a number. */
+function toWhatsAppNumber(input: string): string | null {
+  const digits = input.replace(/\D/g, '');
+  if (digits.startsWith('234') && digits.length === 13) return digits;
+  if (digits.startsWith('0') && digits.length === 11) return `234${digits.slice(1)}`;
+  if (digits.length === 10 && !digits.startsWith('0')) return `234${digits}`;
+  if (digits.length >= 11 && digits.length <= 15 && !digits.startsWith('0')) return digits;
+  return null;
+}
+
+const emptyForm: FormState = { advertiser: '', title: '', body: '', link: '', whatsapp: '', video: '', points: '1', endDate: '', published: true };
+type Errors = { title?: string; link?: string; whatsapp?: string; video?: string; points?: string };
 
 /** yyyy-mm-dd of a stored time, in the admin's own time zone. */
 function toDateInput(iso: string | null): string {
@@ -78,7 +90,9 @@ export function AdsPage() {
         advertiser: target.advertiser,
         title: target.title,
         body: target.body,
-        link: target.link,
+        // A WhatsApp link made from a number is shown as the number again.
+        link: /^https:\/\/wa\.me\/\d+/.test(target.link) ? '' : target.link,
+        whatsapp: (target.link.match(/^https:\/\/wa\.me\/(\d+)/) ?? [])[1] ?? '',
         video: target.videoUrl ?? '',
         points: String(target.points),
         endDate: toDateInput(target.endsAt),
@@ -111,6 +125,7 @@ export function AdsPage() {
     const points = Number(form.points);
     if (title.length < 1 || title.length > 120) next.title = 'Enter a title (up to 120 characters).';
     if (form.link.trim() && !safeLink(form.link)) next.link = 'Enter a full link that starts with https://';
+    if (form.whatsapp.trim() && !toWhatsAppNumber(form.whatsapp)) next.whatsapp = 'Enter a phone number, for example 0803 123 4567.';
     if (form.video.trim() && !safeLink(form.video)) next.video = 'Enter a full video link that starts with https://';
     if (!Number.isInteger(points) || points < 0 || points > 5) next.points = 'Enter a whole number from 0 to 5.';
     setErrors(next);
@@ -121,7 +136,8 @@ export function AdsPage() {
       title,
       body: form.body,
       imagePath: picture.imagePath,
-      link: form.link,
+      // A WhatsApp number wins over a link: the button opens a chat with a message ready.
+      link: form.whatsapp.trim() ? `https://wa.me/${toWhatsAppNumber(form.whatsapp)}?text=${encodeURIComponent(`Hi, I saw your ad "${form.title.trim()}" on Snacktic.`)}` : form.link,
       // Only sent when there is a video, or when an existing video is removed.
       ...(form.video.trim() ? { videoUrl: form.video.trim() } : editing !== 'new' && editing?.videoUrl ? { videoUrl: null } : {}),
       points,
@@ -144,6 +160,7 @@ export function AdsPage() {
           <TextField label="Advertiser" value={form.advertiser} onChange={(e) => setForm({ ...form, advertiser: e.target.value })} maxLength={80} hint="Optional. Who is paying for it." />
           <TextField label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} maxLength={120} />
           <TextAreaField label="Message" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} hint="Optional. Keep it short (up to 400 characters)." maxLength={400} />
+          <TextField label="WhatsApp number" type="tel" inputMode="tel" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} error={errors.whatsapp} hint="Optional. Type the number, like 0803 123 4567. The ad's button opens WhatsApp with a message ready. No link to build by hand. If you fill this, the link below is ignored." />
           <TextField label="Video link" type="url" inputMode="url" value={form.video} onChange={(e) => setForm({ ...form, video: e.target.value })} error={errors.video} hint="Optional. A YouTube link (opens in YouTube) or a direct .mp4 link (plays right here in the ad)." />
           <TextField label="Link" type="url" inputMode="url" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} error={errors.link} hint="Optional. A website or WhatsApp link the button opens." />
           <TextField label="Crumb Points for seeing it" type="number" inputMode="numeric" min={0} max={5} step={1} value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} error={errors.points} hint="0 to 5. Each student earns this once per ad." />

@@ -41,6 +41,20 @@ function subscribe(callback: () => void): () => void {
 
 const snapshot = () => (installed ? 'installed' : offer ? 'offer' : 'none');
 
+/** What the browser can do about installing: already installed, a one-tap install is on offer, or neither. */
+export function useInstallState(): 'installed' | 'offer' | 'none' {
+  return useSyncExternalStore(subscribe, snapshot, () => 'none');
+}
+
+/** Shows the browser's own install question. Only works when useInstallState() is 'offer'. */
+export async function runInstall(): Promise<void> {
+  if (!offer) return;
+  await offer.prompt();
+  await offer.userChoice;
+  offer = null;
+  notify();
+}
+
 /** A card that helps the student put Snacktic on their home screen. Shows nothing when it cannot help. */
 export function InstallCard() {
   const state = useSyncExternalStore(subscribe, snapshot, () => 'none');

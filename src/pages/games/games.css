@@ -67,3 +67,5 @@
 .slot-card__art--empty { background: repeating-linear-gradient(135deg, #f6e9d6, #f6e9d6 10px, #efe0c9 10px, #efe0c9 20px); }
 .slot-card--compact { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 0; }
 .slot-card--compact .slot-card__art { grid-column: 1 / -1; }
+
+.slot-card__art { position: relative; }

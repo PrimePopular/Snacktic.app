@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { claimTourSteps, markDone } from './tourPoints';
 import { GoogleButton, useAuth, useSignupBonus } from '../authentication';
 import { navigate, useRoutePath } from '../../core/router';
-import { InstallCard } from '../../pwa/install';
 import { playTap } from '../../services/sound';
+import { InstallStep } from './InstallStep';
 import { Mascot } from './Mascot';
+import type { MascotMood } from './Mascot';
 import { tourSteps } from './tourSteps';
 import './onboarding.css';
 
@@ -12,6 +14,7 @@ const SEEN_KEY = 'snacktic.tourSeen';
 const OPEN_EVENT = 'snacktic:open-tour';
 /** People skip past guides without reading, so Next and Skip wait this long on every step. */
 const HOLD_MS = 2000;
+const NAV_ROOM = 96;
 
 function hasSeen(): boolean {
   try {
@@ -43,20 +46,22 @@ interface Box {
 
 const PAD = 8;
 
-function measure(el: HTMLElement): Box {
+/** The lit-up area for a part of the screen. A tall part is cut short so the guide never covers what it explains. */
+function measure(el: HTMLElement, maxHeight: number): Box {
   const r = el.getBoundingClientRect();
   const top = Math.max(4, r.top - PAD);
   const left = Math.max(4, r.left - PAD);
-  return { top, left, width: Math.min(window.innerWidth - left - 4, r.width + PAD * 2), height: Math.min(window.innerHeight - top - 4, r.height + PAD * 2) };
+  const height = Math.min(r.height + PAD * 2, Math.max(110, maxHeight), window.innerHeight - top - 4);
+  return { top, left, width: Math.min(window.innerWidth - left - 4, r.width + PAD * 2), height };
 }
 
-/** Waits for a part of the screen to appear (the screen may still be loading), then scrolls it into view. */
+/** Waits for a part of the screen to appear (the screen may still be loading), then scrolls it to the top area. */
 async function findTarget(name: string): Promise<HTMLElement | null> {
   for (let i = 0; i < 25; i++) {
     const el = document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
     if (el) {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      await new Promise((r) => window.setTimeout(r, 380));
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      await new Promise((r) => window.setTimeout(r, 420));
       return el;
     }
     await new Promise((r) => window.setTimeout(r, 100));
@@ -78,17 +83,18 @@ function useTypewriter(text: string, restartKey: string): { shown: string; done:
       i += 1;
       setCount(i);
       if (i >= text.length) window.clearInterval(id);
-    }, 24);
+    }, 22);
     return () => window.clearInterval(id);
   }, [text, restartKey]);
   return { shown: text.slice(0, count), done: count >= text.length };
 }
 
 /**
- * The guided tour. It opens by itself once for anyone who has not seen it. It walks the person through the real app: it moves to a
- * screen, dims everything except one part, and explains that part in typed-out text, with a guide who waves. On some steps the
- * person taps the lit-up button themselves. A bold Sign up button stays on screen the whole time (it is always optional), and
- * Next and Skip wait two seconds on each step so it is actually read. Anyone can reopen it from Profile or Support.
+ * The guided tour. It opens by itself once for anyone who has not seen it. A guide (the Snacktic cookie, with eyes that follow what
+ * it points at) walks the person through the real app: it moves to a screen, dims everything except one part, and explains that
+ * part in typed-out text. On some steps the person taps the lit-up button themselves, and the guide nudges them if they tap
+ * somewhere else. It stays out of the way of what it is explaining. Each finished part earns Crumb Points, saved for visitors until
+ * they sign up. A bold Sign up button stays on screen (always optional), and Next and Skip wait two seconds on each step.
  */
 export function Onboarding({ ready }: { ready: boolean }) {
   const auth = useAuth();
@@ -98,13 +104,24 @@ export function Onboarding({ ready }: { ready: boolean }) {
   const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [held, setHeld] = useState(true);
+  const [nudge, setNudge] = useState(0);
+  const [cheer, setCheer] = useState(0);
+  const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
+  const [lostTap, setLostTap] = useState(false);
+  const [bubbleH, setBubbleH] = useState(300);
   const targetRef = useRef<HTMLElement | null>(null);
   const nextRef = useRef<HTMLButtonElement | null>(null);
+  const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const nudgeTimer = useRef<number | undefined>(undefined);
 
   const guest = auth.status === 'signed-out';
+  const signedIn = auth.status === 'signed-in';
   const step = tourSteps[index];
   const text = step.text.replace('{bonus}', String(bonus));
   const { shown, done } = useTypewriter(text, `${open}-${index}`);
+  const nudging = nudge > 0;
+  const nudgeText = step.tap ? 'Not there! Your cookie says: tap the glowing spot.' : 'Hold on, I am still talking! Press Next when you are ready.';
 
   useEffect(() => {
     if (!ready || auth.status === 'loading' || open) return;
@@ -125,14 +142,34 @@ export function Onboarding({ ready }: { ready: boolean }) {
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
 
-  // On every step: hold the buttons for two seconds, find and light up the target.
+  // While the tour runs, ads stay out of the lists it explains.
+  useEffect(() => {
+    if (!open) return;
+    document.body.setAttribute('data-tour-open', '1');
+    return () => document.body.removeAttribute('data-tour-open');
+  }, [open]);
+
+  // On every step: hold the buttons for two seconds, and reset the "stuck" helper.
   useEffect(() => {
     if (!open) return;
     setHeld(true);
-    const timer = window.setTimeout(() => setHeld(false), HOLD_MS);
-    return () => window.clearTimeout(timer);
-  }, [open, index]);
+    setLostTap(false);
+    setNudge(0);
+    const hold = window.setTimeout(() => setHeld(false), HOLD_MS);
+    const lost = step.tap ? window.setTimeout(() => setLostTap(true), 7000) : undefined;
+    return () => {
+      window.clearTimeout(hold);
+      if (lost) window.clearTimeout(lost);
+    };
+  }, [open, index, step.tap]);
 
+  useLayoutEffect(() => {
+    if (bubbleRef.current) setBubbleH(bubbleRef.current.offsetHeight);
+  }, [open, index, nudging, step.extras, step.last]);
+
+  const place: 'top' | 'bottom' | 'center' = !box || step.last || step.extras ? 'center' : box.top + box.height / 2 > window.innerHeight * 0.6 ? 'top' : 'bottom';
+
+  // Find and light up the target.
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -142,45 +179,97 @@ export function Onboarding({ ready }: { ready: boolean }) {
     void findTarget(step.target).then((el) => {
       if (cancelled || !el) return;
       targetRef.current = el;
-      setBox(measure(el));
+      const r = el.getBoundingClientRect();
+      const lowDown = r.top + r.height / 2 > window.innerHeight * 0.6;
+      setBox(measure(el, lowDown ? 9999 : window.innerHeight - NAV_ROOM - bubbleH - 24 - r.top));
     });
     return () => {
       cancelled = true;
     };
-  }, [open, index, step.target]);
+  }, [open, index, step.target, bubbleH]);
 
   // Keep the spotlight on the target if the screen is resized or scrolled.
   useEffect(() => {
     if (!open) return;
-    const update = () => targetRef.current && setBox(measure(targetRef.current));
+    const update = () => {
+      const el = targetRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const lowDown = r.top + r.height / 2 > window.innerHeight * 0.6;
+      setBox(measure(el, lowDown ? 9999 : window.innerHeight - NAV_ROOM - bubbleH - 24 - r.top));
+    };
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
     return () => {
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
+  }, [open, bubbleH]);
+
+  // The guide's eyes follow the last touch, unless it is pointing at something.
+  useEffect(() => {
+    if (!open) return;
+    let last = 0;
+    const move = (x: number, y: number) => {
+      const now = Date.now();
+      if (now - last < 120) return;
+      last = now;
+      setPointer({ x, y });
+    };
+    const onPointer = (e: PointerEvent) => move(e.clientX, e.clientY);
+    window.addEventListener('pointermove', onPointer, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      window.removeEventListener('pointermove', onPointer, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
   }, [open]);
 
+  const showToast = useCallback((message: string) => {
+    setToast({ text: message, key: Date.now() });
+    setCheer((c) => c + 1);
+    window.setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  /** A part of the tour is finished: save it, and for signed-in students collect the points now. */
+  const finishStep = useCallback(
+    (id: string) => {
+      const fresh = markDone(id);
+      if (!fresh) return;
+      if (signedIn) {
+        void claimTourSteps([id]).then((points) => {
+          if (points > 0) showToast(`+${points} Crumb ${points === 1 ? 'Point' : 'Points'}`);
+        });
+      } else {
+        showToast('+1 Crumb Point saved. Sign up to collect it');
+      }
+    },
+    [signedIn, showToast],
+  );
+
   const close = useCallback(() => {
+    finishStep('join');
     markSeen();
     setOpen(false);
     navigate('/');
-  }, []);
+  }, [finishStep]);
 
   const signUp = useCallback(() => {
+    finishStep(tourSteps[index].id);
     markSeen();
     setOpen(false);
     navigate('/profile');
-  }, []);
+  }, [finishStep, index]);
 
   const go = useCallback(
     (to: number) => {
       if (to < 0 || to >= tourSteps.length) return;
+      if (to > index) finishStep(tourSteps[index].id);
       playTap();
       setIndex(to);
       if (tourSteps[to].path !== path) navigate(tourSteps[to].path);
     },
-    [path],
+    [path, index, finishStep],
   );
 
   // A "tap it yourself" step: when the person taps the lit-up button, carry on to the next step.
@@ -204,14 +293,21 @@ export function Onboarding({ ready }: { ready: boolean }) {
     if (open && !held && done) nextRef.current?.focus();
   }, [open, held, done, index]);
 
+  /** The person tapped the dimmed area: the guide reacts instead of letting the tap through. */
+  const onDimTap = () => {
+    window.clearTimeout(nudgeTimer.current);
+    setNudge((n) => n + 1);
+    nudgeTimer.current = window.setTimeout(() => setNudge(0), 2600);
+  };
+
   if (!open) return null;
 
   const last = Boolean(step.last);
   const canNext = !held && done;
-  const nearTop = box ? box.top + box.height / 2 < window.innerHeight / 2 : false;
-  const place = last || step.extras || !box ? 'center' : nearTop ? 'bottom' : 'top';
+  const lookAt = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : pointer;
+  const mood: MascotMood = nudging ? 'shake' : cheer > 0 && toast ? 'cheer' : 'hop';
 
-  const dim = (style: CSSProperties) => <div className="tour-dim" style={style} aria-hidden="true" />;
+  const dim = (style: CSSProperties) => <div className="tour-dim" style={style} onPointerDown={onDimTap} aria-hidden="true" />;
 
   return (
     <div className="tour" role="dialog" aria-modal="true" aria-label="Snacktic guided tour">
@@ -221,12 +317,12 @@ export function Onboarding({ ready }: { ready: boolean }) {
           {dim({ top: box.top + box.height, left: 0, right: 0, bottom: 0 })}
           {dim({ top: box.top, left: 0, width: box.left, height: box.height })}
           {dim({ top: box.top, left: box.left + box.width, right: 0, height: box.height })}
-          <div className={`tour-ring${step.tap ? ' tour-ring--tap' : ''}`} style={{ top: box.top, left: box.left, width: box.width, height: box.height }} aria-hidden="true" />
-          {/* Blocks taps on the lit-up part unless this is a "tap it yourself" step. */}
-          {!step.tap && <div className="tour-shield" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
+          <div className={`tour-ring${step.tap ? ' tour-ring--tap' : ''}${nudging ? ' tour-ring--nudge' : ''}`} style={{ top: box.top, left: box.left, width: box.width, height: box.height }} aria-hidden="true" />
+          {/* On "explain" steps the lit-up part is look-only; on "tap it yourself" steps it is open. */}
+          {!step.tap && <div className="tour-shield" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} onPointerDown={onDimTap} />}
         </>
       ) : (
-        <div className="tour-dim tour-dim--full" aria-hidden="true" />
+        <div className="tour-dim tour-dim--full" onPointerDown={onDimTap} aria-hidden="true" />
       )}
 
       {guest && (
@@ -235,25 +331,34 @@ export function Onboarding({ ready }: { ready: boolean }) {
         </button>
       )}
 
-      <div className={`tour-bubble tour-bubble--${place}`}>
+      {toast && (
+        <p key={toast.key} className="tour-toast" role="status">
+          {toast.text}
+        </p>
+      )}
+
+      <div ref={bubbleRef} className={`tour-bubble tour-bubble--${place}`}>
         <div className="tour-bubble__head">
-          <Mascot size={last ? 96 : 72} burst={step.burst} />
+          <Mascot key={`${index}-${nudge}-${cheer}`} size={last ? 92 : 68} mood={mood} burst={step.burst && !nudging} lookAt={lookAt} />
           <div>
-            <h2>{step.title}</h2>
+            <h2>{nudging ? 'Whoa there!' : step.title}</h2>
             <p className="tour-bubble__count">
               {index + 1} of {tourSteps.length}
             </p>
           </div>
         </div>
         <p className="tour-bubble__text" aria-hidden="true">
-          {shown}
-          {!done && <span className="tour-caret" />}
+          <span className="tour-bubble__ghost">{nudging ? nudgeText : text}</span>
+          <span className="tour-bubble__typed">
+            {nudging ? nudgeText : shown}
+            {!done && !nudging && <span className="tour-caret" />}
+          </span>
         </p>
         <p className="visually-hidden" aria-live="polite">
-          {text}
+          {nudging ? nudgeText : text}
         </p>
 
-        {step.extras && <InstallCard />}
+        {step.extras && <InstallStep />}
 
         {last && guest && (
           <div className="tour-final">
@@ -278,9 +383,15 @@ export function Onboarding({ ready }: { ready: boolean }) {
             <button type="button" ref={nextRef} className="btn btn--secondary" disabled={held} onClick={close}>
               {guest ? 'Maybe later' : "Let's go"}
             </button>
+          ) : step.tap ? (
+            lostTap && (
+              <button type="button" className="link-button" onClick={() => go(index + 1)}>
+                Can’t find it? Take me there
+              </button>
+            )
           ) : (
             <button type="button" ref={nextRef} className="btn btn--primary" disabled={!canNext} onClick={() => go(index + 1)}>
-              {step.tap ? 'Skip this tap' : 'Next'}
+              Next
             </button>
           )}
           {!last && (
@@ -289,14 +400,6 @@ export function Onboarding({ ready }: { ready: boolean }) {
             </button>
           )}
         </div>
-        {guest && !last && (
-          <p className="tour__small">
-            Already have an account?{' '}
-            <button type="button" className="link-button" onClick={signUp}>
-              Sign in
-            </button>
-          </p>
-        )}
       </div>
     </div>
   );

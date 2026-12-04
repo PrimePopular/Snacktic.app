@@ -3,8 +3,7 @@ import AdminApp from '../admin/AdminApp';
 import { useAuth } from '../features/authentication';
 import { FindFriendTag, ReferralClaimer } from '../features/find-a-friend';
 import { SignupStrip } from '../features/authentication';
-import { ClickSounds } from './ClickSounds';
-import { Onboarding } from '../features/onboarding';
+import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
 import TreasurePage from '../pages/treasure/TreasurePage';
 import { PushPrompt } from '../features/push';
@@ -119,11 +118,11 @@ export default function App() {
       >
         Skip to content
       </a>
-      <ClickSounds />
       <TopBar />
       <UpdateBanner />
       <ReferralClaimer />
       <TreasureClaimer />
+      <TourClaimer />
       <PushPrompt />
       <Onboarding ready={!splash} />
       <FindFriendTag />

@@ -36,7 +36,7 @@ export default function GamesPage() {
           {weaveAds(classicSlots, ads).map((entry) => {
             if (entry.kind === 'ad') {
               return (
-                <li key={entry.key}>
+                <li key={entry.key} className="ad-slot">
                   <AdCard ad={entry.ad} />
                 </li>
               );

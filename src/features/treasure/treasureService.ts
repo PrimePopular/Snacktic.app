@@ -18,7 +18,7 @@ export interface TreasureCode {
   active: boolean;
 }
 
-export type ClaimStatus = 'found' | 'already' | 'too_late' | 'closed' | 'invalid';
+export type ClaimStatus = 'found' | 'already' | 'too_late' | 'closed' | 'invalid' | 'slow_down';
 export interface ClaimResult {
   status: ClaimStatus;
   points: number;

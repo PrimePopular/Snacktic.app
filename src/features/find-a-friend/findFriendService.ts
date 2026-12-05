@@ -84,7 +84,7 @@ export async function joinEvent(): Promise<string> {
   return String(data);
 }
 
-export type ReferralOutcome = 'rewarded' | 'no_event' | 'invalid' | 'self' | 'already_referred' | 'limit';
+export type ReferralOutcome = 'rewarded' | 'no_event' | 'invalid' | 'self' | 'already_referred' | 'limit' | 'slow_down';
 
 /** Who is inviting? Works before anyone has signed in. Returns null if the code is not part of a live event. */
 export async function getReferralInfo(code: string): Promise<{ name: string } | null> {

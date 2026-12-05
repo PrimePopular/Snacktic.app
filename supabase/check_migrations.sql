@@ -29,4 +29,5 @@ select
   to_regclass('public.event_views') is not null                                                        as "036 event points",
   to_regclass('public.game_art') is not null                                                           as "037 game pictures",
   to_regclass('public.tour_rewards') is not null                                                       as "038 tour points",
-  to_regclass('public.reward_views') is not null                                                       as "039 reward views";
+  to_regclass('public.reward_views') is not null                                                       as "039 reward views",
+  to_regclass('public.security_events') is not null and to_regprocedure('public.owner_reverse_transaction(uuid,text)') is not null           as "040 security foundation";

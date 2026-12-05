@@ -21,6 +21,8 @@ export function notifyPointsChanged(): void {
 
 /** Messages written in the database functions that are safe and useful to show as they are. */
 const SHOWABLE = [
+  'Too many attempts from this network',
+  'Add a short reason',
   'cannot receive more gifts today',
   'can only receive',
   'cannot receive points right now',

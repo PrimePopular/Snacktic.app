@@ -14,6 +14,7 @@ const SCAN_RESULTS: Record<string, string> = {
   self: "That's your own code. Show it to a friend instead!",
   already_referred: "You've already joined through an invite, and each person can only be invited once. Enjoy Snacktic!",
   limit: 'That player has reached their invite limit for now.',
+  slow_down: 'Lots of people are using this network right now. Wait a moment and scan again.',
   invalid: "That code isn't part of this challenge.",
   no_event: 'There is no Find a Friend challenge right now.',
 };

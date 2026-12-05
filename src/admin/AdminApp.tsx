@@ -26,6 +26,7 @@ import { GameArtPage } from './pages/GameArtPage';
 import { TreasureAdminPage } from './pages/TreasureAdminPage';
 import { RewardsAdminPage } from './pages/RewardsAdminPage';
 import { ShareLinkPage } from './pages/ShareLinkPage';
+import { SecurityPage } from './pages/SecurityPage';
 import { StorageCleanupPage } from './pages/StorageCleanupPage';
 import { ShopsPage } from './pages/ShopsPage';
 import { StudentsPage } from './pages/StudentsPage';
@@ -40,7 +41,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -83,6 +84,7 @@ const sections: Section[] = [
   { id: 'gamechallenges', label: 'Game challenges', group: 'Owner only' },
   { id: 'dailynotes', label: 'Daily notifications', group: 'Owner only' },
   { id: 'delivery', label: 'Delivery places', group: 'Owner only' },
+  { id: 'security', label: 'Security', group: 'Owner only' },
   { id: 'cleanup', label: 'Storage cleanup', group: 'Owner only' },
   { id: 'analysis', label: 'Analysis', group: 'Owner only' },
   { id: 'treasure', label: 'Treasure Hunt', group: 'Owner only' },
@@ -168,6 +170,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'gamechallenges' && owner && <GameChallengesPage />}
       {tab === 'dailynotes' && owner && <DailyNotificationsPage />}
       {tab === 'delivery' && owner && <DeliveryPage />}
+      {tab === 'security' && owner && <SecurityPage />}
       {tab === 'cleanup' && owner && <StorageCleanupPage />}
       {tab === 'categories' && <CategoriesPage />}
     </Shell>

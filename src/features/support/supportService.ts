@@ -61,6 +61,7 @@ const SHOWABLE = [
   'Please fill in the title and the details',
   'You have sent a lot today',
   'Too many reports right now',
+  'Too many attempts from this network',
 ];
 
 function client() {

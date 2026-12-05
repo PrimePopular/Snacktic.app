@@ -220,6 +220,22 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 037 (security foundation, stage 1 of the rewards plan)
+Run `supabase/040_security_foundation.sql`, then `check_migrations.sql`. Nothing changes for students except the safeguards below.
+- **Bug fixed: gift limit could be beaten.** If several students gifted the same person at the same instant, each passed the daily receiving limit and together they went over it. Proven on a test database, fixed by locking the receiver (and sender) first. The same lock now protects the Find a Friend daily and lifetime invite caps. Re-tested: six simultaneous gifts now stop at the limit.
+- **Security log.** Flags, lifts, reversals, manual point changes and setting changes are written to a log nobody can edit. Kept 180 days.
+- **Network slow-down (never a ban).** Gifts, invites, treasure codes and bug reports are counted per network. A network that does more than the limit (default 300 in 10 minutes) is flagged for 2 days and may do one action every 20 seconds. Campus Wi-Fi: add it under "Trusted networks" and it is never slowed. The owner can lift any flag with one tap. IPv6 addresses are grouped by their first 64 bits.
+- **Reversals.** Owner only. The original transaction stays; a "reversal" line takes the points back, with the reason, the owner's name and a notification to the student. A transaction can be reversed once. Purchases cannot (cancel the order). Balances may go below zero, which blocks spending and gifting until positive again.
+- **The points history can no longer be edited**, only added to.
+- **Manual point changes** by the owner now need a reason (3+ letters) and are logged.
+- **Bug-report screenshots** must now have the exact file name the app creates.
+- **Admin, Security** (owner only): flagged networks with Lift, limits, trusted networks with "Check my network", find a student's transactions and reverse, and the log.
+- **Backups:** see `docs/BACKUPS.md` (Supabase Pro daily backups).
+
+**Check once on the live site:** open Admin, Security, tap "Check my network" on campus Wi-Fi and on mobile data. It should show an address and `cf-connecting-ip`. If it says "not found", tell me: address reading depends on headers the real Supabase gateway sends, which cannot be tested outside it.
+
+**Known limits.** A refused action that raises an error cannot be logged individually (the database rolls the log back with it); flags are counted from actions that succeed. Anyone can still upload a bug-report picture without signing in (small, picture-only, file name enforced); watch storage on the Admin storage page.
+
 ## Update 036 (small items before the big rewards update)
 Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for what comes next is `docs/REWARDS_PLAN.md`.
 - **Tap a reward to expand it.** In the Rewards store, tapping a reward's picture or "More details" opens everything (the full description, price, how many are left) with the same button as the card. Long descriptions are no longer cramped.

@@ -63,6 +63,7 @@ export default function TreasurePage({ token }: { token: string }) {
     already: { title: 'You already found this one', text: 'Each treasure can only be claimed once per person. Go and find another!' },
     too_late: { title: 'Too late!', text: 'Someone else got there first. This treasure has been found by everyone it was meant for. Keep hunting for another.' },
     closed: { title: 'This treasure is closed', text: 'The hunt for this code has ended.' },
+    slow_down: { title: 'Please wait a moment', text: 'Lots of people are using this network right now. Wait a little, then scan again.' },
     invalid: { title: 'We do not know this code', text: 'The code could not be read. Check that you scanned the whole QR code.' },
   };
   const m = messages[result.status];

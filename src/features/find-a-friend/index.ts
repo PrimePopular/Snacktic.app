@@ -6,3 +6,6 @@ export { codeFromQr, QrScanner } from './QrScanner';
 export { clearReferral, inviteLink, pendingReferral, rememberReferral } from './referral';
 export { ReferralClaimer } from './ReferralClaimer';
 export { refreshLiveFindFriend, useLiveFindFriend } from './useLiveFindFriend';
+export { SCAN_MESSAGES } from './scanMessages';
+export { FpBadge } from './FpBadge';
+export { refreshFp, useFpSummary } from './useFpSummary';

@@ -1,7 +1,7 @@
-import { ClockIcon, GiftIcon, PassIcon, ScanIcon, StarIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
+import { ClockIcon, PassIcon, ScanIcon, StarIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../features/authentication';
-import { claimReferral, getLeaderboard, getMyCode, inviteLink, joinEvent, listMyFriends, QrCode, QrScanner, useLiveFindFriend } from '../../features/find-a-friend';
+import { claimReferral, FpBadge, getLeaderboard, getMyPass, inviteLink, joinEvent, listMyFriends, QrCode, QrScanner, refreshFp, SCAN_MESSAGES, useLiveFindFriend } from '../../features/find-a-friend';
 import type { FoundFriend, LeaderRow } from '../../features/find-a-friend';
 import { playChime, playTap } from '../../services/sound';
 import { Link } from '../../core/router';
@@ -10,14 +10,6 @@ import './find-a-friend-page.css';
 
 const endFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
-const SCAN_RESULTS: Record<string, string> = {
-  self: "That's your own code. Show it to a friend instead!",
-  already_referred: "You've already joined through an invite, and each person can only be invited once. Enjoy Snacktic!",
-  limit: 'That player has reached their invite limit for now.',
-  slow_down: 'Lots of people are using this network right now. Wait a moment and scan again.',
-  invalid: "That code isn't part of this challenge.",
-  no_event: 'There is no Find a Friend challenge right now.',
-};
 
 /**
  * Find a Friend. Join to get your personal QR pass. Anyone can scan it with a normal phone camera: it opens Snacktic, and
@@ -28,6 +20,7 @@ export default function FindFriendPage() {
   const { status, profile } = useAuth();
   const [code, setCode] = useState<string | null | undefined>(undefined);
   const [link, setLink] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState(0);
   const [friends, setFriends] = useState<FoundFriend[]>([]);
   const [board, setBoard] = useState<LeaderRow[]>([]);
   const [scanning, setScanning] = useState(false);
@@ -37,25 +30,51 @@ export default function FindFriendPage() {
   const eventId = live?.id;
   const signedIn = status === 'signed-in';
 
-  const load = useCallback(async () => {
+  /** The QR code changes every few minutes; this fetches the current one. */
+  const loadPass = useCallback(async () => {
     if (!eventId || !signedIn) return;
     try {
-      const mine = await getMyCode(eventId);
-      setCode(mine);
-      if (mine) setLink(await inviteLink(mine));
-      const [joined, leaders] = await Promise.all([listMyFriends(), getLeaderboard(eventId)]);
-      setFriends(joined);
-      setBoard(leaders);
+      const pass = await getMyPass(eventId);
+      setCode(pass ? pass.code : null);
+      setSecondsLeft(pass ? pass.secondsLeft : 0);
+      if (pass) setLink(await inviteLink(pass.code));
       setLoadError(false);
     } catch (error) {
-      console.error('[find-a-friend] load', error);
+      console.error('[find-a-friend] pass', error);
       setLoadError(true);
     }
   }, [eventId, signedIn]);
 
+  const load = useCallback(async () => {
+    if (!eventId || !signedIn) return;
+    await loadPass();
+    try {
+      const [joined, leaders] = await Promise.all([listMyFriends(), getLeaderboard(eventId)]);
+      setFriends(joined);
+      setBoard(leaders);
+    } catch (error) {
+      console.error('[find-a-friend] load', error);
+      setLoadError(true);
+    }
+  }, [eventId, signedIn, loadPass]);
+
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Get a fresh QR code the moment the old one runs out, and the friends list now and then (a scan may have arrived).
+  useEffect(() => {
+    if (typeof code !== 'string') return;
+    const timer = window.setTimeout(() => void loadPass(), Math.max(1, secondsLeft) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [code, secondsLeft, loadPass]);
+  useEffect(() => {
+    if (typeof code !== 'string') return;
+    const timer = window.setInterval(() => {
+      void Promise.all([listMyFriends(), getLeaderboard(eventId ?? '')]).then(([joined, leaders]) => { setFriends(joined); setBoard(leaders); refreshFp(); }).catch(() => undefined);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [code, eventId]);
 
   async function join() {
     setBusy(true);
@@ -70,19 +89,6 @@ export default function FindFriendPage() {
     setBusy(false);
   }
 
-  async function share() {
-    try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Join me on Snacktic', text: 'Good snacks, good moments. Join Snacktic with my invite!', url: link });
-      } else {
-        await navigator.clipboard.writeText(link);
-        setNotice({ ok: true, text: 'Invite link copied.' });
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setNotice({ ok: false, text: 'Could not share. Show the QR code instead.' });
-    }
-  }
-
   async function handleScanned(scanned: string) {
     setScanning(false);
     setBusy(true);
@@ -91,9 +97,9 @@ export default function FindFriendPage() {
       const result = await claimReferral(scanned);
       if (result.result === 'rewarded') {
         playChime();
-        setNotice({ ok: true, text: `Done! ${result.name ?? 'Your friend'} has been rewarded for inviting you. Welcome to Snacktic!` });
+        setNotice({ ok: true, text: `Done! ${result.name ?? 'Your friend'} has earned Friend Points for being found.` });
       } else {
-        setNotice({ ok: false, text: SCAN_RESULTS[result.result] ?? 'That code could not be used.' });
+        setNotice({ ok: false, text: SCAN_MESSAGES[result.result] ?? 'That code could not be used.' });
       }
     } catch (error) {
       setNotice({ ok: false, text: error instanceof Error ? error.message : 'Something went wrong.' });
@@ -126,13 +132,10 @@ export default function FindFriendPage() {
       <section className="ff-hero">
         <p className="ff-hero__kicker">LIVE NOW</p>
         <h1>{live.name}</h1>
-        <p className="ff-hero__lead">Bring your friends to Snacktic and earn Crumb Points for every one who joins.</p>
+        <p className="ff-hero__lead">Show your pass to friends. Every time someone scans it, you earn Friend Points. Friend Points are gone when the challenge ends.</p>
         <div className="ff-chips">
           <span className="ff-chip">
-            <GiftIcon size={16} /> <strong>{live.pointsPerScan}</strong> {live.pointsPerScan === 1 ? 'point' : 'points'} per friend
-          </span>
-          <span className="ff-chip">
-            <ClockIcon size={16} /> Ends {endFormat.format(new Date(live.endsAt))}
+            <ClockIcon size={16} /> Ends {endFormat.format(new Date(live.endsAt))} · FP expire then
           </span>
           {prizes.length > 0 && (
             <span className="ff-chip">
@@ -142,26 +145,28 @@ export default function FindFriendPage() {
         </div>
       </section>
 
+      <FpBadge />
+
       <ol className="ff-steps">
         <li>
           <span className="ff-steps__icon"><PassIcon /></span>
           <div>
             <strong>Get your pass</strong>
-            <p>Tap Join to get your personal QR pass.</p>
+            <p>Tap Join to get your personal QR pass. It changes every few minutes, so only show it in person.</p>
           </div>
         </li>
         <li>
           <span className="ff-steps__icon"><ScanIcon /></span>
           <div>
             <strong>Let them scan it</strong>
-            <p>A friend scans it with their normal camera. Snacktic opens, even if they don't have it yet.</p>
+            <p>A friend scans it with their normal camera, or with the scanner below. Snacktic opens, even if they don't have it yet.</p>
           </div>
         </li>
         <li>
           <span className="ff-steps__icon"><StarIcon /></span>
           <div>
-            <strong>You earn points</strong>
-            <p>When they sign up or sign in, you get {live.pointsPerScan} Crumb {live.pointsPerScan === 1 ? 'Point' : 'Points'}. Each person can only be invited once.</p>
+            <strong>You earn Friend Points</strong>
+            <p>Each scan pays 1, 2 or 3 Friend Points. If they are new, you earn once they finish signing up. Any two people can only scan each other once.</p>
           </div>
         </li>
       </ol>
@@ -202,13 +207,13 @@ export default function FindFriendPage() {
           </div>
           <div className="ff-pass__stats">
             <span>
-              <strong>{friends.length}</strong> invited
+              <strong>{friends.length}</strong> scanned you
             </span>
             <span>
-              <strong>{friends.length * live.pointsPerScan}</strong> points earned
+              <strong>{friends.reduce((sum, f) => sum + f.fp, 0)}</strong> Friend Points earned
             </span>
           </div>
-          <Button onClick={() => void share()}>Share my invite link</Button>
+          <p className="text-secondary text-sm">This code changes every few minutes. Let your friend scan it now.</p>
         </section>
       )}
 
@@ -219,7 +224,7 @@ export default function FindFriendPage() {
             <QrScanner onCode={(scanned) => void handleScanned(scanned)} onClose={() => setScanning(false)} />
           ) : (
             <>
-              <p className="text-secondary text-small">Already on Snacktic? Scan a friend's QR pass here, and they earn the points.</p>
+              <p className="text-secondary text-small">Already on Snacktic? Scan a friend's QR pass here, and they earn the Friend Points.</p>
               <Button
                 variant="secondary"
                 disabled={busy}
@@ -238,13 +243,13 @@ export default function FindFriendPage() {
 
       {signedIn && typeof code === 'string' && (
         <section aria-labelledby="ff-friends">
-          <h2 id="ff-friends">Friends who joined through you ({friends.length})</h2>
+          <h2 id="ff-friends">People who scanned your pass ({friends.length})</h2>
           {friends.length === 0 ? (
             <p className="text-secondary">None yet. Show your pass to a friend!</p>
           ) : (
             <ul className="ff-list">
               {friends.map((f) => (
-                <li key={f.name + f.foundAt}>{f.name}</li>
+                <li key={f.name + f.foundAt}>{f.name} · +{f.fp} FP</li>
               ))}
             </ul>
           )}
@@ -255,7 +260,7 @@ export default function FindFriendPage() {
         <section aria-labelledby="ff-board">
           <h2 id="ff-board">Leaderboard</h2>
           {board.length === 0 ? (
-            <p className="text-secondary">Nobody has invited a friend yet. Be the first!</p>
+            <p className="text-secondary">Nobody has earned Friend Points yet. Be the first!</p>
           ) : (
             <>
               <ol className="ff-podium">
@@ -266,7 +271,7 @@ export default function FindFriendPage() {
                         {row.place}
                       </span>
                       <span className="ff-podium__name">{row.name}</span>
-                      <span className="ff-podium__count">{row.found}</span>
+                      <span className="ff-podium__count">{row.fp} FP</span>
                     </li>
                   ) : (
                     <li key={`empty-${i}`} aria-hidden="true" />
@@ -279,7 +284,7 @@ export default function FindFriendPage() {
                     <li key={row.place + row.name}>
                       <span className="ff-board__place">{row.place}</span>
                       <span className="ff-board__name">{row.name}</span>
-                      <span className="ff-board__count">{row.found}</span>
+                      <span className="ff-board__count">{row.fp} FP</span>
                     </li>
                   ))}
                 </ol>

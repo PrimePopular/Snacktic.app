@@ -11,6 +11,7 @@ import { listDeliveryLocations, requestDeliveryLocation } from '../../features/d
 import type { DeliveryLocation } from '../../features/delivery';
 import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategories, listRewards, redeemReward } from '../../features/points';
 import type { Reward, RewardCategory } from '../../features/points';
+import { FpBadge } from '../../features/find-a-friend';
 import { playCoin } from '../../services/sound';
 import { Button, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
 import { CategoryChips } from './CategoryChips';
@@ -232,6 +233,8 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
           {balance.toLocaleString()}
         </p>
       </section>
+
+      <FpBadge />
 
       {profile?.suspended && (
         <p className="form-error" role="alert">

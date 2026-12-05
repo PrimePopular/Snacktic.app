@@ -220,6 +220,18 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 038 (Find Your Friend with Friend Points, stage 2)
+Run `supabase/041_friend_points.sql`, then `check_migrations.sql`.
+- **Who earns:** the person whose QR pass is scanned earns Friend Points (FP). The scanner earns nothing from the scan. A camera scan alone never pays; a brand-new person finishes sign-up first, and still gets the normal sign-up bonus.
+- **The QR code changes every 30 minutes** (owner can change it). A scan works for the current and the previous code. A new person who scans with a phone camera is given a 3-hour ticket, so a slow sign-up does not lose the scan. The share-link button is gone from this page.
+- **Each scan pays 1, 2 or 3 FP**, picked by the database and never shown. About 68/30/2 for an average student, about 55/37/8 for a very active one (active = days in the last 14 on which they earned points). A 2 or more is guaranteed by the 4th award and at least once in every 10. A 3 needs the scanner on a different network from that pass's earlier scanners. Refreshing or invalid scans never affect the odds.
+- **Limits (Admin, Find Your Friend, Rules):** 300 people one person can scan per challenge; 20 different people can scan one pass (lifetime, or fresh each challenge); the same two people can scan each other once, ever, in both directions; no self-scans; an account earning more than 900 FP is flagged in the Security log.
+- **FP expire the moment the challenge ends.** The balance only counts the live challenge. An FP badge with the end time shows on Find Your Friend and on Rewards, plus an "Ending soon" notice for the last 24 hours (editable).
+- **Leaderboard** is ranked by FP. **Top 3 prizes** are paid in regular points, automatically every 10 minutes after the challenge ends (needs pg_cron, which the free plan has). If a top 3 account is flagged, nothing is paid automatically; the Security log says so and you pay with the button after checking. Auto-pay can be switched off.
+- **Reversals:** Admin, Find Your Friend, Scans and flags: take back one scan's FP with a reason. Recorded with your name. FP may go below zero.
+- **Old pass links stop working** (they were permanent). The old "points per find" and daily/lifetime invite limits are replaced by the rules above; past results are kept.
+- **Not in this update:** spending FP (the FP Rewards Store is the next stage) and the separate regular referral link (1 point for the referrer, capped at 500 joiners).
+
 ## Update 037 (security foundation, stage 1 of the rewards plan)
 Run `supabase/040_security_foundation.sql`, then `check_migrations.sql`. Nothing changes for students except the safeguards below.
 - **Bug fixed: gift limit could be beaten.** If several students gifted the same person at the same instant, each passed the daily receiving limit and together they went over it. Proven on a test database, fixed by locking the receiver (and sender) first. The same lock now protects the Find a Friend daily and lifetime invite caps. Re-tested: six simultaneous gifts now stop at the limit.

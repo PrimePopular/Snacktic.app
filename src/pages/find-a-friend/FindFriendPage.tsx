@@ -4,6 +4,7 @@ import { useAuth } from '../../features/authentication';
 import { claimReferral, getLeaderboard, getMyCode, inviteLink, joinEvent, listMyFriends, QrCode, QrScanner, useLiveFindFriend } from '../../features/find-a-friend';
 import type { FoundFriend, LeaderRow } from '../../features/find-a-friend';
 import { playChime, playTap } from '../../services/sound';
+import { Link } from '../../core/router';
 import { Button, Card, EmptyState, Loading } from '../../shared/components';
 import './find-a-friend-page.css';
 
@@ -13,8 +14,8 @@ const SCAN_RESULTS: Record<string, string> = {
   self: "That's your own code. Show it to a friend instead!",
   already_referred: "You've already joined through an invite, and each person can only be invited once. Enjoy Snacktic!",
   limit: 'That player has reached their invite limit for now.',
-  invalid: "That code isn't part of this event.",
-  no_event: 'There is no Find a Friend event right now.',
+  invalid: "That code isn't part of this challenge.",
+  no_event: 'There is no Find a Friend challenge right now.',
 };
 
 /**
@@ -99,7 +100,7 @@ export default function FindFriendPage() {
     setBusy(false);
   }
 
-  if (live === undefined) return <Loading label="Checking for the event" />;
+  if (live === undefined) return <Loading label="Checking for the challenge" />;
 
   if (live === null) {
     return (
@@ -108,7 +109,7 @@ export default function FindFriendPage() {
           <h1>Find a Friend</h1>
           <p>Nothing is running right now. When the next one starts, you'll see a tag on every screen.</p>
         </section>
-        <EmptyState title="No Find a Friend event right now" action={<Button to="/">Back to Home</Button>}>
+        <EmptyState title="No Find a Friend challenge right now" action={<Button to="/">Back to Home</Button>}>
           Check back soon.
         </EmptyState>
       </>
@@ -172,7 +173,7 @@ export default function FindFriendPage() {
 
       {signedIn && code === undefined && !loadError && <Loading label="Loading your pass" />}
       {signedIn && loadError && (
-        <EmptyState title="We couldn't load the event" action={<Button onClick={() => void load()}>Try again</Button>}>
+        <EmptyState title="We couldn't load the challenge" action={<Button onClick={() => void load()}>Try again</Button>}>
           Check your connection and try again. If this keeps happening, the latest database updates may not have been run.
         </EmptyState>
       )}
@@ -286,6 +287,9 @@ export default function FindFriendPage() {
           )}
         </section>
       )}
+      <p className="text-xs text-secondary">
+        Please play fair. <Link to="/fair-play">Fair play notice</Link>
+      </p>
     </>
   );
 }

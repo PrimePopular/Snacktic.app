@@ -14,7 +14,7 @@ select
   to_regclass('public.ad_opens') is not null                                                           as "021 ad engagement and invite limits",
   to_regclass('public.bonus_settings') is not null                                                     as "022 bonus rewards",
   to_regclass('public.game_personal_bests') is not null                                                as "023 cookie war speed",
-  to_regprocedure('public.admin_points_overview(text,text,integer,integer)') is not null              as "024 points analysis",
+  exists (select 1 from pg_proc where proname = 'admin_points_overview' and pronamespace = 'public'::regnamespace) as "024 points analysis",
   to_regclass('public.news_items') is not null                                                         as "025 news and announcements",
   to_regclass('public.billboard_posts') is not null                                                    as "026 billboards",
   to_regclass('public.ad_reach') is not null                                                           as "027 ad analytics",
@@ -28,4 +28,5 @@ select
   to_regclass('public.find_friend_scan_log') is not null                                               as "035 friend scan log",
   to_regclass('public.event_views') is not null                                                        as "036 event points",
   to_regclass('public.game_art') is not null                                                           as "037 game pictures",
-  to_regclass('public.tour_rewards') is not null                                                       as "038 tour points";
+  to_regclass('public.tour_rewards') is not null                                                       as "038 tour points",
+  to_regclass('public.reward_views') is not null                                                       as "039 reward views";

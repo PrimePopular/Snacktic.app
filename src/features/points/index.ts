@@ -9,3 +9,4 @@ export * from './pointsAnalysisService';
 export * from './analysisService';
 export * from './rewardSettingsService';
 export * from './rewardCategoriesService';
+export * from './rewardViews';

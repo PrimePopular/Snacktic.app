@@ -143,7 +143,7 @@ export function PointsAnalysisPage({ embedded = false }: { embedded?: boolean })
         <option value="recent">Most recent activity</option>
       </SelectField>
       <TextField label="Flag anyone who earns at least this many points" type="number" inputMode="numeric" min={1} value={flagAt} onChange={(e) => setFlagAt(e.target.value)} />
-      <TextField label="...within this many hours" type="number" inputMode="numeric" min={1} max={168} value={flagHours} onChange={(e) => setFlagHours(e.target.value)} hint="Find a Friend events can pay a lot quickly, so choose a number a real player would not reach. For example 300 points in 4 hours." />
+      <TextField label="...within this many hours" type="number" inputMode="numeric" min={1} max={168} value={flagHours} onChange={(e) => setFlagHours(e.target.value)} hint="Find a Friend challenges can pay a lot quickly, so choose a number a real player would not reach. For example 300 points in 4 hours." />
       <Button variant="secondary" onClick={saveFlag}>
         {flagSaved ? 'Saved' : 'Save flag rule'}
       </Button>

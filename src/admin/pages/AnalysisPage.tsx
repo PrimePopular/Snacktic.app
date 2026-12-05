@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { listAllAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
-import { areaLabels, getFriendScans, getFriendStats, scanOutcomeLabels, getGameStats, getOverview, getRewardStats, getStaffActions, getStaffSummary, getTopPlayers } from '../../features/points';
-import type { FriendScan, FriendStat, GameStat, Overview, RewardStat, StaffAction, StaffSummary, TopPlayer } from '../../features/points';
+import { areaLabels, getFriendScans, getFriendStats, scanOutcomeLabels, getGameStats, getOverview, getRewardStats, getRewardViewStats, getStaffActions, getStaffSummary, getTopPlayers } from '../../features/points';
+import type { FriendScan, FriendStat, GameStat, Overview, RewardStat, RewardViewStat, StaffAction, StaffSummary, TopPlayer } from '../../features/points';
 import { Button, Card, EmptyState, Loading, SelectField } from '../../shared/components';
 import { AdAnalyticsPanel } from './AdAnalyticsPanel';
 import { PointsAnalysisPage } from './PointsAnalysisPage';
@@ -134,6 +134,7 @@ function AdsTab() {
 function RewardsTab() {
   const [days, setDays] = useState('30');
   const { data, error } = useLoad<RewardStat[]>(() => getRewardStats(Number(days)), [days]);
+  const views = useLoad<RewardViewStat[]>(() => getRewardViewStats(Number(days)), [days]);
   return (
     <>
       <SelectField label="Period" value={days} onChange={(e) => setDays(e.target.value)}>
@@ -157,6 +158,22 @@ function RewardsTab() {
           ))}
         </ul>
       )}
+      <h3>What students open and how long they look</h3>
+      {views.error && <Problem text={views.error} />}
+      {!views.data && !views.error && <Loading label="Loading" />}
+      {views.data && views.data.length === 0 && <EmptyState title="No reward has been opened yet">When a signed-in student taps a reward to see its details, it shows up here.</EmptyState>}
+      {views.data && views.data.length > 0 && (
+        <ul className="activity-list">
+          {views.data.map((v) => (
+            <li key={`${v.name}-${v.kind}`} className="activity-row">
+              <strong>{v.name}</strong>
+              <span className="text-xs text-secondary">
+                {n(v.opens)} opens · {n(v.viewers)} students · about {v.avgSeconds.toLocaleString(undefined, { maximumFractionDigits: 1 })} seconds each
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
@@ -170,7 +187,7 @@ function FriendsTab() {
     <>
       {error && <Problem text={error} />}
       {!data && !error && <Loading label="Loading" />}
-      {data && data.length === 0 && <EmptyState title="No Find a Friend events yet">Start one under Find a Friend.</EmptyState>}
+      {data && data.length === 0 && <EmptyState title="No Find a Friend challenges yet">Start one under Find a Friend.</EmptyState>}
       {data && data.length > 0 && (
         <ul className="activity-list">
           {data.map((f, i) => (

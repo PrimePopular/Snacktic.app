@@ -18,6 +18,7 @@ import { GameHost } from '../pages/games/GameHost';
 import { SpecialEventHost } from '../pages/games/SpecialEventHost';
 import GamesPage from '../pages/games/GamesPage';
 import HomePage from '../pages/home/HomePage';
+import FairPlayPage from '../pages/profile/FairPlayPage';
 import PrivacyPage from '../pages/profile/PrivacyPage';
 import ProfilePage from '../pages/profile/ProfilePage';
 import ResetPasswordPage from '../pages/profile/ResetPasswordPage';
@@ -48,6 +49,7 @@ const routes: RouteDef[] = [
   { path: '/rewards/:id', title: 'Rewards', render: (p) => <RewardsPage focusId={p.id} /> },
   { path: '/profile', title: 'Profile', render: () => <ProfilePage /> },
   { path: '/privacy', title: 'Privacy', render: () => <PrivacyPage /> },
+  { path: '/fair-play', title: 'Fair play', render: () => <FairPlayPage /> },
   { path: '/reset-password', title: 'New password', render: () => <ResetPasswordPage /> },
 ];
 

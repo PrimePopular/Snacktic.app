@@ -202,7 +202,7 @@ export function GuestProfile() {
 
         {mode === 'signup' && (
           <p className="text-xs text-secondary">
-            We store your name and email to run your account. <Link to="/privacy">How we use them</Link>.
+            We store your name and email to run your account. <Link to="/privacy">How we use them</Link>. Please play fair: <Link to="/fair-play">Fair play notice</Link>.
           </p>
         )}
 

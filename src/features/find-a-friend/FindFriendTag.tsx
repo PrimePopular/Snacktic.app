@@ -2,7 +2,7 @@ import { Link, useRoutePath } from '../../core/router';
 import { useLiveFindFriend } from './useLiveFindFriend';
 import './find-a-friend.css';
 
-/** A slim tag shown on every screen while Find a Friend is live. It disappears on its own when the event ends. */
+/** A slim tag shown on every screen while Find a Friend is live. It disappears on its own when the challenge ends. */
 export function FindFriendTag() {
   const live = useLiveFindFriend();
   const path = useRoutePath();

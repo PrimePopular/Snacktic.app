@@ -88,6 +88,9 @@ export function AccountProfile() {
           <Link to="/privacy" className="text-small">
             Privacy notice
           </Link>
+          <Link to="/fair-play" className="text-small">
+            Fair play notice
+          </Link>
           <p className="text-xs text-secondary">{appVersionLabel()}</p>
         </div>
       </Card>

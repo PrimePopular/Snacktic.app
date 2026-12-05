@@ -78,10 +78,10 @@ export function FindFriendAdminPage() {
     const endsAt = new Date(`${form.endDate}T23:59:59`);
     if (endsAt.getTime() <= Date.now()) return setError('The last day must be today or later.');
     const hasLive = state.kind === 'ready' && state.events.some((e) => e.live);
-    if (hasLive && !window.confirm('An event is live right now. Starting a new one switches it off. Continue?')) return;
+    if (hasLive && !window.confirm('A challenge is live right now. Starting a new one switches it off. Continue?')) return;
     void run(async () => {
       await ownerStartEvent({ name: form.name, pointsPerScan: points, prizeFirst: first, prizeSecond: second, prizeThird: third, endsAt: endsAt.toISOString(), dailyLimit: daily, lifetimeLimit: lifetime });
-      return 'The event is live. Students will see the tag now.';
+      return 'The challenge is live. Students will see the tag now.';
     });
   }
 
@@ -90,9 +90,9 @@ export function FindFriendAdminPage() {
       <div className="ann__head">
         <div>
           <h1 id="ff-admin-heading">Find a Friend</h1>
-          <p className="text-secondary">Start the event, set the points for each friend found, switch it off or on, and pay the prizes at the end.</p>
+          <p className="text-secondary">Start the challenge, set the points for each friend found, switch it off or on, and pay the prizes at the end.</p>
         </div>
-        <Button onClick={() => { setError(null); setShowForm(true); }}>Start an event</Button>
+        <Button onClick={() => { setError(null); setShowForm(true); }}>Start a challenge</Button>
       </div>
 
       {message && <p className="form-notice" role="status">{message}</p>}
@@ -118,14 +118,14 @@ export function FindFriendAdminPage() {
         </form>
       )}
 
-      {state.kind === 'loading' && <Loading label="Loading events" />}
+      {state.kind === 'loading' && <Loading label="Loading challenges" />}
       {state.kind === 'error' && (
-        <EmptyState title="We couldn't load events" action={<Button onClick={() => void load()}>Try again</Button>}>
+        <EmptyState title="We couldn't load challenges" action={<Button onClick={() => void load()}>Try again</Button>}>
           {state.message}. Make sure supabase/012_find_a_friend_and_notifications.sql has been run.
         </EmptyState>
       )}
       {state.kind === 'ready' && state.events.length === 0 && !showForm && (
-        <EmptyState title="No events yet" action={<Button onClick={() => setShowForm(true)}>Start the first event</Button>}>
+        <EmptyState title="No challenges yet" action={<Button onClick={() => setShowForm(true)}>Start the first challenge</Button>}>
           When you start one, a tag appears on every screen of the app.
         </EmptyState>
       )}

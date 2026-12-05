@@ -27,7 +27,7 @@ export const tourSteps: TourStep[] = [
   { id: 'rewards', path: '/rewards', target: 'reward-grid', title: 'Points become real things', text: 'This is the Rewards Store. Snacks, gifts and digital goods you can get with Crumb Points. Scroll to see more.' },
   { id: 'tap-discover', path: '/rewards', target: 'tab-discover', tap: true, title: 'Last tab', text: 'Tap Discover to see what is happening on campus.' },
   { id: 'discover', path: '/discover', target: 'discover-tabs', title: 'What is on around you', text: 'Events, places to visit, shops and announcements. Open an event and read it, and some will even pay you points.' },
-  { id: 'events', path: '/discover', title: 'Events you can join', text: 'Watch out for special events like Find a Friend and Treasure Hunt. Scan a QR code, invite a friend, and win Crumb Points.' },
+  { id: 'events', path: '/discover', title: 'Challenges you can join', text: 'Watch out for challenges like Find a Friend and Treasure Hunt. Scan a QR code, invite a friend, and win Crumb Points.' },
   { id: 'extras', path: '/discover', extras: true, title: 'Two last things', text: 'Put Snacktic on your home screen so it opens like an app. And tell us what you think in Profile, under Support & Feedback.' },
   { id: 'join', path: '/', last: true, title: "That's the tour!", text: 'Sign up free and get {bonus} Crumb Points, plus the ones you just earned.' },
 ];

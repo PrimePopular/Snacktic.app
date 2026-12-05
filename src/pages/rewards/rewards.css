@@ -86,3 +86,8 @@
 .category-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
 .category-chip { padding: 6px 14px; border-radius: 999px; border: 2px solid var(--color-chocolate); background: transparent; color: var(--color-chocolate); font: inherit; font-weight: 700; cursor: pointer; }
 .category-chip--on { background: var(--color-orange); }
+
+/* Tap to expand: the full details of a reward. */
+.reward-card__more { min-height: 32px; padding: 0; font-size: var(--text-sm); }
+.reward-card__media { cursor: pointer; }
+.reward-details__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

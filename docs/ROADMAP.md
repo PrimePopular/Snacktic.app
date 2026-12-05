@@ -10,7 +10,7 @@ Rewards (items with pictures, orders), gifting in Profile with daily receiving l
 (news, events, places, categories, rewards and orders, students, team, points and limits, game points),
 account suspension, start-up animation, installable app and offline copies of public lists.
 
-## Decided, not built yet (in this order)
+## Earlier plan (all of it is built or replaced; kept for history. The current plan is `docs/REWARDS_PLAN.md`)
 1. ~~**Ads**~~ **Built (update 011).** Owner-only admin section. Ads show in the Home feed tagged "Ad", never first,
    never second, never back to back. The database pays 0 to 5 points (owner sets it per ad), once per student per ad.
 2. ~~**Shops** in Discover~~ **Built (update 011).** Shops with address, hours, phone, partner products and a
@@ -219,3 +219,13 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Points for the tour.** Each part you finish earns 1 Crumb Point (you can change it in Admin, Points and limits), once per account. Visitors' points are saved on their phone and collected as soon as they sign up. A small note shows each point as it is earned.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
+
+## Update 036 (small items before the big rewards update)
+Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for what comes next is `docs/REWARDS_PLAN.md`.
+- **Tap a reward to expand it.** In the Rewards store, tapping a reward's picture or "More details" opens everything (the full description, price, how many are left) with the same button as the card. Long descriptions are no longer cramped.
+- **The app records opens.** When a signed-in student opens a reward's details, the app records the open and how many seconds it stayed in front of them. The owner sees it in Admin, Analysis, Rewards ("What students open and how long they look"). Seconds cannot be inflated: the database caps them at the real time. Records older than 60 days are removed by the nightly cleanup. It never gives or takes points.
+- **Fair play page** (`/#/fair-play`), linked from sign-up, Profile and Find a Friend. Edit the wording in `src/pages/profile/FairPlayPage.tsx`.
+- **Find a Friend is called a challenge** (not an event) in the app and admin, and in the tour. Database names are unchanged.
+- **Sound file replaced** with the owner's corrected `src/services/sound.ts` (it includes `playCrunch`, which the earlier copy lacked).
+- `check_migrations.sql` fix: the "024 points analysis" line said false even when every file had been run (a later file changed that function's shape). It now checks the function by name.
+- Docs refreshed (README, this file, `docs/REWARDS_PLAN.md`).

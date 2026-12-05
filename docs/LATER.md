@@ -6,6 +6,9 @@ Things asked for that are queued. Tell me which to do next.
 - **Treasure Hunt extras.** Harder hunts over time (for example codes that unlock in order), and a Treasure Hunt category in the Rewards Store.
 - **UI polish pass.** A round of visual improvements after the features settle.
 
+## Planned next (the agreed plan is in docs/REWARDS_PLAN.md)
+Security foundation, then the Find Your Friend challenge with Friend Points (FP), its sponsored FP rewards store, and Page X. Treasure Hunt upgrades and business accounts are paused.
+
 ## Still to do
 - **Treasure Hunt extras.** Harder hunts over time (for example codes that unlock in order), and a Treasure Hunt category in the Rewards Store.
 - **UI polish pass.** A round of visual improvements after the features settle.

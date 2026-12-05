@@ -2,7 +2,7 @@
 
 Good snacks, good moments. A campus Progressive Web App (React, TypeScript, Vite, Supabase).
 
-**Status: working app with a Supabase backend.** Home feed, Discover (events, places, shops, news), Rewards, Profile, Games framework, admin dashboard and installable offline support. See `docs/ROADMAP.md` for what is done and what is next. Database updates are in `supabase/` and run in number order (latest: `012_find_a_friend_and_notifications.sql`).
+**Status: working app with a Supabase backend.** Home feed, Discover (events, places, shops, news), Rewards, Profile, Games framework, admin dashboard and installable offline support. See `docs/ROADMAP.md` for what is done and what is next. Database updates are in `supabase/` and run in number order (latest: `039_reward_views.sql`). `supabase/check_migrations.sql` shows which ones have been run. The plan for the next big update (Find Your Friend challenge with Friend Points, its sponsored rewards store, Page X, and security) is in `docs/REWARDS_PLAN.md`.
 
 ## Run it
 
@@ -36,7 +36,7 @@ Maps use OpenStreetMap embeds (free, no account or key). A map with many pins wo
 
 Bottom tabs: Home, Discover, Games, Rewards. Profile is the avatar in the top bar.
 
-Routes: `/#/` Home, `/#/discover`, `/#/games`, `/#/games/:id`, `/#/games/events/:id`, `/#/rewards`, `/#/profile`, `/#/admin`.
+Routes: `/#/` Home, `/#/discover`, `/#/games`, `/#/games/:id`, `/#/games/events/:id`, `/#/rewards`, `/#/profile`, `/#/privacy`, `/#/fair-play`, `/#/admin`.
 
 ## Read next
 

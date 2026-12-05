@@ -33,7 +33,9 @@ const SHOWABLE = [
 
 function failure(message: string): Error {
   console.error('[find-a-friend]', message);
-  return new Error(SHOWABLE.some((text) => message.includes(text)) ? message : 'Something went wrong. Please try again.');
+  // The database says "event"; students are told "challenge".
+  const friendly = message.replace(/\bevent\b/g, 'challenge').replace(/\bEvent\b/g, 'Challenge');
+  return new Error(SHOWABLE.some((text) => message.includes(text)) ? friendly : 'Something went wrong. Please try again.');
 }
 
 interface LiveRow {

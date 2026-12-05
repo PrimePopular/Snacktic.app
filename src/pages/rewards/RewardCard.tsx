@@ -16,8 +16,20 @@ export interface RewardCardProps {
   claimed: boolean;
   /** Tapping the button. For a visitor this opens the "sign in first" sheet. */
   onGet: (reward: Reward) => void;
-  /** For a visitor, tapping the card itself opens the details. */
+  /** Tapping the picture or "More details" expands the reward to show everything. */
   onOpen?: (reward: Reward) => void;
+}
+
+/** What the main button says, and whether it can be pressed. Shared by the card and the expanded details. */
+export function rewardAction(reward: Reward, balance: number | null, eligible: boolean, claimed: boolean): { label: string; disabled: boolean } {
+  const bonus = reward.isBonus && isOfferLive(reward);
+  const missing = balance === null ? 0 : priceOf(reward) - balance;
+  if (balance === null) return { label: bonus ? 'Sign in to get this offer' : 'Sign in to get this', disabled: false };
+  if (reward.stock === 0) return { label: 'Sold out', disabled: true };
+  if (bonus && claimed) return { label: 'Already claimed', disabled: true };
+  if (bonus && !eligible) return { label: 'For new members', disabled: true };
+  if (missing > 0) return { label: `Need ${missing.toLocaleString()} more`, disabled: true };
+  return { label: reward.kind === 'digital' ? 'Get it now' : 'Get this', disabled: false };
 }
 
 /** One item in the market. Compact, so many fit on a screen. Bonus Rewards show the special price beside the crossed-out normal one. */
@@ -25,26 +37,9 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
   const bonus = reward.isBonus && isOfferLive(reward);
   const price = priceOf(reward);
   const discount = isDiscountLive(reward) ? reward.discountPercent : null;
-  const missing = balance === null ? 0 : price - balance;
-  const soldOut = reward.stock === 0;
   const ends = bonus ? endsText(reward) : null;
 
-  let label: string;
-  let disabled = false;
-  if (balance === null) label = bonus ? 'Sign in to get this offer' : 'Sign in to get this';
-  else if (soldOut) {
-    label = 'Sold out';
-    disabled = true;
-  } else if (bonus && claimed) {
-    label = 'Already claimed';
-    disabled = true;
-  } else if (bonus && !eligible) {
-    label = 'For new members';
-    disabled = true;
-  } else if (missing > 0) {
-    label = `Need ${missing.toLocaleString()} more`;
-    disabled = true;
-  } else label = reward.kind === 'digital' ? 'Get it now' : 'Get this';
+  const { label, disabled } = rewardAction(reward, balance, eligible, claimed);
 
   return (
     <article className={`reward-card${bonus ? ' reward-card--bonus' : ''}`}>
@@ -59,6 +54,11 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
       <div className="reward-card__body">
         <h3>{reward.name}</h3>
         {reward.description && <p className="text-secondary text-small reward-card__desc">{reward.description}</p>}
+        {onOpen && (
+          <button type="button" className="link-button reward-card__more" onClick={() => onOpen(reward)}>
+            More details
+          </button>
+        )}
         {bonus && <p className="text-small"><strong>New member offer{ends ? ` · ${ends}` : ''}</strong></p>}
         {reward.stock !== null && reward.stock > 0 && reward.stock <= 5 && (
           <p className="text-small">

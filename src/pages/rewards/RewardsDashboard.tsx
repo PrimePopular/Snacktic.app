@@ -15,6 +15,7 @@ import { playCoin } from '../../services/sound';
 import { Button, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
 import { CategoryChips } from './CategoryChips';
 import { RewardCard } from './RewardCard';
+import { RewardDetails } from './RewardDetails';
 
 type Tab = 'physical' | 'digital';
 
@@ -43,6 +44,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const [visible, setVisible] = useState(PAGE);
   const [notice, setNotice] = useState<string | null>(null);
   const [buying, setBuying] = useState<Reward | null>(null);
+  const [detail, setDetail] = useState<Reward | null>(null);
   const [opened, setOpened] = useState<{ title: string; url: string } | null>(null);
   const [phone, setPhone] = useState('');
   const [buyError, setBuyError] = useState<string | null>(null);
@@ -265,7 +267,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
                 <ul className="market-rail">
                   {rail.map((reward) => (
                     <li key={reward.id}>
-                      <RewardCard reward={reward} balance={balance} ownedUrl={owned[reward.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(reward.id)} onGet={startBuying} />
+                      <RewardCard reward={reward} balance={balance} ownedUrl={owned[reward.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(reward.id)} onGet={startBuying} onOpen={setDetail} />
                     </li>
                   ))}
                 </ul>
@@ -280,7 +282,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
                 </li>
               ) : (
                 <li key={slot.item.id}>
-                  <RewardCard reward={slot.item} balance={balance} ownedUrl={owned[slot.item.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(slot.item.id)} onGet={startBuying} />
+                  <RewardCard reward={slot.item} balance={balance} ownedUrl={owned[slot.item.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(slot.item.id)} onGet={startBuying} onOpen={setDetail} />
                 </li>
               ),
             )}
@@ -293,6 +295,17 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       <CrossEvent chance={0.4} />
 
       <CrossFeature section="rewards" />
+
+      <RewardDetails
+        reward={detail}
+        balance={balance}
+        ownedUrl={detail ? owned[detail.id] : undefined}
+        suspended={Boolean(profile?.suspended)}
+        eligible={bonus.eligible}
+        claimed={detail ? bonus.claimed.includes(detail.id) : false}
+        onClose={() => setDetail(null)}
+        onGet={startBuying}
+      />
 
       <Modal open={buying !== null} onClose={() => setBuying(null)} labelledBy={buyTitleId}>
         {buying && (

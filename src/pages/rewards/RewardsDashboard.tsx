@@ -17,6 +17,7 @@ import { Button, EmptyState, Loading, Modal, PageHeader, SelectField, TextField 
 import { CategoryChips } from './CategoryChips';
 import { RewardCard } from './RewardCard';
 import { RewardDetails } from './RewardDetails';
+import { trackPageX } from '../../features/page-x/pageXService';
 
 type Tab = 'physical' | 'digital';
 
@@ -47,6 +48,10 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [buying, setBuying] = useState<Reward | null>(null);
   const [detail, setDetail] = useState<Reward | null>(null);
+  const openDetail = (reward: Reward | null) => {
+    setDetail(reward);
+    if (reward) trackPageX('reward_view');
+  };
   const [opened, setOpened] = useState<{ title: string; url: string } | null>(null);
   const [phone, setPhone] = useState('');
   const [buyError, setBuyError] = useState<string | null>(null);
@@ -160,6 +165,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
     try {
       if (buying.kind === 'digital') {
         const book = await buyDigitalReward(buying.id);
+        trackPageX('reward_buy');
         playCoin();
         setBuying(null);
         setOpened(book);
@@ -188,6 +194,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
         }
       }
       await redeemReward(buying.id, placeId);
+      trackPageX('reward_buy');
       playCoin();
       setNotice(`Order placed for "${buying.name}"! A Snacktic agent will message you on WhatsApp to arrange delivery.`);
       setBuying(null);
@@ -276,7 +283,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
                 <ul className="market-rail">
                   {rail.map((reward) => (
                     <li key={reward.id}>
-                      <RewardCard reward={reward} balance={balance} ownedUrl={owned[reward.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(reward.id)} onGet={startBuying} onOpen={setDetail} />
+                      <RewardCard reward={reward} balance={balance} ownedUrl={owned[reward.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(reward.id)} onGet={startBuying} onOpen={openDetail} />
                     </li>
                   ))}
                 </ul>
@@ -291,7 +298,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
                 </li>
               ) : (
                 <li key={slot.item.id}>
-                  <RewardCard reward={slot.item} balance={balance} ownedUrl={owned[slot.item.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(slot.item.id)} onGet={startBuying} onOpen={setDetail} />
+                  <RewardCard reward={slot.item} balance={balance} ownedUrl={owned[slot.item.id]} suspended={Boolean(profile?.suspended)} eligible={bonus.eligible} claimed={bonus.claimed.includes(slot.item.id)} onGet={startBuying} onOpen={openDetail} />
                 </li>
               ),
             )}

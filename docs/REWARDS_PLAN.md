@@ -1,7 +1,7 @@
 # Rewards ecosystem plan (agreed with the owner, December 2026)
 
 This is the working brief for the next big update. Where the original brief and the existing code disagree, the code and the owner's latest word win.
-Nothing below is built yet except what Update 036 in `ROADMAP.md` lists.
+Built so far: Updates 036 to 041 in `ROADMAP.md` (small items, security, Find Your Friend, FP store, Page X). Still open: the regular referral link.
 
 ## The pieces
 | Area | Currency | Notes |

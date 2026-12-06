@@ -1,4 +1,4 @@
-import { ClockIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
+import { ClockIcon, PassIcon, ScanIcon, StarIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../features/authentication';
 import { claimReferral, FpBadge, getLeaderboard, getMyPass, inviteLink, joinEvent, listMyFriends, QrCode, QrScanner, refreshFp, SCAN_MESSAGES, useLiveFindFriend } from '../../features/find-a-friend';
@@ -147,10 +147,25 @@ export default function FindFriendPage() {
 
       <FpBadge />
 
+      <ol className="ff-steps">
+        <li>
+          <span className="ff-steps__icon"><PassIcon /></span>
+          <div><strong>Get your pass</strong></div>
+        </li>
+        <li>
+          <span className="ff-steps__icon"><ScanIcon /></span>
+          <div><strong>Scan a friend, or let them scan you</strong></div>
+        </li>
+        <li>
+          <span className="ff-steps__icon"><StarIcon /></span>
+          <div><strong>Earn Friend Points</strong></div>
+        </li>
+      </ol>
+
       <details className="ff-more">
         <summary>More details</summary>
-        <p>Join to get your personal pass. Every time a friend scans it, you earn Friend Points. A new friend counts once they finish signing up.</p>
-        <p>Friend Points can be spent in the Friend Points store, and they are gone when the challenge ends.</p>
+        <p>A new friend counts once they finish signing up.</p>
+        <p>Spend Friend Points in the Friend Points store. They are gone when the challenge ends.</p>
       </details>
 
       {!signedIn && (

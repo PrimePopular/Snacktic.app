@@ -8,6 +8,7 @@ import { getRewardSettings } from '../points';
 import { recordInterest } from '../recommendations';
 import { beginEventOpen, claimEventPoints, eventImageUrl, eventRewarded, rememberEventRewarded } from './eventsService';
 import type { EventCategory, EventItem } from './events.types';
+import { trackPageX } from '../page-x/pageXService';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
@@ -48,6 +49,11 @@ export function EventCard({ event, category }: EventCardProps) {
   const [open, setOpen] = useState(false);
   const { status } = useAuth();
   const [earned, setEarned] = useState(0);
+
+  // Page X: opening an event fills the invisible meter a little.
+  useEffect(() => {
+    if (open && status === 'signed-in') trackPageX('event');
+  }, [open, status]);
 
   // Points for looking at the event: the clock runs on the server; the amount is not shown until it is earned.
   useEffect(() => {

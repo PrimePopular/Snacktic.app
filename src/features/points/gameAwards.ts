@@ -11,6 +11,7 @@
 import { supabase } from '../../services/database';
 import type { GameResult } from '../../games/game.types';
 import { notifyPointsChanged } from './pointsService';
+import { trackPageX } from '../page-x/pageXService';
 
 const QUEUE_KEY = 'snacktic.pendingResults';
 const DAY_MS = 86_400_000;
@@ -101,6 +102,7 @@ async function attempt(p: Pending): Promise<Attempt> {
     return { kind: 'network' };
   }
   const row = (Array.isArray(data) ? data[0] : data) as { points: number; reason: AwardReason } | undefined;
+  trackPageX('game');
   return { kind: 'ok', points: row?.points ?? 0, reason: row?.reason ?? 'no_points' };
 }
 

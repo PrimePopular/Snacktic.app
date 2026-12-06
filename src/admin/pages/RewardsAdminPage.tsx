@@ -34,10 +34,11 @@ interface RewardForm {
   discountStart: string;
   discountEnd: string;
   perUserLimit: string;
+  pageX: boolean;
   categoryId: string;
 }
 
-const emptyReward: RewardForm = { name: '', description: '', cost: '', stock: '', kind: 'physical', fileUrl: '', active: true, isBonus: false, bonusCost: '', bonusEnds: '', bonusLimit: '1', productType: 'item', discountMode: 'none', discountCustom: '', discountStart: '', discountEnd: '', perUserLimit: '', categoryId: '' };
+const emptyReward: RewardForm = { name: '', description: '', cost: '', stock: '', kind: 'physical', fileUrl: '', active: true, isBonus: false, bonusCost: '', bonusEnds: '', bonusLimit: '1', productType: 'item', discountMode: 'none', discountCustom: '', discountStart: '', discountEnd: '', perUserLimit: '', categoryId: '', pageX: false };
 
 /** An ISO time as the text a datetime-local box wants (in the admin's own time zone). */
 function toLocalInput(iso: string | null): string {
@@ -103,7 +104,7 @@ export function RewardsAdminPage() {
       setForm(emptyReward);
       picture.reset(null);
     } else {
-      setForm({ name: target.name, description: target.description, cost: String(target.costPoints), stock: target.stock === null ? '' : String(target.stock), kind: target.kind, fileUrl: '', active: target.active, isBonus: target.isBonus, bonusCost: target.bonusCost === null ? '' : String(target.bonusCost), bonusEnds: toLocalInput(target.bonusEndsAt), bonusLimit: String(target.bonusLimitPerUser), productType: target.productType, discountMode: target.discountPercent === null ? 'none' : [50, 80, 90].includes(target.discountPercent) ? (String(target.discountPercent) as '50' | '80' | '90') : 'custom', discountCustom: target.discountPercent !== null && ![50, 80, 90].includes(target.discountPercent) ? String(target.discountPercent) : '', discountStart: toLocalInput(target.discountStartsAt), discountEnd: toLocalInput(target.discountEndsAt), perUserLimit: target.perUserLimit === null ? '' : String(target.perUserLimit), categoryId: target.categoryId ?? '' });
+      setForm({ name: target.name, description: target.description, cost: String(target.costPoints), stock: target.stock === null ? '' : String(target.stock), kind: target.kind, fileUrl: '', active: target.active, isBonus: target.isBonus, bonusCost: target.bonusCost === null ? '' : String(target.bonusCost), bonusEnds: toLocalInput(target.bonusEndsAt), bonusLimit: String(target.bonusLimitPerUser), productType: target.productType, discountMode: target.discountPercent === null ? 'none' : [50, 80, 90].includes(target.discountPercent) ? (String(target.discountPercent) as '50' | '80' | '90') : 'custom', discountCustom: target.discountPercent !== null && ![50, 80, 90].includes(target.discountPercent) ? String(target.discountPercent) : '', discountStart: toLocalInput(target.discountStartsAt), discountEnd: toLocalInput(target.discountEndsAt), perUserLimit: target.perUserLimit === null ? '' : String(target.perUserLimit), categoryId: target.categoryId ?? '', pageX: target.pageX });
       if (target.kind === 'digital') void adminGetRewardFile(target.id).then((url) => setForm((f) => ({ ...f, fileUrl: url }))).catch(() => undefined);
       picture.reset(target.imagePath);
     }
@@ -154,7 +155,7 @@ export function RewardsAdminPage() {
     setFormError(null);
     const id = editing && editing !== 'new' ? editing.id : null;
     const ok = await run(async () => {
-      await adminSaveReward(id, { name: form.name, description: form.description, costPoints: cost, active: form.active, imagePath: picture.imagePath, stock, kind: form.kind, fileUrl: form.kind === 'digital' ? form.fileUrl.trim() : '', bonus: { isBonus: form.isBonus, bonusCost, bonusEndsAt, bonusLimitPerUser: bonusLimit }, ...(storeUsed || storeHad ? { store } : {}) });
+      await adminSaveReward(id, { ...(form.pageX || original?.pageX ? { pageX: form.pageX } : {}), name: form.name, description: form.description, costPoints: cost, active: form.active, imagePath: picture.imagePath, stock, kind: form.kind, fileUrl: form.kind === 'digital' ? form.fileUrl.trim() : '', bonus: { isBonus: form.isBonus, bonusCost, bonusEndsAt, bonusLimitPerUser: bonusLimit }, ...(storeUsed || storeHad ? { store } : {}) });
       await picture.commit();
     }, id ? 'Reward updated.' : 'Reward added.');
     if (ok) setEditing(null);
@@ -188,6 +189,9 @@ export function RewardsAdminPage() {
             <TextField label="Link to the file" type="url" inputMode="url" autoCapitalize="none" value={form.fileUrl} onChange={(e) => setForm({ ...form, fileUrl: e.target.value })} hint="Paste a link to the PDF, for example from Google Drive (sharing: anyone with the link). Students only get it after buying." />
           )}
           <TextField label="How many are in stock" type="number" inputMode="numeric" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} hint="Leave empty for unlimited. When it reaches 0 the item shows as sold out. Cancelling an order puts one back." />
+          <CheckboxField checked={form.pageX} onChange={(e) => setForm({ ...form, pageX: e.target.checked })}>
+            Available for Page X (half price, rounded down)
+          </CheckboxField>
           <CheckboxField checked={form.isBonus} onChange={(e) => setForm({ ...form, isBonus: e.target.checked })}>
             Bonus Reward: a special low price for new members
           </CheckboxField>
@@ -360,6 +364,7 @@ export function RewardsAdminPage() {
                 <div className="ann__meta">
                   <span className="badge badge--medium">{reward.isBonus && reward.bonusCost !== null ? `${reward.bonusCost} pts (was ${reward.costPoints})` : `${reward.costPoints} pts`}</span>
                   {reward.isBonus && <span className="badge">Bonus</span>}
+                  {reward.pageX && <span className="badge">Page X</span>}
                   {!reward.active && <span className="badge badge--minor">Hidden</span>}
                   {reward.kind === 'digital' && <span className="badge">Digital</span>}
                   {reward.stock !== null && <span className="badge badge--minor">{reward.stock === 0 ? 'Sold out' : `${reward.stock} left`}</span>}

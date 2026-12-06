@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import AdminApp from '../admin/AdminApp';
 import { useAuth } from '../features/authentication';
 import { FindFriendTag, ReferralClaimer } from '../features/find-a-friend';
+import { PageXLauncher } from '../features/page-x';
 import { SignupStrip } from '../features/authentication';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
@@ -130,6 +131,7 @@ export default function App() {
       <PushPrompt />
       <Onboarding ready={!splash} />
       <FindFriendTag />
+      <PageXLauncher />
       <main id="main-content" className="app-main" tabIndex={-1}>
         <SignupStrip />
         <Router routes={routes} notFound={notFound} />

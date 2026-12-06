@@ -42,6 +42,8 @@ export interface Reward {
   /** How many times one person can get this reward. null means no limit. */
   perUserLimit: number | null;
   categoryId: string | null;
+  /** Offered at half price in Page X (needs supabase/044). */
+  pageX: boolean;
 }
 
 export type ProductType = 'item' | 'ebook' | 'novel' | 'coupon' | 'gift_card' | 'voucher' | 'subscription' | 'template' | 'download' | 'other';

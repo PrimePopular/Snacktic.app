@@ -1,13 +1,28 @@
 /* Administrative dashboard. Owned by the Admin developer. */
 
-.admin-shell { min-height: 100dvh; }
+/* The admin is a tool, not the app: a cooler, denser look with smaller type, so it feels like a dashboard and not like the student app. */
+.admin-shell {
+  --text-md: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --bg-page: #f6f4f0;
+  --border: #e4ded3;
+  min-height: 100dvh;
+  background: var(--bg-page);
+}
+.admin-shell .card { padding: var(--space-4); }
+.admin-shell h2 { font-size: 1.125rem; }
+.admin-shell h3 { font-size: var(--text-md); margin-top: var(--space-3); }
+.admin-shell .btn { min-height: 40px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+.admin-shell .field input, .admin-shell .field select, .admin-shell .field textarea { min-height: 42px; border-width: 1px; border-radius: 10px; }
 
 .admin-bar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  padding-top: calc(var(--space-3) + var(--safe-top));
+  padding: var(--space-2) var(--space-4);
+  padding-top: calc(var(--space-2) + var(--safe-top));
   background: var(--color-chocolate);
   color: var(--text-on-dark);
 }
@@ -47,7 +62,7 @@
   font-weight: 700;
   color: var(--text-secondary);
 }
-.admin-tabs button[aria-pressed='true'] { background: var(--accent); color: var(--text-on-accent); }
+.admin-tabs button[aria-pressed='true'] { background: var(--color-chocolate); color: var(--text-on-dark); }
 
 .students { display: grid; gap: var(--space-4); }
 .students__head {
@@ -145,25 +160,31 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-cream-deep);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 .admin-switcher__current { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; overflow-wrap: anywhere; }
 .admin-menu { display: grid; gap: var(--space-4); padding: var(--space-5); }
 .admin-menu__group { display: grid; gap: var(--space-2); }
 .admin-menu__heading { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+/* Menu: plain rows with hairlines, grouped under small headings (not a stack of big outlined buttons). */
+.admin-menu { gap: var(--space-5); }
+.admin-menu__group { gap: 0; }
+.admin-menu__heading { margin-bottom: var(--space-1); }
 .admin-menu__group button {
-  min-height: 52px;
-  padding: 0 var(--space-4);
-  border: 2px solid var(--color-cream-line);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  min-height: 46px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
-.admin-menu__group button[aria-current='page'] { background: var(--color-orange); border-color: var(--color-orange); color: var(--text-on-accent); }
+.admin-menu__group button[aria-current='page'] { background: var(--color-orange-soft); border-radius: 10px; border-bottom-color: transparent; font-weight: 700; }
 
 /* Students as cards: readable on a phone, no sideways scrolling */
 .student-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }

@@ -22,3 +22,6 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 
 ## Interface overhaul
 - A full redesign of the interface, with much less text (owner's request). Not started; do it as its own stage.
+
+## Interface overhaul, next rounds
+- Round 1 shipped in Update 043 (CSS only). Still to do once the owner's design research is in: Profile as grouped settings rows, lighter top bar, bottom bar style, Home layout, full-bleed feed cards, motion, real icon set, dark mode.

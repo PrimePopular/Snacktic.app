@@ -37,11 +37,11 @@
   --font-heading: 'Space Grotesk', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'DM Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
 
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.375rem;
-  --text-xl: 1.875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
   --text-2xl: 2.5rem;
 
   /* Spacing (4px base) */
@@ -56,13 +56,13 @@
 
   /* Radii: deliberately varied so not everything looks identical */
   --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 28px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --radius-pill: 999px;
 
   /* Warm shadows (brown-tinted, not grey) */
-  --shadow-sm: 0 1px 2px rgb(53 35 31 / 0.08);
-  --shadow-md: 0 6px 18px rgb(53 35 31 / 0.1);
+  --shadow-sm: 0 1px 2px rgb(53 35 31 / 0.06);
+  --shadow-md: 0 4px 14px rgb(53 35 31 / 0.08);
   --shadow-lg: 0 14px 36px rgb(53 35 31 / 0.16);
 
   /* Layout */

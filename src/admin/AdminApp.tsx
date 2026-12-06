@@ -26,6 +26,7 @@ import { GameArtPage } from './pages/GameArtPage';
 import { TreasureAdminPage } from './pages/TreasureAdminPage';
 import { FpStoreAdminPage } from './pages/FpStoreAdminPage';
 import { PageXAdminPage } from './pages/PageXAdminPage';
+import { InviteAdminPage } from './pages/InviteAdminPage';
 import { RewardsAdminPage } from './pages/RewardsAdminPage';
 import { ShareLinkPage } from './pages/ShareLinkPage';
 import { SecurityPage } from './pages/SecurityPage';
@@ -43,7 +44,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -79,6 +80,7 @@ const sections: Section[] = [
   { id: 'rewards', label: 'Rewards and orders', group: 'Content' },
   { id: 'fpstore', label: 'Friend Points store', group: 'Content' },
   { id: 'pagex', label: 'Page X', group: 'Owner only' },
+  { id: 'invites', label: 'Invite link', group: 'Owner only' },
   { id: 'students', label: 'Students', group: 'Owner only' },
   { id: 'team', label: 'Team', group: 'Owner only' },
   { id: 'ads', label: 'Ads', group: 'Owner only' },
@@ -156,6 +158,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'rewards' && <RewardsAdminPage />}
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}
       {tab === 'pagex' && owner && <PageXAdminPage />}
+      {tab === 'invites' && owner && <InviteAdminPage />}
       {tab === 'points' && owner && <PointsAdminPage />}
       {tab === 'analysis' && owner && <AnalysisPage />}
       {tab === 'treasure' && owner && <TreasureAdminPage />}

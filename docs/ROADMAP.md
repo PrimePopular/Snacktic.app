@@ -220,6 +220,21 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 043 (visual refresh, round 1)
+No SQL in this update. Looks only (CSS), nothing about how anything works changes.
+- **Calmer and more professional:** smaller text scale (body 16px), tighter corners, flat cards with a thin line instead of heavy shadows, no tilted stickers, no decorative bubbles. Page titles are plain with a small coloured bar. Orange now means points and the main action; the chosen tab or chip is dark chocolate.
+- **Buttons:** secondary buttons are soft cream fills instead of heavy black outlines (Change password, Support, Filter and so on).
+- **Fixes:** Discover's four tabs no longer wrap out of their pill (one row, scrolls sideways if needed). The "Find Your Friend is live" tag is one slim line with a Play button, not a large banner.
+- **Rewards:** the points card is smaller and flat; reward cards are flatter.
+- **Admin:** its own denser, cooler look (smaller type, grey-cream background, compact fields). The "Go to" menu is plain grouped rows instead of big outlined buttons.
+- **Next rounds (need your design research):** profile as grouped settings rows, a lighter top bar, bottom bar style, Home layout, motion. See LATER.md.
+
+## Update 042 (regular invite link)
+Run `supabase/045_invite_link.sql`, then `check_migrations.sql`. **Data change:** adds one empty column to profiles (`invite_code`, filled the first time a student opens their invite card), new tables, and allows one more kind of points history ("referral"). No existing row is changed or deleted.
+- **Profile, Invite friends:** a Share my link button and a "N joined" count. The link opens a short welcome page; the person signs up, and the inviter is credited once.
+- **Rules:** a brand-new account only (created within the last 2 days, setting); one inviter per person (first wins); no self-invites; no Friend Points, regular points only: 1 by default (owner can set 1 to 3) for up to 500 joiners per inviter (setting). The per-network slow-down applies. Credits can be reversed like any points (Security, reverse a transaction).
+- **Admin, Invite link (owner only):** on/off, points, limit, newness window, totals, top inviters.
+
 ## Update 041 (Page X, stage 4)
 Run `supabase/044_page_x.sql`, then `check_migrations.sql`. **Data change:** adds a `page_x` column to rewards (false for every existing reward) and new Page X tables. Nothing existing is changed or deleted.
 - **The meter:** invisible, one per student. Filled by: opening Snacktic on a new day, opening an event, playing a game, looking at a reward, buying a reward, and time on Snacktic (a beat every 5 minutes while the app is on screen). Each kind has points and a daily maximum (Admin, Page X, Rules), so one activity cannot fill it alone. The database decides; the app only reports. Default target 300.

@@ -7,8 +7,7 @@
   overflow: hidden;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 28px;
-  box-shadow: var(--shadow-md);
+  border-radius: 20px;
 }
 
 .feed-card__open {
@@ -49,7 +48,6 @@
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: 700;
-  transform: rotate(-3deg);
   box-shadow: var(--shadow-sm);
 }
 .feed-card__pill {
@@ -68,10 +66,10 @@
 .feed-card__title {
   padding: var(--space-2) var(--space-4) 0;
   font-family: var(--font-heading);
-  font-size: 1.625rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 .feed-card__meta { padding: 0 var(--space-4); font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); overflow-wrap: anywhere; }
@@ -143,8 +141,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 52px;
-  border: 2px solid var(--color-chocolate);
+  min-height: 48px;
+  border: 1px solid var(--color-cream-line);
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   font-weight: 700;
@@ -164,5 +162,5 @@
   background: #2f6b4f; color: #fff;
 }
 .content-tag--billboard { background: #5b1f4a; }
-.feed-card--place { border-bottom: 4px solid #2f6b4f; }
+.feed-card--place { border-bottom: 3px solid #2f6b4f; }
 .detail-sheet .content-tag, .modal .content-tag { position: static; }

@@ -3,6 +3,8 @@ import AdminApp from '../admin/AdminApp';
 import { useAuth } from '../features/authentication';
 import { FindFriendTag, ReferralClaimer } from '../features/find-a-friend';
 import { PageXLauncher } from '../features/page-x';
+import { InviteClaimer } from '../features/invites';
+import InviteLandingPage from '../pages/invites/InviteLandingPage';
 import { SignupStrip } from '../features/authentication';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
@@ -46,6 +48,7 @@ const routes: RouteDef[] = [
   { path: '/find-a-friend', title: 'Find a Friend', render: () => <FindFriendPage /> },
   { path: '/support', title: 'Support', render: () => <SupportPage /> },
   { path: '/t/:token', title: 'Treasure', render: (p) => <TreasurePage token={p.token} /> },
+  { path: '/i/:code', title: 'Invite', render: (p) => <InviteLandingPage code={p.code} /> },
   { path: '/r/:code', title: 'Invite', render: (p) => <ReferralLandingPage code={p.code} /> },
   { path: '/fp-store', title: 'Friend Points store', render: () => <FpStorePage /> },
   { path: '/rewards', title: 'Rewards', render: () => <RewardsPage /> },
@@ -126,6 +129,7 @@ export default function App() {
       <TopBar />
       <UpdateBanner />
       <ReferralClaimer />
+      <InviteClaimer />
       <TreasureClaimer />
       <TourClaimer />
       <PushPrompt />

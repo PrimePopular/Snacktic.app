@@ -28,7 +28,7 @@
   color: var(--text-secondary);
   transition: background-color var(--duration-fast) var(--ease);
 }
-.segmented button[aria-pressed='true'] { background: var(--accent); color: var(--text-on-accent); }
+.segmented button[aria-pressed='true'] { background: var(--color-chocolate); color: var(--text-on-dark); }
 
 .auth-form { display: grid; gap: var(--space-4); max-width: 28rem; }
 .form-error { color: #a8323b; font-weight: 500; font-size: var(--text-sm); }

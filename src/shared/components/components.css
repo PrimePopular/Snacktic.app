@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 48px;
+  min-height: 46px;
   padding: 0 var(--space-5);
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
@@ -40,16 +40,15 @@
 
 .btn--primary { background: var(--accent); color: var(--text-on-accent); }
 .btn--primary:hover { background: #ff9a58; }
-.btn--secondary { background: transparent; color: var(--text-primary); border-color: var(--color-chocolate); }
-.btn--secondary:hover { background: var(--color-cream-deep); }
+.btn--secondary { background: var(--color-cream-deep); color: var(--text-primary); }
+.btn--secondary:hover { background: var(--color-cream-line); }
 .btn--ghost { background: transparent; color: var(--text-primary); }
 .btn--ghost:hover { background: var(--color-cream-deep); }
 
 /* Cards */
 .card {
-  padding: var(--space-5);
+  padding: var(--space-4);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 .card--default { background: var(--bg-surface); border: 1px solid var(--border); }
 .card--warm { background: var(--color-cream-deep); }
@@ -227,7 +226,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Skeleton loading: grey shapes that shimmer where content will appear */
 .skeleton-list { display: grid; gap: var(--space-5); max-width: 34rem; }
-.skeleton-card { display: grid; overflow: hidden; border-radius: 28px; background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.skeleton-card { display: grid; overflow: hidden; border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
 .skeleton { position: relative; overflow: hidden; background: var(--color-cream-deep); }
 .skeleton::after {
   content: '';
@@ -245,23 +244,23 @@ body:has(dialog[open]) { overflow: hidden; }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; display: none; } }
 
-/* Bold coloured page banners */
+/* Page headers: plain title, no coloured banner. The tone is kept as a small accent bar so each page still has its own colour. */
 .page-header--banner {
   position: relative;
   align-items: center;
-  overflow: hidden;
-  padding: var(--space-5);
-  margin-bottom: var(--space-5);
-  border-radius: 28px;
-  box-shadow: var(--shadow-md);
+  padding: 0 0 0 var(--space-3);
+  margin-bottom: var(--space-4);
+  border-left: 5px solid var(--color-orange);
+  border-radius: 0;
+  background: none !important;
   color: var(--color-chocolate);
 }
 .page-header--banner h1, .page-header--banner p { position: relative; color: inherit; }
 .page-header--banner .text-secondary { color: inherit; opacity: 0.85; }
-.page-header--orange { background: radial-gradient(circle at 92% 12%, #ffc08f 0 14%, transparent 15%), radial-gradient(circle at 70% 120%, #f7a3a9 0 26%, transparent 27%), var(--color-orange); }
-.page-header--rose { background: radial-gradient(circle at 92% 12%, #f7a3a9 0 14%, transparent 15%), radial-gradient(circle at 70% 120%, #ffc08f 0 26%, transparent 27%), var(--color-rose); }
-.page-header--pistachio { background: radial-gradient(circle at 92% 12%, #d8e4c2 0 14%, transparent 15%), radial-gradient(circle at 70% 120%, #ffd9b8 0 26%, transparent 27%), var(--color-pistachio); }
-.page-header--chocolate { background: radial-gradient(circle at 92% 12%, #6b524a 0 14%, transparent 15%), var(--color-chocolate); color: var(--color-cream); }
+.page-header--orange { border-left-color: var(--color-orange); }
+.page-header--rose { border-left-color: var(--color-rose); }
+.page-header--pistachio { border-left-color: var(--color-pistachio); }
+.page-header--chocolate { border-left-color: var(--color-chocolate); }
 
 /* Offline notice and install card */
 .offline-notice { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); background: var(--color-orange-soft); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 500; }

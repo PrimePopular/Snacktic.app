@@ -6,6 +6,7 @@ import { InstallCard } from '../../pwa/install';
 import { DetailsForm } from './DetailsForm';
 import { PushSettings } from '../../features/push';
 import { appVersionLabel } from '../../shared/version';
+import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
@@ -65,6 +66,7 @@ export function AccountProfile() {
       )}
 
       <SendPoints />
+      <InviteCard />
       <MyActivity />
       <DetailsForm />
 

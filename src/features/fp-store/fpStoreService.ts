@@ -1,5 +1,5 @@
 /**
- * The Friend Points store. Every rule (open only during a live challenge, hidden until released, stock, one-per-person limit,
+ * The Friend Points store. Every rule (open only during a live challenge, visible as soon as saved, stock, one-per-person limit,
  * enough Friend Points, refunds) is enforced by supabase/042_fp_store.sql. This file only asks the database to act.
  */
 import { supabase } from '../../services/database';
@@ -30,7 +30,8 @@ const SHOWABLE = [
   'The price must be',
   'Stock cannot be negative',
   'Product not found',
-  'There is nothing waiting to be released',
+  'There is nothing new to announce',
+  'There is no live challenge',
   'Choose Snacktic or an outside sponsor',
   'The sponsor name must be',
   'Colours must look like',
@@ -46,6 +47,7 @@ const SHOWABLE = [
 
 function failure(message: string): Error {
   console.error('[fp-store]', message);
+  if (/could not find the function|schema cache/i.test(message)) return new Error('The app and the database are out of step. Deploy the newest app update and run every SQL file in order up to 042, then try again.');
   const hit = SHOWABLE.find((text) => message.includes(text));
   return new Error(hit ? message : 'Something went wrong. Please try again.');
 }
@@ -139,7 +141,8 @@ export interface OwnerProduct {
   price: number;
   stock: number | null;
   active: boolean;
-  publishedAt: string | null;
+  /** True once an announcement has covered it. */
+  announced: boolean;
   orders: number;
 }
 
@@ -152,7 +155,7 @@ export async function ownerListProducts(): Promise<OwnerProduct[]> {
     price: num(r.fp_price),
     stock: r.stock === null || r.stock === undefined ? null : num(r.stock),
     active: r.active === true,
-    publishedAt: str(r.published_at) || null,
+    announced: r.announced === true,
     orders: num(r.orders),
   }));
 }
@@ -165,9 +168,9 @@ export async function ownerDeleteProduct(id: string): Promise<void> {
   await call('owner_delete_fp_product', { p_id: id });
 }
 
-/** Releases hidden products (all, or only the ids given) and sends one notification. Returns how many were released. */
-export async function ownerRelease(ids: string[] | null): Promise<number> {
-  return num(await call('owner_release_fp_products', { p_ids: ids && ids.length > 0 ? ids : null }));
+/** Sends ONE notification to everyone about every product added since the last announcement. Returns how many it covered. */
+export async function ownerPushAnnouncement(): Promise<number> {
+  return num(await call('owner_push_fp_announcement'));
 }
 
 export interface StoreSettings {

@@ -26,8 +26,8 @@ export function FpBadge() {
   return (
     <div className={`fp-badge${fp.endingSoon ? ' fp-badge--soon' : ''}`} role="status">
       <strong>{fp.balance.toLocaleString()} Friend Points</strong>
-      <span>Ends in {timeLeft(left)}. They expire when the challenge ends.</span>
-      {fp.endingSoon && <em>Ending soon! Use them before they are gone.</em>}
+      <span>Ends in {timeLeft(left)}</span>
+      {fp.endingSoon && <em>Ending soon!</em>}
     </div>
   );
 }

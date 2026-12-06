@@ -220,15 +220,21 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 040 (announcement button, shorter Find Your Friend text)
+Run `supabase/043_fp_store_push.sql`, then `check_migrations.sql`. **Data change:** products that were hidden become visible (nothing is deleted); products already released are marked as announced. The old Release function is removed.
+- **FP store products:** visible to students the moment they are saved. Admin, Friend Points store shows "not announced yet" on new ones and one **Send announcement (N)** button. It sends ONE notification to everyone covering everything new. Owner only; refused when no challenge is live or nothing is new. Hiding a product (Available off) keeps it out of both the store and the announcement.
+- **Find Your Friend page:** only the basics ("Find a friend: scan them or let them scan you"), with a short expandable "More details". Rules students can discover themselves are no longer spelled out. Scan messages and the landing page are shorter.
+- **Later:** a full overhaul of the interface (owner's request, not started). Principle: don't show students information they don't need.
+
 ## Update 039 (Friend Points store, stage 3)
 Run `supabase/042_fp_store.sql`, then `check_migrations.sql`.
 - **Where:** Rewards shows an "Open the Friend Points store" button while a Find Your Friend challenge is live. The store is full screen (the rest of the app is hidden), has its own opening animation (tap to skip), an endless loop of products in a different order each pass, no categories, tap a product to expand it, NEW and SOLD OUT labels, and "Only N left" when 5 or fewer remain. It is closed when no challenge is live, or when you close it.
-- **Products (Admin, Friend Points store, Products):** you set the name, description, picture, price in FP and stock (empty = unlimited). New products start **hidden**. Press **Release selected** or **Release all** to show them; that sends exactly **one** notification to everyone. Price or stock changes on a released product are logged in Security.
+- **Products (Admin, Friend Points store, Products):** you set the name, description, picture, price in FP and stock (empty = unlimited). Superseded by Update 040: products now show as soon as they are saved, and one **Send announcement** button tells everyone. Price or stock changes are logged in Security.
 - **Buying:** costs FP only (never Crumb Points). Needs a WhatsApp number and a delivery place, like regular rewards. Safe against two people taking the last one (tested with five at once). **Decision I made:** a student can buy each product once by default so one person cannot empty a shelf; change it under Look and sponsor.
 - **Orders (Admin, Orders):** admins mark delivered; only the owner can cancel. Cancelling during the challenge gives the FP back and restocks; after the challenge ends the FP have already expired, so nothing is refunded (the product is still restocked).
 - **Look and sponsor:** sponsor name ("Sponsored by"), two colours, NEW tag length, purchases per product. Slots (pictures with an optional https link and caption): entrance, top banner, wide banners (up to 6) between rows, boxed slots (up to 6) among the products, footer strip. **Snacktic is the default sponsor:** empty top and footer slots show Snacktic's own branding. **Outside sponsor:** only its slots appear and nothing from Snacktic.
 - **Pictures only for now.** A video field is reserved on products and slots but is not used or shown yet.
-- **Notification:** the release notification is an in-app notification. A phone push is not sent by this update.
+- **Notification:** the announcement is an in-app notification. A phone push is not sent by this update.
 - **Not in this update:** "My place isn't listed" inside the store (use the regular Rewards page), and the regular referral link.
 
 ## Update 038 (Find Your Friend with Friend Points, stage 2)

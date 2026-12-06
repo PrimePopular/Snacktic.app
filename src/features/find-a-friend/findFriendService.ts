@@ -43,6 +43,7 @@ const SHOWABLE = [
 
 function failure(message: string): Error {
   console.error('[find-a-friend]', message);
+  if (/could not find the function|schema cache/i.test(message)) return new Error('The app and the database are out of step. Deploy the newest app update and run every SQL file in order up to 042, then try again.');
   // The database says "event"; students are told "challenge".
   const friendly = message.replace(/\bevent\b/g, 'challenge').replace(/\bEvent\b/g, 'Challenge');
   return new Error(SHOWABLE.some((text) => message.includes(text)) ? friendly : 'Something went wrong. Please try again.');

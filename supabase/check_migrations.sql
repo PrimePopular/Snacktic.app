@@ -32,4 +32,5 @@ select
   to_regclass('public.reward_views') is not null                                                       as "039 reward views",
   to_regclass('public.security_events') is not null and to_regprocedure('public.owner_reverse_transaction(uuid,text)') is not null           as "040 security foundation",
   to_regclass('public.fp_ledger') is not null and to_regprocedure('public.get_my_friend_pass(uuid)') is not null                              as "041 friend points",
-  to_regclass('public.fp_products') is not null and to_regprocedure('public.fp_buy_product(uuid,uuid)') is not null                         as "042 FP store";
+  to_regclass('public.fp_products') is not null and to_regprocedure('public.fp_buy_product(uuid,uuid)') is not null                         as "042 FP store",
+  to_regprocedure('public.owner_push_fp_announcement()') is not null                                                            as "043 FP announcement";

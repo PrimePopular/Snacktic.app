@@ -19,3 +19,6 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 
 ## Switched off on purpose
 - **Billboard likes and comments** are built but disconnected (the team felt empty like counts were discouraging). To bring them back, set `BILLBOARD_SOCIAL_ENABLED` to `true` in `src/features/billboards/flags.ts` and deploy. Planned for when Snacktic reaches about 3,000 students.
+
+## Interface overhaul
+- A full redesign of the interface, with much less text (owner's request). Not started; do it as its own stage.

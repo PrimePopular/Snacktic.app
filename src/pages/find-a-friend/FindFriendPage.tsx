@@ -1,4 +1,4 @@
-import { ClockIcon, PassIcon, ScanIcon, StarIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
+import { ClockIcon, TrophyIcon } from '../../features/find-a-friend/FfIcons';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../features/authentication';
 import { claimReferral, FpBadge, getLeaderboard, getMyPass, inviteLink, joinEvent, listMyFriends, QrCode, QrScanner, refreshFp, SCAN_MESSAGES, useLiveFindFriend } from '../../features/find-a-friend';
@@ -97,7 +97,7 @@ export default function FindFriendPage() {
       const result = await claimReferral(scanned);
       if (result.result === 'rewarded') {
         playChime();
-        setNotice({ ok: true, text: `Done! ${result.name ?? 'Your friend'} has earned Friend Points for being found.` });
+        setNotice({ ok: true, text: `Done! You found ${result.name ?? 'them'}.` });
       } else {
         setNotice({ ok: false, text: SCAN_MESSAGES[result.result] ?? 'That code could not be used.' });
       }
@@ -132,10 +132,10 @@ export default function FindFriendPage() {
       <section className="ff-hero">
         <p className="ff-hero__kicker">LIVE NOW</p>
         <h1>{live.name}</h1>
-        <p className="ff-hero__lead">Show your pass to friends. Every time someone scans it, you earn Friend Points. Friend Points are gone when the challenge ends.</p>
+        <p className="ff-hero__lead">Find a friend: scan them or let them scan you.</p>
         <div className="ff-chips">
           <span className="ff-chip">
-            <ClockIcon size={16} /> Ends {endFormat.format(new Date(live.endsAt))} · FP expire then
+            <ClockIcon size={16} /> Ends {endFormat.format(new Date(live.endsAt))}
           </span>
           {prizes.length > 0 && (
             <span className="ff-chip">
@@ -147,29 +147,11 @@ export default function FindFriendPage() {
 
       <FpBadge />
 
-      <ol className="ff-steps">
-        <li>
-          <span className="ff-steps__icon"><PassIcon /></span>
-          <div>
-            <strong>Get your pass</strong>
-            <p>Tap Join to get your personal QR pass. It changes every few minutes, so only show it in person.</p>
-          </div>
-        </li>
-        <li>
-          <span className="ff-steps__icon"><ScanIcon /></span>
-          <div>
-            <strong>Let them scan it</strong>
-            <p>A friend scans it with their normal camera, or with the scanner below. Snacktic opens, even if they don't have it yet.</p>
-          </div>
-        </li>
-        <li>
-          <span className="ff-steps__icon"><StarIcon /></span>
-          <div>
-            <strong>You earn Friend Points</strong>
-            <p>Each scan pays 1, 2 or 3 Friend Points. If they are new, you earn once they finish signing up. If you scan someone, they can never scan you back.</p>
-          </div>
-        </li>
-      </ol>
+      <details className="ff-more">
+        <summary>More details</summary>
+        <p>Join to get your personal pass. Every time a friend scans it, you earn Friend Points. A new friend counts once they finish signing up.</p>
+        <p>Friend Points can be spent in the Friend Points store, and they are gone when the challenge ends.</p>
+      </details>
 
       {!signedIn && (
         <EmptyState title="Sign in to play" action={<Button to="/profile">Go to Profile</Button>}>
@@ -213,7 +195,6 @@ export default function FindFriendPage() {
               <strong>{friends.reduce((sum, f) => sum + f.fp, 0)}</strong> Friend Points earned
             </span>
           </div>
-          <p className="text-secondary text-sm">This code changes every few minutes. Let your friend scan it now.</p>
         </section>
       )}
 
@@ -224,7 +205,7 @@ export default function FindFriendPage() {
             <QrScanner onCode={(scanned) => void handleScanned(scanned)} onClose={() => setScanning(false)} />
           ) : (
             <>
-              <p className="text-secondary text-small">Already on Snacktic? Scan a friend's QR pass here, and they earn the Friend Points.</p>
+              <p className="text-secondary text-small">Scan a friend's pass.</p>
               <Button
                 variant="secondary"
                 disabled={busy}

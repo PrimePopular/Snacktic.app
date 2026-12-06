@@ -7,7 +7,7 @@ import {
   ownerGetSettings,
   ownerListProducts,
   ownerListSlots,
-  ownerRelease,
+  ownerPushAnnouncement,
   ownerSaveProduct,
   ownerSaveSlot,
   ownerSetSettings,
@@ -63,7 +63,7 @@ function PictureField({ label, path, onChange, onError }: { label: string; path:
 }
 
 /**
- * Friend Points store, in Admin. Products (hidden until released), look and sponsor slots, and orders. Only the owner can change
+ * Friend Points store, in Admin. Products, look and sponsor slots, and orders. Only the owner can change
  * the store; admins can see orders and mark them delivered. Prices are always the owner's.
  */
 export function FpStoreAdminPage({ owner }: { owner: boolean }) {
@@ -79,7 +79,6 @@ export function FpStoreAdminPage({ owner }: { owner: boolean }) {
   const [orders, setOrders] = useState<FpOrder[]>([]);
 
   const [editing, setEditing] = useState<{ id: string | null; name: string; description: string; image: string | null; price: string; stock: string; active: boolean } | null>(null);
-  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [slotDraft, setSlotDraft] = useState<{ slot: SlotKind; image: string | null; link: string; caption: string } | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -120,20 +119,18 @@ export function FpStoreAdminPage({ owner }: { owner: boolean }) {
     void run(async () => {
       await ownerSaveProduct({ id: editing.id, name: editing.name, description: editing.description, image: editing.image, price, stock, active: editing.active });
       setEditing(null);
-      return editing.id ? 'Saved.' : 'Product added. It is hidden until you release it.';
+      return editing.id ? 'Saved.' : 'Product added. Students can see it now. Press Send announcement when you want to tell everyone.';
     });
   }
 
   if (!loaded) return <Loading label="Loading" />;
 
-  const hidden = products.filter((p) => p.publishedAt === null && p.active);
-  const released = products.filter((p) => p.publishedAt !== null || !p.active);
-  const pickedHidden = hidden.filter((p) => picked.has(p.id)).map((p) => p.id);
+  const waiting = products.filter((p) => p.active && !p.announced).length;
 
   return (
     <section aria-labelledby="fps-admin" className="ann">
       <h1 id="fps-admin">Friend Points store</h1>
-      <p className="text-secondary">A separate store for the length of a Find Your Friend challenge, paid for with Friend Points. Products stay hidden until you release them.</p>
+      <p className="text-secondary">A separate store for the length of a Find Your Friend challenge, paid for with Friend Points. Products show to students as soon as you save them. Nothing is announced until you press Send announcement.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="form-notice" role="status">{message}</p>}
 
@@ -156,7 +153,7 @@ export function FpStoreAdminPage({ owner }: { owner: boolean }) {
               <PictureField label="Picture" path={editing.image} onChange={(p) => setEditing({ ...editing, image: p })} onError={setError} />
               <TextField label="Price in Friend Points" type="number" inputMode="numeric" min={1} value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} />
               <TextField label="How many in stock (empty = unlimited)" type="number" inputMode="numeric" min={0} value={editing.stock} onChange={(e) => setEditing({ ...editing, stock: e.target.value })} />
-              <CheckboxField checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })}>Available (untick to hide it again)</CheckboxField>
+              <CheckboxField checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })}>Available (untick to hide it)</CheckboxField>
               <div className="ann__actions">
                 <Button type="submit" disabled={busy}>Save</Button>
                 <Button variant="secondary" disabled={busy} onClick={() => setEditing(null)}>Cancel</Button>
@@ -164,37 +161,27 @@ export function FpStoreAdminPage({ owner }: { owner: boolean }) {
             </form>
           )}
 
-          <h2>Waiting to be released ({hidden.length})</h2>
-          {hidden.length === 0 ? <p className="text-secondary">Nothing waiting. New products start here, hidden from students.</p> : (
-            <>
-              <ul className="sec-list">
-                {hidden.map((p) => (
-                  <li key={p.id} className="sec-item">
-                    <CheckboxField checked={picked.has(p.id)} onChange={(e) => { const next = new Set(picked); if (e.target.checked) next.add(p.id); else next.delete(p.id); setPicked(next); }}>
-                      <strong>{p.name}</strong> · {p.price} FP · {p.stock === null ? 'unlimited' : `${p.stock} in stock`}
-                    </CheckboxField>
-                    <Button variant="secondary" disabled={busy} onClick={() => setEditing({ id: p.id, name: p.name, description: p.description, image: p.image, price: String(p.price), stock: p.stock === null ? '' : String(p.stock), active: p.active })}>Edit</Button>
-                  </li>
-                ))}
-              </ul>
+          <h2>Products ({products.length})</h2>
+          {waiting > 0 && (
+            <div className="ann__form">
+              <p>
+                <strong>{waiting} new {waiting === 1 ? 'product has' : 'products have'} not been announced yet.</strong> Students can already see {waiting === 1 ? 'it' : 'them'}. Press the button to tell everyone at once.
+              </p>
               <div className="ann__actions">
-                <Button disabled={busy || pickedHidden.length === 0} onClick={() => { if (window.confirm(`Release ${pickedHidden.length} selected product(s) and tell everyone?`)) void run(async () => { const n = await ownerRelease(pickedHidden); setPicked(new Set()); return `Released ${n}. One notification was sent.`; }); }}>
-                  Release selected ({pickedHidden.length})
-                </Button>
-                <Button variant="secondary" disabled={busy} onClick={() => { if (window.confirm(`Release all ${hidden.length} waiting products and tell everyone?`)) void run(async () => { const n = await ownerRelease(null); setPicked(new Set()); return `Released ${n}. One notification was sent.`; }); }}>
-                  Release all ({hidden.length})
+                <Button disabled={busy} onClick={() => { if (window.confirm(`Send one notification to everyone about ${waiting} new product(s)?`)) void run(async () => { const n = await ownerPushAnnouncement(); return `Announced ${n}. One notification was sent.`; }); }}>
+                  Send announcement ({waiting})
                 </Button>
               </div>
-            </>
+            </div>
           )}
-
-          <h2>Released and other products ({released.length})</h2>
+          {products.length === 0 && <p className="text-secondary">No products yet.</p>}
           <ul className="sec-list">
-            {released.map((p) => (
+            {products.map((p) => (
               <li key={p.id} className="sec-item">
                 <span>
-                  <strong>{p.name}</strong> · {p.price} FP · {p.stock === null ? 'unlimited' : `${p.stock} left`} · {p.orders} ordered{!p.active ? ' · hidden' : ''}
-                  {p.publishedAt && <span className="text-secondary text-small"> · released {stamp.format(new Date(p.publishedAt))}</span>}
+                  <strong>{p.name}</strong> · {p.price} FP · {p.stock === null ? 'unlimited' : `${p.stock} left`} · {p.orders} ordered
+                  {!p.active && ' · hidden'}
+                  {p.active && !p.announced && <em> · not announced yet</em>}
                 </span>
                 <span>
                   <Button variant="secondary" disabled={busy} onClick={() => setEditing({ id: p.id, name: p.name, description: p.description, image: p.image, price: String(p.price), stock: p.stock === null ? '' : String(p.stock), active: p.active })}>Edit</Button>{' '}

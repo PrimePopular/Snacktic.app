@@ -47,7 +47,7 @@ export default function ReferralLandingPage({ code }: { code: string }) {
           </>
         ) : (
           <>
-            <p>Create an account or sign in to finish. It only takes a minute, and {name ?? 'your friend'} earns Friend Points when you do.</p>
+            <p>Create an account or sign in to finish.</p>
             <Button to="/profile">Create an account or sign in</Button>
           </>
         )}

@@ -12,6 +12,7 @@ const when = (v: unknown) => (typeof v === 'string' ? v : null);
 
 /** The database's own messages for these owner actions are plain English, so they are shown as they are. */
 function fail(message: string): Error {
+  if (/could not find the function|schema cache/i.test(message)) return new Error('The app and the database are out of step. Deploy the newest app update and run every SQL file in order up to 042, then try again.');
   return new Error(message || 'Something went wrong.');
 }
 

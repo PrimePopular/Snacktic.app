@@ -9,7 +9,7 @@
 --    does not make them miss it. Nothing is paid until sign-up is finished and the claim is made.
 --  * Each scan pays 1, 2 or 3 FP, chosen by the database (the odds are never shown). Invalid or repeated scans never touch the odds.
 --  * One person can scan up to 300 others per challenge. One person's pass can be scanned by up to 20 different people
---    (lifetime or per challenge). One scan per pair, ever: if A scans B, B can never scan A back, and A can never scan B again.
+--    (lifetime or per challenge). The same two people can scan each other once, ever, across all challenges.
 --  * FP are only worth something while the challenge is live: they expire the moment it ends.
 --  * An account that earns more than 900 FP in one challenge is flagged in the security log.
 --  * Top 3 prizes are paid in regular points when the challenge ends (the owner can switch automatic payment off).
@@ -44,7 +44,7 @@ grant select (campaign_id, user_id, joined_at, short) on table public.find_frien
 
 -- ---------------------------------------------------------------------------
 -- The scan record: who was scanned, who scanned, how many FP, from which network.
--- The old rule "each person can be invited once, ever" is replaced by "one scan per pair, ever (whichever of the two scanned first)".
+-- The old rule "each person can be invited once, ever" is replaced by "each pair once, ever, in both directions".
 -- ---------------------------------------------------------------------------
 alter table public.find_friend_referrals add column if not exists fp integer not null default 0;
 alter table public.find_friend_referrals add column if not exists scanner_ip text;

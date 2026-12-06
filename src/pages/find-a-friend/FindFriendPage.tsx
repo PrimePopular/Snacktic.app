@@ -166,7 +166,7 @@ export default function FindFriendPage() {
           <span className="ff-steps__icon"><StarIcon /></span>
           <div>
             <strong>You earn Friend Points</strong>
-            <p>Each scan pays 1, 2 or 3 Friend Points. If they are new, you earn once they finish signing up. If you scan someone, they can never scan you back.</p>
+            <p>Each scan pays 1, 2 or 3 Friend Points. If they are new, you earn once they finish signing up. Any two people can only scan each other once.</p>
           </div>
         </li>
       </ol>

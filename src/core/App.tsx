@@ -23,7 +23,6 @@ import PrivacyPage from '../pages/profile/PrivacyPage';
 import ProfilePage from '../pages/profile/ProfilePage';
 import ResetPasswordPage from '../pages/profile/ResetPasswordPage';
 import RewardsPage from '../pages/rewards/RewardsPage';
-import FpStorePage from '../pages/fp-store/FpStorePage';
 import { Button, EmptyState } from '../shared/components';
 import { AppNav } from './AppNav';
 import { Splash } from './Splash';
@@ -46,7 +45,6 @@ const routes: RouteDef[] = [
   { path: '/support', title: 'Support', render: () => <SupportPage /> },
   { path: '/t/:token', title: 'Treasure', render: (p) => <TreasurePage token={p.token} /> },
   { path: '/r/:code', title: 'Invite', render: (p) => <ReferralLandingPage code={p.code} /> },
-  { path: '/fp-store', title: 'Friend Points store', render: () => <FpStorePage /> },
   { path: '/rewards', title: 'Rewards', render: () => <RewardsPage /> },
   { path: '/rewards/:id', title: 'Rewards', render: (p) => <RewardsPage focusId={p.id} /> },
   { path: '/profile', title: 'Profile', render: () => <ProfilePage /> },

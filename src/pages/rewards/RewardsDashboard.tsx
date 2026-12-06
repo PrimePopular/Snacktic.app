@@ -11,7 +11,7 @@ import { listDeliveryLocations, requestDeliveryLocation } from '../../features/d
 import type { DeliveryLocation } from '../../features/delivery';
 import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategories, listRewards, redeemReward } from '../../features/points';
 import type { Reward, RewardCategory } from '../../features/points';
-import { FpBadge } from '../../features/find-a-friend';
+import { FpBadge, useLiveFindFriend } from '../../features/find-a-friend';
 import { playCoin } from '../../services/sound';
 import { Button, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
 import { CategoryChips } from './CategoryChips';
@@ -33,6 +33,7 @@ const PAGE = 12;
  */
 export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const auth = useAuth();
+  const liveChallenge = useLiveFindFriend();
   const profile = auth.profile;
   const ads = useRotatedAds('rewards');
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
@@ -235,6 +236,11 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       </section>
 
       <FpBadge />
+      {liveChallenge && (
+        <div className="fps-entry">
+          <Button to="/fp-store">Open the Friend Points store</Button>
+        </div>
+      )}
 
       {profile?.suspended && (
         <p className="form-error" role="alert">

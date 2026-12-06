@@ -2,7 +2,7 @@
 
 Good snacks, good moments. A campus Progressive Web App (React, TypeScript, Vite, Supabase).
 
-**Status: working app with a Supabase backend.** Home feed, Discover (events, places, shops, news), Rewards, Profile, Games framework, admin dashboard and installable offline support. See `docs/ROADMAP.md` for what is done and what is next. Database updates are in `supabase/` and run in number order (latest: `041_friend_points.sql`). `supabase/check_migrations.sql` shows which ones have been run. The plan for the next big update (Find Your Friend challenge with Friend Points, its sponsored rewards store, Page X, and security) is in `docs/REWARDS_PLAN.md`.
+**Status: working app with a Supabase backend.** Home feed, Discover (events, places, shops, news), Rewards, Profile, Games framework, admin dashboard and installable offline support. See `docs/ROADMAP.md` for what is done and what is next. Database updates are in `supabase/` and run in number order (latest: `042_fp_store.sql`). `supabase/check_migrations.sql` shows which ones have been run. The plan for the next big update (Find Your Friend challenge with Friend Points, its sponsored rewards store, Page X, and security) is in `docs/REWARDS_PLAN.md`.
 
 ## Run it
 

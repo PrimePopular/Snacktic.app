@@ -1,0 +1,49 @@
+/* The Friend Points store covers the whole screen, so the rest of the app is hidden while it is open. */
+.fps { position: fixed; inset: 0; z-index: 150; overflow-y: auto; background: #fff8f0; color: #35231f; -webkit-overflow-scrolling: touch; }
+.fps--plain { padding: var(--space-5, 24px); display: grid; gap: var(--space-3, 12px); align-content: start; }
+.fps-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--fps-primary); color: #fff; }
+.fps-back { background: rgba(255, 255, 255, 0.18); color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.fps-bar__fp { text-align: right; display: grid; line-height: 1.2; }
+.fps-bar__fp span { font-size: 0.8rem; opacity: 0.9; }
+.fps-main { padding: 12px 16px 40px; max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+.fps-expiry { margin: 0; font-size: 0.85rem; opacity: 0.75; text-align: center; }
+.fps-notice { margin: 0; padding: 10px 12px; border-radius: 12px; background: #e6f4ea; }
+.fps-empty { text-align: center; padding: 40px 0; opacity: 0.8; }
+.fps-top, .fps-wide, .fps-footer { display: block; border-radius: 16px; overflow: hidden; background: #fff; position: relative; color: inherit; text-decoration: none; }
+.fps-top img, .fps-wide img, .fps-footer img, .fps-box img { display: block; width: 100%; height: auto; }
+.fps-top span, .fps-wide span, .fps-footer span, .fps-box span { position: absolute; left: 10px; bottom: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; padding: 2px 8px; border-radius: 8px; font-size: 0.75rem; }
+.fps-top--brand, .fps-footer--brand { background: linear-gradient(135deg, var(--fps-primary), var(--fps-accent)); color: #fff; padding: 22px 16px; text-align: center; display: grid; gap: 4px; }
+.fps-top--brand strong { font-size: 1.5rem; }
+.fps-footer--brand { font-weight: 600; padding: 14px; }
+.fps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fps-wide { grid-column: 1 / -1; }
+.fps-box { position: relative; border-radius: 16px; overflow: hidden; background: #fff; display: block; color: inherit; text-decoration: none; border: 3px solid var(--fps-accent); }
+.fps-card { text-align: left; border: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer; font: inherit; color: inherit; display: grid; box-shadow: 0 2px 10px rgba(53, 35, 31, 0.1); transition: transform 0.15s; }
+.fps-card:active { transform: scale(0.97); }
+.fps-card__img { position: relative; aspect-ratio: 1; background: #f3e5d6; display: grid; place-items: center; overflow: hidden; }
+.fps-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.fps-card__img b { font-size: 2.5rem; opacity: 0.35; }
+.fps-card__name { padding: 8px 10px 0; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fps-card__price { padding: 2px 10px 10px; color: var(--fps-primary); font-weight: 700; font-size: 0.9rem; }
+.fps-tag { position: absolute; top: 8px; left: 8px; font-style: normal; font-weight: 800; font-size: 0.7rem; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; }
+.fps-tag--new { background: var(--fps-accent); color: #35231f; }
+.fps-tag--sold { background: rgba(0, 0, 0, 0.75); color: #fff; inset: auto 8px 8px auto; top: auto; left: auto; right: 8px; bottom: 8px; }
+.fps-fine { text-align: center; font-size: 0.8rem; opacity: 0.65; margin: 0; }
+.fps-sheet__img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; }
+
+/* The opening: the sponsor's picture and name, then the store fades in */
+.fps-intro { position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: linear-gradient(160deg, var(--fps-primary), var(--fps-accent)); color: #fff; animation: fps-out 0.5s ease 2.1s forwards; }
+.fps-intro__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fps-zoom 2.6s ease-out forwards; }
+.fps-intro__shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+.fps-intro__text { position: relative; display: grid; gap: 6px; text-align: center; animation: fps-rise 0.9s ease both; }
+.fps-intro__text small { letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9; }
+.fps-intro__text strong { font-size: 2.4rem; line-height: 1.1; }
+.fps-intro__text em { font-style: normal; font-size: 1.1rem; opacity: 0.95; }
+@keyframes fps-out { to { opacity: 0; visibility: hidden; } }
+@keyframes fps-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes fps-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fps-intro, .fps-intro__img, .fps-intro__text { animation: none; }
+  .fps-card { transition: none; }
+}
+@media (min-width: 640px) { .fps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

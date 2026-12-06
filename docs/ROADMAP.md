@@ -220,6 +220,13 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 044 (tour fixes, no cookie eyes, shorter Profile)
+No SQL. 
+- **Tour points:** the database already pays each tour part once per account, ever (tested again: second claim pays 0). The repeat "+1 Crumb Point saved" note could still reappear after signing in and out, because the phone's list of finished parts was wiped after collecting. It is now kept, so repeating the tour shows nothing and pays nothing.
+- **Tour guide:** the cookie no longer has eyes.
+- **Tour on first visit:** it also waits on the invite landing page (`/i/...`), like the other link pages, and opens once the person goes Home.
+- **Profile:** Email preferences, Sound effects and Phone notifications are now under one "Settings" row that expands.
+
 ## Update 043 (visual refresh, round 1)
 No SQL in this update. Looks only (CSS), nothing about how anything works changes.
 - **Calmer and more professional:** smaller text scale (body 16px), tighter corners, flat cards with a thin line instead of heavy shadows, no tilted stickers, no decorative bubbles. Page titles are plain with a small coloured bar. Orange now means points and the main action; the chosen tab or chip is dark chocolate.

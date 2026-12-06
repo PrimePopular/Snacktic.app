@@ -125,7 +125,7 @@ export function Onboarding({ ready }: { ready: boolean }) {
 
   useEffect(() => {
     if (!ready || auth.status === 'loading' || open) return;
-    if (path.startsWith('/r/') || path.startsWith('/t/') || path.startsWith('/admin') || path === '/reset-password') return;
+    if (path.startsWith('/r/') || path.startsWith('/i/') || path.startsWith('/t/') || path.startsWith('/admin') || path === '/reset-password') return;
     if (hasSeen()) return;
     setIndex(0);
     setOpen(true);

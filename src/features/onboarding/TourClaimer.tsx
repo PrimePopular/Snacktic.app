@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../authentication';
-import { claimTourSteps, clearDone, loadDone } from './tourPoints';
+import { claimTourSteps, loadDone } from './tourPoints';
 
 /**
  * Invisible, except for one thank-you note. A visitor who did the tour before signing up has points saved on their phone. As soon
@@ -15,8 +15,8 @@ export function TourClaimer() {
     const steps = loadDone();
     if (steps.length === 0) return;
     let active = true;
+    // The list stays on this phone, so repeating the tour never shows "+1 saved" again. The database pays each part once per account.
     void claimTourSteps(steps).then((points) => {
-      clearDone();
       if (!active || points <= 0) return;
       setEarned(points);
       window.setTimeout(() => setEarned(0), 4500);

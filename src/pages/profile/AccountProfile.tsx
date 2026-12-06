@@ -43,22 +43,6 @@ export function AccountProfile() {
         </div>
       </Card>
 
-      <Card className="account-section">
-        <h3>Email preferences</h3>
-        <CheckboxField
-          checked={profile.marketingOptIn}
-          disabled={saving}
-          onChange={(e) => toggleNews(e.target.checked)}
-        >
-          Send me news and offers by email
-        </CheckboxField>
-        {message && (
-          <p className="form-error" role="alert">
-            {message}
-          </p>
-        )}
-      </Card>
-
       {profile.suspended && (
         <p className="form-error" role="alert">
           Your account is suspended. You can't earn, send or spend points right now. Please contact the Snacktic team.
@@ -73,9 +57,25 @@ export function AccountProfile() {
       <InstallCard />
 
       <Card className="account-section">
-        <h3>Settings</h3>
-        <SoundToggle />
-        <PushSettings />
+        <details className="settings-fold">
+          <summary>Settings</summary>
+          <div className="settings-fold__body">
+            <CheckboxField
+              checked={profile.marketingOptIn}
+              disabled={saving}
+              onChange={(e) => toggleNews(e.target.checked)}
+            >
+              Send me news and offers by email
+            </CheckboxField>
+            {message && (
+              <p className="form-error" role="alert">
+                {message}
+              </p>
+            )}
+            <SoundToggle />
+            <PushSettings />
+          </div>
+        </details>
       </Card>
 
       <Card className="account-section">

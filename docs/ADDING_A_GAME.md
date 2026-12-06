@@ -97,5 +97,3 @@ Put these in a folder named after the game (lowercase, dashes, for example `catc
 - [ ] Cover picture (4 by 3)
 - [ ] Summary and how-to-play text
 - [ ] Safe for students
-
-...

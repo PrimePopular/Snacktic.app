@@ -4,7 +4,7 @@ import type { ReferralOutcome } from './findFriendService';
 export const SCAN_MESSAGES: Record<ReferralOutcome, string> = {
   rewarded: 'Done! They have earned Friend Points for being found.',
   self: "That's your own pass. Show it to a friend instead!",
-  pair_used: 'You two have already scanned each other. Each pair can only scan once.',
+  pair_used: 'You and this person have already used your one scan. If you scan someone, they can never scan you back, and you cannot scan them twice.',
   scan_limit: "You've reached the most scans allowed in this challenge.",
   limit: 'That player has been scanned by as many people as is allowed.',
   invalid: "That code has run out or isn't part of this challenge. Ask them to show their pass again.",

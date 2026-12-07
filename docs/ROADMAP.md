@@ -220,6 +220,15 @@ Run `supabase/038_tour_points.sql`, then `check_migrations.sql`.
 - **Install help in the tour:** a real "Install Snacktic" button when the browser allows it, otherwise steps for the phone with an arrow pointing at the Share button (iPhone) or the browser menu (Android).
 - **Ads: a WhatsApp number field.** In Admin, Ads, type the number (for example 0803 123 4567). The ad's button opens WhatsApp with a message ready. No link to build by hand.
 
+## Update 045 (Friend Points store experience)
+No SQL. The store is now an experience, not just a grid.
+- **Hero:** a large header with the sponsor's name (and the sponsor's top picture if one is set), the student's FP, the time left and an "Ending soon" chip in the last 24 hours. Floating crumbs and a slow colour sweep. The extra "FP expire" sentence is gone (the countdown says it).
+- **Just landed:** a swipe-sideways row of NEW products above everything else.
+- **Everything in the store:** the endless shuffled loop; cards pop in one after another.
+- **Banners everywhere:** wide banners every 6 products, square tiles every 7, and a footer. If Snacktic sponsors and no picture was added for a spot, built-in Snacktic banners fill it (cookie mark and a tagline), so the spot is never empty. A sponsor's own pictures always replace them.
+- **Ads:** while Snacktic sponsors, the regular Snacktic ads (the same ones as the rest of the app, with the same points for viewing) appear every 9 products. With an outside sponsor, none of Snacktic's ads, banners or wording appear.
+- **Fix:** the page could grow wider than the screen when the NEW row was long.
+
 ## Update 044 (tour fixes, no cookie eyes, shorter Profile)
 No SQL. 
 - **Tour points:** the database already pays each tour part once per account, ever (tested again: second claim pays 0). The repeat "+1 Crumb Point saved" note could still reappear after signing in and out, because the phone's list of finished parts was wiped after collecting. It is now kept, so repeating the tour shows nothing and pays nothing.

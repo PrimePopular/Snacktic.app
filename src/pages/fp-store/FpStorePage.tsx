@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { AdCard, useRotatedAds } from '../../features/ads';
+import type { Ad } from '../../features/ads';
 import { useAuth } from '../../features/authentication';
 import { validatePhone } from '../../features/authentication/validation';
 import { listDeliveryLocations } from '../../features/delivery';
@@ -25,7 +27,18 @@ function shuffled<T>(items: T[]): T[] {
 
 const MAX_PASSES = 30;
 
-type Cell = { kind: 'product'; key: string; product: StoreProduct } | { kind: 'wide' | 'box'; key: string; slot: StoreSlot };
+/** When Snacktic sponsors the store and the owner has added no banners of their own, these keep every spot alive. An outside sponsor never sees them. */
+const BRAND_WIDES = [
+  { line: 'Good snacks, good moments.', sub: 'Snacktic' },
+  { line: 'Real snacks. Real people.', sub: 'Snacktic' },
+  { line: 'New snacks near you!', sub: 'Keep finding friends' },
+];
+const BRAND_BOXES = ['Good snacks', 'Real people', 'Find a friend'];
+
+type Cell =
+  | { kind: 'product'; key: string; product: StoreProduct; n: number }
+  | { kind: 'wide' | 'box'; key: string; slot: StoreSlot | null; n: number }
+  | { kind: 'ad'; key: string; ad: Ad };
 
 function timeLeft(ms: number): string {
   const minutes = Math.max(1, Math.floor(ms / 60_000));
@@ -52,7 +65,7 @@ function SlotImage({ slot, className }: { slot: StoreSlot; className: string }) 
 
 /**
  * The Friend Points store: full screen, with the rest of the app hidden. It has its own entrance, an endless loop of products
- * with no categories, tap-to-expand, NEW and SOLD OUT labels, and sponsor slots. Only products the owner has released appear.
+ * with no categories, tap-to-expand, NEW and SOLD OUT labels, and sponsor slots. Products show as soon as they are saved.
  */
 export default function FpStorePage() {
   const { status, profile, updateDetails } = useAuth();
@@ -68,6 +81,7 @@ export default function FpStorePage() {
   const [busy, setBusy] = useState(false);
   const [buyError, setBuyError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const liveAds = useRotatedAds('fpstore');
   const sentinel = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -166,15 +180,27 @@ export default function FpStorePage() {
   const boxes = view.slots.filter((s) => s.slot === 'box');
   const snacktic = view.sponsorMode === 'snacktic';
   const left = Date.parse(view.endsAt) - now;
+  // Snacktic's regular ads appear only while Snacktic sponsors. An outside sponsor replaces everything with their own.
+  const ads = snacktic ? liveAds : [];
+  const hasWides = wides.length > 0 || snacktic;
+  const hasBoxes = boxes.length > 0 || snacktic;
+  const fresh = view.products.filter((p) => p.isNew && !p.soldOut).slice(0, 8);
 
   const cells: Cell[] = [];
   let count = 0;
   passes.forEach((pass, pi) => {
     pass.forEach((product) => {
-      cells.push({ kind: 'product', key: `${pi}-${product.id}`, product });
+      cells.push({ kind: 'product', key: `${pi}-${product.id}`, product, n: count });
       count += 1;
-      if (boxes.length > 0 && count % 7 === 0) cells.push({ kind: 'box', key: `b${pi}-${count}`, slot: boxes[(count / 7 - 1) % boxes.length] });
-      if (wides.length > 0 && count % 6 === 0) cells.push({ kind: 'wide', key: `w${pi}-${count}`, slot: wides[(count / 6 - 1) % wides.length] });
+      if (hasBoxes && count % 7 === 0) {
+        const i = count / 7 - 1;
+        cells.push({ kind: 'box', key: `b${pi}-${count}`, slot: boxes.length > 0 ? boxes[i % boxes.length] : null, n: i });
+      }
+      if (hasWides && count % 6 === 0) {
+        const i = count / 6 - 1;
+        cells.push({ kind: 'wide', key: `w${pi}-${count}`, slot: wides.length > 0 ? wides[i % wides.length] : null, n: i });
+      }
+      if (ads.length > 0 && count % 9 === 0) cells.push({ kind: 'ad', key: `a${pi}-${count}`, ad: ads[(count / 9 - 1) % ads.length] });
     });
   });
 
@@ -231,9 +257,42 @@ export default function FpStorePage() {
 
       <main className="fps-main">
         {notice && <p className="fps-notice" role="status">{notice}</p>}
-        <p className="fps-expiry">Friend Points expire the moment the challenge ends.</p>
+        <section className="fps-hero">
+          {top && <img className="fps-hero__img" src={pictureUrl(top.image)} alt="" decoding="async" />}
+          <span className="fps-hero__shade" />
+          <span className="fps-hero__crumbs" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+          <div className="fps-hero__body">
+            <small>Sponsored by {view.sponsorName}</small>
+            <h1>Friend Points store</h1>
+            <p className="fps-hero__bal"><strong>{view.balance.toLocaleString()}</strong> FP to spend</p>
+            <div className="fps-hero__chips">
+              <span className="fps-chip">{left > 0 ? `Ends in ${timeLeft(left)}` : 'Ended'}</span>
+              {left > 0 && left < 24 * 3_600_000 && <span className="fps-chip fps-chip--hot">Ending soon</span>}
+            </div>
+          </div>
+          {top?.link && <a className="fps-hero__link" href={top.link} target="_blank" rel="noopener noreferrer sponsored">{top.caption || 'Visit'}</a>}
+          {top && !top.link && top.caption && <span className="fps-hero__caption">{top.caption}</span>}
+        </section>
 
-        {top ? <SlotImage slot={top} className="fps-top" /> : snacktic && <div className="fps-top fps-top--brand"><strong>Snacktic</strong><span>Good snacks, good moments.</span></div>}
+        {fresh.length > 0 && (
+          <section aria-label="Just landed">
+            <h2 className="fps-h">Just landed</h2>
+            <div className="fps-rail">
+              {fresh.map((product, i) => (
+                <button key={product.id} type="button" className="fps-card fps-card--rail" style={{ '--i': i } as CSSProperties} onClick={() => { playTap(); setBuyError(null); setNotice(null); setPicked(product); }}>
+                  <span className="fps-card__img">
+                    {product.image ? <img src={pictureUrl(product.image)} alt="" loading="lazy" decoding="async" /> : <b>{product.name.slice(0, 1)}</b>}
+                    <i className="fps-tag fps-tag--new">NEW</i>
+                  </span>
+                  <span className="fps-card__name">{product.name}</span>
+                  <span className="fps-card__price">{product.price.toLocaleString()} FP</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {view.products.length > 0 && <h2 className="fps-h">Everything in the store</h2>}
 
         {view.products.length === 0 ? (
           <p className="fps-empty">New products are coming soon. You will get a notification when they land.</p>
@@ -241,7 +300,7 @@ export default function FpStorePage() {
           <div className="fps-grid">
             {cells.map((cell) =>
               cell.kind === 'product' ? (
-                <button key={cell.key} type="button" className="fps-card" onClick={() => { playTap(); setBuyError(null); setNotice(null); setPicked(cell.product); }}>
+                <button key={cell.key} type="button" className="fps-card" style={{ '--i': cell.n % 6 } as CSSProperties} onClick={() => { playTap(); setBuyError(null); setNotice(null); setPicked(cell.product); }}>
                   <span className="fps-card__img">
                     {cell.product.image ? <img src={pictureUrl(cell.product.image)} alt="" loading="lazy" decoding="async" /> : <b>{cell.product.name.slice(0, 1)}</b>}
                     {cell.product.isNew && !cell.product.soldOut && <i className="fps-tag fps-tag--new">NEW</i>}
@@ -250,15 +309,27 @@ export default function FpStorePage() {
                   <span className="fps-card__name">{cell.product.name}</span>
                   <span className="fps-card__price">{cell.product.price.toLocaleString()} FP{cell.product.left !== null && !cell.product.soldOut ? ` · ${cell.product.left} left` : ''}</span>
                 </button>
-              ) : (
+              ) : cell.kind === 'ad' ? (
+                <div key={cell.key} className="fps-ad"><AdCard ad={cell.ad} /></div>
+              ) : cell.slot ? (
                 <SlotImage key={cell.key} slot={cell.slot} className={cell.kind === 'wide' ? 'fps-wide' : 'fps-box'} />
+              ) : cell.kind === 'wide' ? (
+                <div key={cell.key} className={`fps-wide fps-brandwide fps-brandwide--${cell.n % 3}`}>
+                  <span className="fps-brand__cookie" aria-hidden="true"><img src="/images/logo-mark.png" alt="" /></span>
+                  <span><strong>{BRAND_WIDES[cell.n % BRAND_WIDES.length].line}</strong><em>{BRAND_WIDES[cell.n % BRAND_WIDES.length].sub}</em></span>
+                </div>
+              ) : (
+                <div key={cell.key} className={`fps-box fps-brandbox fps-brandbox--${cell.n % 3}`}>
+                  <span className="fps-brand__cookie" aria-hidden="true"><img src="/images/logo-mark.png" alt="" /></span>
+                  <strong>{BRAND_BOXES[cell.n % BRAND_BOXES.length]}</strong>
+                </div>
               ),
             )}
           </div>
         )}
         <div ref={sentinel} aria-hidden="true" />
 
-        {footer ? <SlotImage slot={footer} className="fps-footer" /> : snacktic && <div className="fps-footer fps-footer--brand">Snacktic · Good snacks, good moments.</div>}
+        {footer ? <SlotImage slot={footer} className="fps-footer" /> : snacktic && <div className="fps-footer fps-footer--brand"><span className="fps-brand__cookie" aria-hidden="true"><img src="/images/logo-mark.png" alt="" /></span><span><strong>Snacktic</strong> Good snacks, good moments.</span></div>}
         <p className="fps-fine">Sponsored by {view.sponsorName}. Orders are delivered in school.</p>
       </main>
 

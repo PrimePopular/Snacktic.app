@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { claimTourSteps, markDone } from './tourPoints';
 import { GoogleButton, useAuth, useSignupBonus } from '../authentication';
 import { navigate, useRoutePath } from '../../core/router';
+import { supabase } from '../../services/database';
 import { playTap } from '../../services/sound';
 import { InstallStep } from './InstallStep';
 import { Mascot } from './Mascot';
@@ -24,11 +25,40 @@ function hasSeen(): boolean {
   }
 }
 
-function markSeen(): void {
+const SEEN_AT_KEY = 'snacktic.tourSeenAt';
+const NEW_ACCOUNT_MS = 15 * 60 * 1000;
+const JUST_SEEN_MS = 30 * 60 * 1000;
+
+function userKey(id: string): string {
+  return `${SEEN_KEY}.${id}`;
+}
+
+function markSeen(userId?: string): void {
   try {
     localStorage.setItem(SEEN_KEY, '1');
+    localStorage.setItem(SEEN_AT_KEY, String(Date.now()));
+    if (userId) localStorage.setItem(userKey(userId), '1');
   } catch {
     /* ignore */
+  }
+}
+
+/**
+ * Should a signed-in person get the tour? The flag lives in the browser, so a brand-new account on a browser that already showed
+ * the tour to someone else would skip it. So a brand-new account still gets it, unless this browser showed the tour a moment ago
+ * (the person just finished it as a guest and then signed up).
+ */
+async function signedInNeedsTour(userId: string): Promise<boolean> {
+  try {
+    if (localStorage.getItem(userKey(userId)) === '1') return false;
+    if (!hasSeen()) return true;
+    const { data } = (await supabase?.auth.getUser()) ?? { data: null };
+    const created = data?.user?.created_at ? Date.parse(data.user.created_at) : NaN;
+    if (!Number.isFinite(created) || Date.now() - created > NEW_ACCOUNT_MS) return false;
+    const seenAt = Number(localStorage.getItem(SEEN_AT_KEY) ?? 0);
+    return Date.now() - seenAt > JUST_SEEN_MS;
+  } catch {
+    return false;
   }
 }
 
@@ -126,11 +156,23 @@ export function Onboarding({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || auth.status === 'loading' || open) return;
     if (path.startsWith('/r/') || path.startsWith('/i/') || path.startsWith('/t/') || path.startsWith('/admin') || path === '/reset-password') return;
-    if (hasSeen()) return;
-    setIndex(0);
-    setOpen(true);
-    if (path !== '/') navigate('/');
-  }, [ready, auth.status, path, open]);
+    let cancelled = false;
+    const begin = () => {
+      if (cancelled) return;
+      setIndex(0);
+      setOpen(true);
+      if (path !== '/') navigate('/');
+    };
+    const id = auth.profile?.id;
+    if (auth.status === 'signed-in' && id) {
+      void signedInNeedsTour(id).then((need) => need && begin());
+    } else if (!hasSeen()) {
+      begin();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, auth.status, auth.profile?.id, path, open]);
 
   useEffect(() => {
     const show = () => {
@@ -249,17 +291,17 @@ export function Onboarding({ ready }: { ready: boolean }) {
 
   const close = useCallback(() => {
     finishStep('join');
-    markSeen();
+    markSeen(auth.profile?.id);
     setOpen(false);
     navigate('/');
-  }, [finishStep]);
+  }, [finishStep, auth.profile?.id]);
 
   const signUp = useCallback(() => {
     finishStep(tourSteps[index].id);
-    markSeen();
+    markSeen(auth.profile?.id);
     setOpen(false);
     navigate('/profile');
-  }, [finishStep, index]);
+  }, [finishStep, index, auth.profile?.id]);
 
   const go = useCallback(
     (to: number) => {

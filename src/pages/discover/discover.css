@@ -1,7 +1,7 @@
 /* Discover page styles. Use tokens from styles/variables.css. */
 
 /* Four sections now: one row that scrolls sideways instead of wrapping out of its pill. */
-.segmented.discover-tabs { display: flex; max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.segmented.discover-tabs { display: flex; max-width: none; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
 .segmented.discover-tabs::-webkit-scrollbar { display: none; }
 .segmented.discover-tabs button { flex: 1 0 auto; padding: 0 var(--space-3); font-size: var(--text-sm); white-space: nowrap; }
 

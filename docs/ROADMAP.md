@@ -304,6 +304,14 @@ Run `supabase/040_security_foundation.sql`, then `check_migrations.sql`. Nothing
 
 **Known limits.** A refused action that raises an error cannot be logged individually (the database rolls the log back with it); flags are counted from actions that succeed. Anyone can still upload a bug-report picture without signing in (small, picture-only, file name enforced); watch storage on the Admin storage page.
 
+## Update 046 (bigger pictures, less text)
+No SQL. From a tester's feedback.
+- **Reward cards:** a tall picture, the name and the price; nothing else. The description and the "More details" link are gone. The whole card opens the details (the details sheet holds the full text and the Get button). Owned items still show "Open".
+- **Rewards grid:** two to a row on a phone, tighter gaps. **Feed cards:** picture is 4:3 (was 16:10).
+- **Sideways rows show an edge:** the "Just added" rail cards are 62% of the screen wide so the next one always peeks; the Discover tabs fade out on the right.
+- **Tour on a new account:** the "seen" flag is per browser, so a brand-new account on a browser that already showed the tour skipped it. Now it is also stored per account, and an account made in the last 15 minutes gets the tour unless the browser showed it in the last 30 minutes (someone who just finished it as a guest and signed up).
+- **Not done yet:** simpler admin controls (waiting for the owner's list of what feels overwhelming).
+
 ## Update 036 (small items before the big rewards update)
 Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for what comes next is `docs/REWARDS_PLAN.md`.
 - **Tap a reward to expand it.** In the Rewards store, tapping a reward's picture or "More details" opens everything (the full description, price, how many are left) with the same button as the card. Long descriptions are no longer cramped.

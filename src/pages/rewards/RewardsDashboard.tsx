@@ -112,8 +112,9 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       : [];
   // With enough items, the newest few sit in a sideways rail at the top (like a shop front) and the rest follow below.
   const useRail = items.length > 8;
-  const rail = useRail ? items.slice(0, 6) : [];
-  const rest = useRail ? items.slice(6) : items;
+  const rail = useRail ? [...items].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')).slice(0, 6) : [];
+  const railIds = new Set(rail.map((r) => r.id));
+  const rest = useRail ? items.filter((r) => !railIds.has(r.id)) : items;
 
   // Load more as the student scrolls to the end of the list.
   useEffect(() => {

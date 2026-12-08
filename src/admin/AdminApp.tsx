@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isAdminRole, isEditorRole, isOwnerRole, roleLabel, useAuth } from '../features/authentication';
 import type { Role } from '../features/authentication';
 import { Link } from '../core/router';
-import { Button, EmptyState, Loading, Logo } from '../shared/components';
-import { RadialMenu } from './components/RadialMenu';
-import type { RadialGroup } from './components/RadialMenu';
+import { Button, EmptyState, Loading, Logo, Modal } from '../shared/components';
 import { useOverscrollSpring } from '../shared/useOverscrollSpring';
 import { AdsPage } from './pages/AdsPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
@@ -113,10 +111,10 @@ function Dashboard({ role }: { role: Role }) {
   const editor = isEditorRole(role);
   // A content editor sees only Billboards and Events. Admins see Content. The owner sees everything.
   const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' : owner || !s.ownerOnly));
-  const groups: RadialGroup[] = GROUP_ORDER.map((g) => ({ id: g, label: g, items: available.filter((s) => s.group === g).map((s) => ({ id: s.id, label: s.label })) })).filter((g) => g.items.length > 0);
   const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'billboards' : 'announcements');
   const [menuOpen, setMenuOpen] = useState(false);
   useOverscrollSpring('.admin-main');
+  const menuTitleId = useId();
   // Events that ended are removed (with their pictures) whenever an admin opens the dashboard.
   useEffect(() => {
     void purgeEndedEvents();
@@ -133,25 +131,36 @@ function Dashboard({ role }: { role: Role }) {
       </div>
       <p className="admin-hint">{current.hint}</p>
 
-      {!menuOpen && (
-        <button type="button" className="radial-fab" aria-label="Open the admin menu" onClick={() => setMenuOpen(true)}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            {[5, 12, 19].flatMap((cx) => [5, 12, 19].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor" />))}
-          </svg>
-        </button>
-      )}
-
-      {menuOpen && (
-        <RadialMenu
-          groups={groups}
-          currentId={current.id}
-          onClose={() => setMenuOpen(false)}
-          onPick={(id) => {
-            setTab(id as Tab);
-            setMenuOpen(false);
-          }}
-        />
-      )}
+      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} labelledBy={menuTitleId}>
+        <div className="admin-menu">
+          <h2 id={menuTitleId}>Go to</h2>
+          {GROUP_ORDER.map((group) => {
+            const items = available.filter((s) => s.group === group);
+            if (items.length === 0) return null;
+            return (
+              <div key={group} className="admin-menu__group">
+                <p className="admin-menu__heading">{group}</p>
+                {items.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-current={s.id === tab ? 'page' : undefined}
+                    onClick={() => {
+                      setTab(s.id);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+          <Button variant="ghost" onClick={() => setMenuOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Modal>
 
       <div className="admin-page" key={current.id}>
       {tab === 'students' && owner && <StudentsPage />}

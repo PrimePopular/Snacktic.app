@@ -304,6 +304,14 @@ Run `supabase/040_security_foundation.sql`, then `check_migrations.sql`. Nothing
 
 **Known limits.** A refused action that raises an error cannot be logged individually (the database rolls the log back with it); flags are counted from actions that succeed. Anyone can still upload a bug-report picture without signing in (small, picture-only, file name enforced); watch storage on the Admin storage page.
 
+## Update 049 (fixes from 047)
+No SQL.
+- **Admin menu:** the dropdown is back, now grouped under Content, Store, People, Games, Promote and Control. The circle menu and the round button are removed.
+- **Spring:** bottom only. The top is left to the browser, so pull-to-refresh works again (the earlier version blocked it). The spring now starts when the page reaches its end, even mid-swipe.
+- **Page change shake:** sliding in from the right made the page momentarily wider than the screen. Horizontal overflow is now clipped and the slide is shorter.
+- **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
+- **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
+
 ## Update 048 (small details that feel good)
 No SQL. From design tips the owner collected.
 - **Busy button:** `Button` has a `busy` prop (spinner, ignores taps). Used on buying a reward and buying in the FP store.

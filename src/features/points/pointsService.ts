@@ -98,6 +98,7 @@ export async function listHistory(limit = 30): Promise<PointsTransaction[]> {
 
 interface RewardRow {
   id: string;
+  created_at?: string;
   name: string;
   description: string;
   cost_points: number;
@@ -118,7 +119,7 @@ interface RewardRow {
   page_x?: boolean;
 }
 
-const BASE_COLUMNS = 'id, name, description, cost_points, active, image_path, stock, kind';
+const BASE_COLUMNS = 'id, name, description, cost_points, active, image_path, stock, kind, created_at';
 const BONUS_COLUMNS = `${BASE_COLUMNS}, is_bonus, bonus_cost, bonus_ends_at, bonus_limit_per_user`;
 const STORE_COLUMNS = `${BONUS_COLUMNS}, product_type, discount_percent, discount_starts_at, discount_ends_at, per_user_limit, category_id`;
 /** Everything, including the Page X flag (needs supabase/044). Falls back step by step so the app works before each update is run. */
@@ -126,6 +127,7 @@ const FULL_COLUMNS = `${STORE_COLUMNS}, page_x`;
 
 const rewardFromRow = (r: RewardRow): Reward => ({
   id: r.id,
+  createdAt: r.created_at ?? null,
   name: r.name,
   description: r.description,
   costPoints: r.cost_points,

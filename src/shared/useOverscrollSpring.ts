@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-const MAX = 84; // furthest the page can be pulled, in pixels
-const RESIST = 0.38; // how much of the finger's movement the page follows
+const MAX = 70; // furthest the page can be pulled up, in pixels
+const RESIST = 0.4; // how much of the finger's movement the page follows
 
 /** Is something between the touched spot and the page itself scrolling by its own (a list, a sheet, a sideways row)? */
 function insideOtherScroller(start: EventTarget | null, root: HTMLElement): boolean {
@@ -18,89 +18,77 @@ function insideOtherScroller(start: EventTarget | null, root: HTMLElement): bool
 }
 
 /**
- * A soft spring at the top and bottom of a page: pull past the end and the content follows your finger a little, then
- * springs back with a small bounce. It shows the page has ended without feeling rigid. Only runs for touch, and only for the
- * page's own scrolling, never for lists, sheets or sideways rows. Does nothing for people who prefer less motion.
+ * A soft spring at the BOTTOM of a page only: keep pulling up after the last item and the content follows your finger a
+ * little, then springs back with a small bounce. It tells the person there is nothing more. The top is left alone, so
+ * pulling down there still refreshes the page. Touch only; never for lists, sheets or sideways rows; off for people who
+ * prefer less motion.
  */
 export function useOverscrollSpring(selector: string): void {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const doc = document.documentElement;
-    let startY = 0;
-    let startX = 0;
-    let edge: 'top' | 'bottom' | null = null;
-    let active = false;
-    let decided = false;
     let el: HTMLElement | null = null;
+    let eligible = false; // this touch began on the page itself, not on a list or sheet
+    let anchorY: number | null = null; // where the finger was when the page reached its end
+    let startX = 0;
+    let startY = 0;
+    let sideways = false;
 
-    const reset = () => {
-      if (el) {
+    const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+
+    const settle = () => {
+      if (el && el.style.transform) {
         el.style.transition = 'transform 0.55s cubic-bezier(0.2, 1.6, 0.4, 1)';
         el.style.transform = '';
       }
-      active = false;
-      decided = false;
-      edge = null;
+      anchorY = null;
+      eligible = false;
     };
-
-    let both = false; // a short page is at its top and bottom at once: either direction may spring
 
     const onStart = (e: TouchEvent) => {
       el = document.querySelector<HTMLElement>(selector);
-      active = false;
-      decided = false;
-      edge = null;
-      both = false;
-      if (!el || e.touches.length !== 1 || insideOtherScroller(e.target, el)) return;
-      startY = e.touches[0].clientY;
-      startX = e.touches[0].clientX;
-      el.style.transition = 'none';
-      const atTop = window.scrollY <= 0;
-      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 1;
-      both = atTop && atBottom;
-      edge = atTop ? 'top' : atBottom ? 'bottom' : null;
+      anchorY = null;
+      sideways = false;
+      eligible = Boolean(el) && e.touches.length === 1 && !insideOtherScroller(e.target, el as HTMLElement);
+      if (eligible && el) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        el.style.transition = 'none';
+      }
     };
 
     const onMove = (e: TouchEvent) => {
-      if (!el || (!edge && !both)) return;
-      const dy = e.touches[0].clientY - startY;
-      const dx = e.touches[0].clientX - startX;
-      if (!decided) {
-        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
-        decided = true;
-        active = Math.abs(dy) > Math.abs(dx) * 1.2;
-        if (both) edge = dy > 0 ? 'top' : 'bottom';
+      if (!eligible || !el || sideways) return;
+      const t = e.touches[0];
+      if (anchorY === null) {
+        if (Math.abs(t.clientX - startX) > Math.abs(t.clientY - startY) + 6) {
+          sideways = true;
+          return;
+        }
+        // Start counting from the moment the page runs out, even if the finger was already moving (momentum scrolling).
+        if (atBottom() && t.clientY < startY) anchorY = t.clientY;
+        else {
+          startY = t.clientY;
+          return;
+        }
       }
-      if (!active || !edge) return;
-      const pullingPastEnd = (edge === 'top' && dy > 0) || (edge === 'bottom' && dy < 0);
-      if (!pullingPastEnd) {
+      const pull = anchorY - t.clientY;
+      if (pull <= 0) {
         el.style.transform = '';
         return;
       }
       if (e.cancelable) e.preventDefault();
-      const shift = Math.sign(dy) * Math.min(MAX, Math.abs(dy) * RESIST);
-      el.style.transform = `translate3d(0, ${shift}px, 0)`;
-    };
-
-    const onEnd = () => {
-      if (el && el.style.transform) reset();
-      else {
-        active = false;
-        decided = false;
-      }
+      el.style.transform = `translate3d(0, ${-Math.min(MAX, pull * RESIST)}px, 0)`;
     };
 
     document.addEventListener('touchstart', onStart, { passive: true });
     document.addEventListener('touchmove', onMove, { passive: false });
-    document.addEventListener('touchend', onEnd, { passive: true });
-    document.addEventListener('touchcancel', onEnd, { passive: true });
-    document.documentElement.style.overscrollBehaviorY = 'none';
+    document.addEventListener('touchend', settle, { passive: true });
+    document.addEventListener('touchcancel', settle, { passive: true });
     return () => {
       document.removeEventListener('touchstart', onStart);
       document.removeEventListener('touchmove', onMove);
-      document.removeEventListener('touchend', onEnd);
-      document.removeEventListener('touchcancel', onEnd);
-      document.documentElement.style.overscrollBehaviorY = '';
+      document.removeEventListener('touchend', settle);
+      document.removeEventListener('touchcancel', settle);
       if (el) {
         el.style.transform = '';
         el.style.transition = '';

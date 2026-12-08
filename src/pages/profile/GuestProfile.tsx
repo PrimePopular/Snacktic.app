@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from '../../core/router';
+import { openOnboarding } from '../../features/onboarding';
 import { GoogleButton, useAuth, useSignupBonus } from '../../features/authentication';
 import {
   validateEmail,
@@ -90,6 +91,10 @@ export function GuestProfile() {
         <h1>{bonus > 0 ? `Sign up and get ${bonus} Crumb Points` : 'Sign up to start earning'}</h1>
         <p>Create an account to keep your Crumb Points, play games, join events and get rewards. It takes a minute.</p>
       </Card>
+
+      <Button variant="secondary" onClick={openOnboarding}>
+        Take a quick tour and earn points
+      </Button>
 
       <div className="segmented" role="group" aria-label="Account options">
         <button type="button" aria-pressed={mode === 'signup'} onClick={() => switchMode('signup')}>

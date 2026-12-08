@@ -140,12 +140,12 @@
 /* ---- Motion (Update 047) ---- */
 /* A page expands in from the side you tapped toward. The wrapper adds no box of its own. */
 .route-view { display: contents; }
-.route-view[data-dir='fwd'] > * { --from-x: 36px; --from-y: 0px; }
-.route-view[data-dir='back'] > * { --from-x: -36px; --from-y: 0px; }
+.route-view[data-dir='fwd'] > * { --from-x: 22px; --from-y: 0px; }
+.route-view[data-dir='back'] > * { --from-x: -22px; --from-y: 0px; }
 .route-view[data-dir='up'] > * { --from-x: 0px; --from-y: 22px; }
 .route-view:not([data-dir='none']) > * { animation: route-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards; }
 @keyframes route-in {
-  from { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.94); }
+  from { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.97); }
 }
 
 /* Switching tabs inside a page: the new content fades up. */
@@ -173,7 +173,8 @@
 .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(n+5), .reward-grid > li:nth-child(n+5), .market-rail > li:nth-child(n+5) { animation-delay: 0.25s; }
 @keyframes item-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
 
-.app-main, .admin-main { will-change: transform; }
+.app-shell { overflow-x: clip; }
+.app-main { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   .route-view > *, .swap-in, .page-header, .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li,

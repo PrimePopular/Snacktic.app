@@ -19,6 +19,8 @@ export interface PointsTransaction {
 
 export interface Reward {
   id: string;
+  /** When the item was added. Used to pick "Just added". */
+  createdAt?: string | null;
   name: string;
   description: string;
   costPoints: number;

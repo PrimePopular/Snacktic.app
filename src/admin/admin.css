@@ -209,26 +209,3 @@
 .admin-tabs { display: flex; gap: var(--space-1); padding: 4px; background: var(--color-cream-deep, #efe6d6); border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
 .admin-tabs button { flex: 1 0 auto; border: 0; background: transparent; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
 .admin-tabs .admin-tabs__on { background: var(--color-chocolate); color: var(--color-cream); }
-
-.radial-fab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--color-chocolate); color: var(--color-cream); display: grid; place-items: center; box-shadow: 0 8px 24px rgb(0 0 0 / 0.28); cursor: pointer; animation: nav-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) backwards; transition: transform 0.15s ease; }
-.radial-fab:active { transform: scale(0.9); }
-
-.radial-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgb(40 25 15 / 0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in 0.2s ease; }
-@keyframes fade-in { from { opacity: 0; } }
-.radial-stage { display: grid; justify-items: center; gap: var(--space-3); transform-origin: center; }
-.radial-title { margin: 0; color: var(--color-cream); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; }
-.radial { position: relative; width: 340px; height: 340px; }
-.radial__bubble, .radial__centre { position: absolute; left: 50%; top: 50%; border: 0; cursor: pointer; display: grid; place-content: center; text-align: center; font: inherit; }
-.radial__bubble {
-  width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 4px; border-radius: 50%;
-  background: var(--color-cream); color: var(--color-chocolate); font-size: 0.625rem; font-weight: 700; line-height: 1.15; overflow-wrap: normal; hyphens: none;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
-  transform: translate(0, 0) scale(0.2); opacity: 0;
-  transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--i) * 40ms), opacity 0.2s ease calc(var(--i) * 40ms);
-}
-.radial__bubble--group { width: 92px; height: 92px; margin: -46px 0 0 -46px; font-size: 0.8125rem; }
-.radial__bubble small { display: block; margin-top: 2px; font-weight: 600; opacity: 0.6; font-size: 0.6875rem; }
-.radial__bubble--on { background: var(--accent, #f5a54a); }
-.radial--open .radial__bubble { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; }
-.radial__bubble:active { filter: brightness(0.92); }
-.radial__centre { width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; background: var(--color-chocolate); color: var(--color-cream); font-weight: 700; font-size: 0.8125rem; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.18); z-index: 1; }

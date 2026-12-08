@@ -5,7 +5,7 @@ import { listDeliveryLocations } from '../delivery/deliveryService';
 import type { DeliveryLocation } from '../delivery/deliveryService';
 import { notifyPointsChanged } from '../points/pointsService';
 import { pictureUrl } from '../../services/pictures';
-import { Button, Modal, SelectField } from '../../shared/components';
+import { Button, HoldButton, Modal, SelectField } from '../../shared/components';
 import { buyFromMarket, getMarket, ownerPreview, pageXAppear, trackPageX } from './pageXService';
 import type { MarketItem } from './pageXService';
 import './page-x.css';
@@ -136,9 +136,9 @@ export function PageXLauncher() {
               {preview ? (
                 <p className="text-secondary">Preview only. Nothing can be bought here.</p>
               ) : (
-                <Button onClick={() => void buy()} disabled={busy || needsPhone || (picked.kind === 'physical' && !place)}>
-                  {busy ? 'Getting it…' : 'Get it'}
-                </Button>
+                <HoldButton busy={busy} disabled={needsPhone || (picked.kind === 'physical' && !place)} onConfirm={() => void buy()}>
+                  {busy ? 'Getting it…' : 'Hold to get it'}
+                </HoldButton>
               )}
               <Button variant="ghost" onClick={() => { setPicked(null); setError(null); }}>Back</Button>
             </div>

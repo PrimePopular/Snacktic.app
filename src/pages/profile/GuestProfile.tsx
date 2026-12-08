@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from '../../core/router';
 import { openOnboarding } from '../../features/onboarding';
+import { listRewards } from '../../features/points';
+import type { Reward } from '../../features/points';
+import { pictureUrl } from '../../services/pictures';
+import { isDatabaseConfigured } from '../../services/database';
 import { GoogleButton, useAuth, useSignupBonus } from '../../features/authentication';
 import {
   validateEmail,
@@ -16,6 +20,32 @@ import { InstallCard } from '../../pwa/install';
 import { SoundToggle } from './SoundToggle';
 
 type Mode = 'signup' | 'signin' | 'reset';
+
+/** A row of real rewards with pictures, so the sign-up screen shows what the points are for. Hidden if there is nothing to show. */
+function Showcase() {
+  const [items, setItems] = useState<Reward[]>([]);
+  useEffect(() => {
+    if (!isDatabaseConfigured) return;
+    let active = true;
+    void listRewards()
+      .then((all) => active && setItems(all.filter((r) => r.imagePath && r.stock !== 0).slice(0, 8)))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (items.length < 2) return null;
+  return (
+    <ul className="guest-showcase" aria-label="Some of the rewards you can get">
+      {items.map((r) => (
+        <li key={r.id}>
+          <img src={pictureUrl(r.imagePath as string)} alt="" loading="lazy" decoding="async" />
+          <span>{r.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** What a guest sees: a welcome and the account forms. Guests can still use the rest of the app. */
 export function GuestProfile() {
@@ -89,12 +119,10 @@ export function GuestProfile() {
       <Card tone="dark" className="guest-hero">
         <Logo size={56} tone="light" />
         <h1>{bonus > 0 ? `Sign up and get ${bonus} Crumb Points` : 'Sign up to start earning'}</h1>
-        <p>Create an account to keep your Crumb Points, play games, join events and get rewards. It takes a minute.</p>
+        <p>Keep your Crumb Points, play games and get rewards.</p>
       </Card>
 
-      <Button variant="secondary" onClick={openOnboarding}>
-        Take a quick tour and earn points
-      </Button>
+      <Showcase />
 
       <div className="segmented" role="group" aria-label="Account options">
         <button type="button" aria-pressed={mode === 'signup'} onClick={() => switchMode('signup')}>
@@ -221,6 +249,16 @@ export function GuestProfile() {
           </button>
         )}
       </form>
+
+      <p className="guest-links">
+        <button type="button" className="link-button" onClick={openOnboarding}>
+          Take a quick tour and earn points
+        </button>
+        <span aria-hidden="true"> · </span>
+        <Link to="/privacy">Privacy</Link>
+        <span aria-hidden="true"> · </span>
+        <Link to="/fair-play">Fair play</Link>
+      </p>
 
       <div className="guest-settings">
         <InstallCard />

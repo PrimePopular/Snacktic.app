@@ -5,7 +5,7 @@ import { productTypeLabels, useRewardView } from '../../features/points';
 import type { Reward } from '../../features/points';
 import { pictureUrl } from '../../services/pictures';
 import { Button, Modal } from '../../shared/components';
-import { rewardAction } from './RewardCard';
+import { GoalBar, goalFraction, rewardAction } from './RewardCard';
 
 export interface RewardDetailsProps {
   /** The reward to show expanded, or null when closed. */
@@ -41,6 +41,7 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
   const price = priceOf(reward);
   const ends = bonus ? endsText(reward) : null;
   const { label, disabled } = rewardAction(reward, balance, eligible, claimed);
+  const goal = goalFraction(reward, balance);
 
   return (
     <div className="buy-sheet reward-details">
@@ -65,6 +66,7 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
           <strong>Only {reward.stock} left</strong>
         </p>
       )}
+      {goal !== null && <GoalBar fraction={goal} />}
       <div className="buy-sheet__actions">
         {ownedUrl ? (
           <Button onClick={() => window.open(ownedUrl, '_blank', 'noopener')}>Open</Button>

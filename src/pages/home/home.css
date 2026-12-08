@@ -61,3 +61,7 @@
 .major-note__full p { white-space: pre-line; line-height: 1.45; }
 @keyframes note-drop { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .major-float { animation: none; } }
+
+/* The first picture is bigger, so Home opens on a picture */
+.home-feed--first { margin-bottom: var(--space-5); }
+.home-feed--first > li:first-child .feed-card__media { aspect-ratio: 4 / 5; }

@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export { Card } from './Card';
 export { Celebrate } from './Celebrate';
+export { HoldButton } from './HoldButton';
 export { EmptyState } from './EmptyState';
 export { Loading } from './Loading';
 export { Logo } from './Logo';

@@ -1,5 +1,6 @@
 .weather-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
@@ -14,7 +15,7 @@
 .push-settings { display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-3); }
 .push-settings h4 { margin: 0; }
 
-.weather-card__text { flex: 1; }
+.weather-card__text { flex: 1 1 11rem; min-width: 0; }
 .weather-picker { display: grid; gap: var(--space-3); }
 .weather-picker h2 { margin: 0; }
 .weather-picker form { display: grid; gap: var(--space-2); }

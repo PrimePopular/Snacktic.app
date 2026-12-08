@@ -13,7 +13,7 @@ import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategor
 import type { Reward, RewardCategory } from '../../features/points';
 import { FpBadge, useLiveFindFriend } from '../../features/find-a-friend';
 import { playCoin } from '../../services/sound';
-import { Button, Celebrate, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
+import { Button, Celebrate, EmptyState, HoldButton, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
 import { CategoryChips } from './CategoryChips';
 import { RewardCard } from './RewardCard';
 import { RewardDetails } from './RewardDetails';
@@ -32,6 +32,9 @@ const PAGE = 12;
  * The signed-in Rewards screen: your points and the market. Physical items and digital rewards have a tab each (swipe sideways to
  * change), the list loads as you scroll, and ads appear between the cards. Your activity and orders are in Profile.
  */
+/** Spends at or above this many points need a press-and-hold to confirm. */
+const BIG_SPEND = 500;
+
 export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const auth = useAuth();
   const liveChallenge = useLiveFindFriend();
@@ -384,9 +387,15 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
               </p>
             )}
             <div className="buy-sheet__actions">
-              <Button busy={busy} onClick={() => void confirmBuying()}>
-                {busy ? 'Working…' : `Yes, spend ${priceOf(buying).toLocaleString()} points`}
-              </Button>
+              {priceOf(buying) >= BIG_SPEND ? (
+                <HoldButton busy={busy} onConfirm={() => void confirmBuying()}>
+                  {busy ? 'Working…' : `Hold to spend ${priceOf(buying).toLocaleString()} points`}
+                </HoldButton>
+              ) : (
+                <Button busy={busy} onClick={() => void confirmBuying()}>
+                  {busy ? 'Working…' : `Yes, spend ${priceOf(buying).toLocaleString()} points`}
+                </Button>
+              )}
               <Button variant="secondary" disabled={busy} onClick={() => setBuying(null)}>
                 Not now
               </Button>

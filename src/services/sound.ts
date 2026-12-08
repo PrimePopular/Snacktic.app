@@ -7,11 +7,12 @@ const KEY = 'snacktic.sound';
 
 let context: AudioContext | null = null;
 
+/** Sound is off until the person turns it on in Profile. */
 export function isSoundEnabled(): boolean {
   try {
-    return localStorage.getItem(KEY) !== 'off';
+    return localStorage.getItem(KEY) === 'on';
   } catch {
-    return true;
+    return false;
   }
 }
 

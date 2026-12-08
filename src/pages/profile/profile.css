@@ -82,3 +82,12 @@
 .settings-fold summary::after { content: '+'; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-cream-deep); font-weight: 700; }
 .settings-fold[open] summary::after { content: '\2212'; }
 .settings-fold__body { display: grid; gap: var(--space-3); padding-top: var(--space-3); }
+
+/* Sign-up screen: real pictures first */
+.guest-showcase { list-style: none; margin: 0 calc(var(--space-4) * -1); padding: 0 var(--space-4); display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+.guest-showcase::-webkit-scrollbar { display: none; }
+.guest-showcase > li { flex: 0 0 38%; max-width: 9.5rem; scroll-snap-align: start; display: grid; gap: 6px; font-size: var(--text-xs); font-weight: 700; text-align: center; }
+.guest-showcase img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-md, 16px); background: var(--bg-surface-2, #efe6d6); }
+.guest-showcase span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.guest-links { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--text-secondary); }
+.guest-links .link-button { font-size: inherit; }

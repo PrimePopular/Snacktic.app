@@ -129,7 +129,16 @@
 .field__error { font-size: var(--text-sm); font-weight: 500; color: #a8323b; } /* darker rose: passes contrast on cream */
 
 .checkbox { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-sm); cursor: pointer; }
-.checkbox input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-chocolate); }
+/* Switch look with a little bounce */
+.checkbox input { flex: none; position: relative; width: 46px; height: 28px; margin: 0; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #cfc6b8; cursor: pointer; transition: background-color 0.25s ease; }
+.checkbox input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.4s cubic-bezier(0.2, 1.7, 0.4, 1), width 0.2s ease; }
+.checkbox input:checked { background: var(--color-chocolate); }
+.checkbox input:checked::before { transform: translateX(18px); }
+.checkbox input:active::before { width: 28px; }
+.checkbox input:checked:active::before { transform: translateX(12px); }
+.checkbox input:focus-visible { outline: 3px solid var(--color-orange, #f5a54a); outline-offset: 2px; }
+.checkbox input:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .checkbox input, .checkbox input::before { transition: none; } }
 
 .field input.has-trailing { padding-right: 3.25rem; }
 .field__toggle {
@@ -265,3 +274,11 @@ body:has(dialog[open]) { overflow: hidden; }
 /* Offline notice and install card */
 .offline-notice { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); background: var(--color-orange-soft); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 500; }
 .install-card { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-4); border-radius: 24px; }
+
+
+/* Hold to confirm: the button fills while you press */
+.hold-btn { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.hold-btn__fill { position: absolute; inset: 0; background: rgb(255 255 255 / 0.3); transform: scaleX(0); transform-origin: left; transition: transform 0.2s ease; }
+.hold-btn--on .hold-btn__fill { transform: scaleX(1); transition: transform var(--hold, 700ms) linear; }
+.hold-btn__label { position: relative; }
+.hold-btn.btn--busy .hold-btn__label { visibility: hidden; }

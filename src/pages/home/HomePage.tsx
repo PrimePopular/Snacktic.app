@@ -166,27 +166,40 @@ export default function HomePage() {
     );
   }
 
+  // Pictures first: the first cards of the feed come straight after the slim bars, then the sign-up card, the weather
+  // and the rest of the feed.
+  const FIRST = 2;
+  const renderSlot = (slot: FeedSlot) => {
+    if (state.kind !== 'ready') return null;
+    if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
+    if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
+    const entry = slot.entry;
+    return (
+      <li key={entry.id}>
+        {entry.event && <EventCard event={entry.event} category={state.eventCategories.find((c) => c.id === entry.categoryId)} />}
+        {entry.place && <PlaceCard place={entry.place} category={state.placeCategories.find((c) => c.id === entry.categoryId)} />}
+      </li>
+    );
+  };
+
   const majors = state.kind === 'ready' ? state.major.filter((a) => !dismissed.includes(a.id)) : [];
 
   return (
     <>
-      <SignupBanner />
+      <h1 className="visually-hidden">Home</h1>
       <DailyReward variant="bar" />
       {majors.map((item) => (
         <MajorBar key={item.id} item={item} onDismiss={dismiss} />
       ))}
 
-      <PageHeader
-        tone="orange"
-        title="Home"
-        description="What's happening around campus."
-      />
-
       <OfflineNotice />
 
-      <WeatherCard />
-
       {state.kind === 'loading' && <SkeletonCards label="Loading your feed" />}
+
+      {state.kind === 'ready' && ordered.length > 0 && <ul className="home-feed home-feed--first">{ordered.slice(0, FIRST).map(renderSlot)}</ul>}
+
+      <SignupBanner />
+      <WeatherCard />
 
       {state.kind === 'error' && (
         <EmptyState title="We couldn't load your feed" action={<Button onClick={() => void load()}>Try again</Button>}>
@@ -200,26 +213,14 @@ export default function HomePage() {
         </EmptyState>
       )}
 
+      {state.kind === 'ready' && ordered.length > FIRST && (
+        <>
+          <h2 className="home-section">More for you</h2>
+          <ul className="home-feed">{ordered.slice(FIRST).map(renderSlot)}</ul>
+        </>
+      )}
       {state.kind === 'ready' && ordered.length > 0 && (
         <>
-          <h2 className="home-section">For you</h2>
-          <ul className="home-feed">
-            {ordered.map((slot) => {
-              if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
-              if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
-              const entry = slot.entry;
-              return (
-                <li key={entry.id}>
-                  {entry.event && (
-                    <EventCard event={entry.event} category={state.eventCategories.find((c) => c.id === entry.categoryId)} />
-                  )}
-                  {entry.place && (
-                    <PlaceCard place={entry.place} category={state.placeCategories.find((c) => c.id === entry.categoryId)} />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
           <CrossFeature section="home" count={2} />
           <CrossBonus section="home" />
           <p className="home-more">

@@ -32,6 +32,23 @@ export function rewardAction(reward: Reward, balance: number | null, eligible: b
   return { label: reward.kind === 'digital' ? 'Get it now' : 'Get this', disabled: false };
 }
 
+/** How close the student is to affording it (0 to 1), or null if they can already afford it, are not signed in, or cannot get it. */
+export function goalFraction(reward: Reward, balance: number | null): number | null {
+  if (balance === null || reward.stock === 0) return null;
+  const price = priceOf(reward);
+  if (balance >= price || price <= 0) return null;
+  return Math.max(0.04, balance / price);
+}
+
+/** A thin bar that fills as the student gets closer to a reward. */
+export function GoalBar({ fraction }: { fraction: number }) {
+  return (
+    <span className="goal-bar" role="img" aria-label={`${Math.round(fraction * 100)} percent of the way there`}>
+      <i style={{ width: `${Math.round(fraction * 100)}%` }} />
+    </span>
+  );
+}
+
 /** One item in the market. Compact, so many fit on a screen. Bonus Rewards show the special price beside the crossed-out normal one. */
 export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, claimed, onGet, onOpen }: RewardCardProps) {
   const bonus = reward.isBonus && isOfferLive(reward);
@@ -41,6 +58,7 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
   const { label, disabled } = rewardAction(reward, balance, eligible, claimed);
 
   const soldOut = reward.stock === 0;
+  const goal = goalFraction(reward, balance);
   const open = onOpen ? () => onOpen(reward) : undefined;
 
   return (
@@ -62,6 +80,7 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
       </div>
       <div className="reward-card__body">
         <h3>{reward.name}</h3>
+        {goal !== null && <GoalBar fraction={goal} />}
         {reward.stock !== null && reward.stock > 0 && reward.stock <= 5 && <p className="text-small reward-card__low">Only {reward.stock} left</p>}
         {ownedUrl ? (
           <Button onClick={(e) => { e.stopPropagation(); window.open(ownedUrl, '_blank', 'noopener'); }}>Open</Button>

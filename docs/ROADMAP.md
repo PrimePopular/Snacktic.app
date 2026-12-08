@@ -312,6 +312,15 @@ No SQL.
 - **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
 - **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
 
+## Update 054 (sign-in, Home, feel pass 2)
+No SQL.
+- **Home opens on pictures:** the first two feed cards come straight after the slim bars (the first is a tall 4:5 picture). Then the sign-up card, weather, and "More for you". The "Home" title text is hidden (kept for screen readers). Weather card wraps instead of squeezing its text.
+- **Sign-up screen:** shorter pitch, a swipeable row of real reward pictures (from the rewards that have pictures), the tour link, Privacy and Fair play links always visible.
+- **Hold to confirm:** new `HoldButton` (press and hold 0.7s, fills, buzz; Enter/Space works for keyboard). Used for reward purchases of 500 points or more (`BIG_SPEND` in RewardsDashboard) and for Page X purchases.
+- **Switches:** every checkbox made with `CheckboxField` is now a switch with a bouncy knob.
+- **Goal bars:** a thin orange bar on a reward card and in its details shows how close the student is (only when they cannot afford it yet). The grey button already says "Need N more".
+- **Sound is OFF by default** on new devices (the owner finds the sound unpleasant). Existing devices that chose On keep it; devices that never chose now start Off.
+
 ## Update 053 (ended challenge, notifications)
 No SQL.
 - **Find a Friend tag, FP store button and Games card stayed after the challenge ended** (for the owner account, which can read every challenge). The "live" check now also requires switched on + started + not ended, and re-checks the moment the end time passes.

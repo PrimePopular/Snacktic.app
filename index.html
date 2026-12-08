@@ -24,5 +24,21 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // If the app has drawn nothing after 8 seconds (a file failed to load), offer a way out instead of a white page.
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (!root || root.childElementCount > 0) return;
+        root.innerHTML =
+          '<div style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#fff8ef;color:#35231f;font-family:system-ui,sans-serif;text-align:center"><div style="max-width:320px"><h1 style="font-size:22px;margin:0 0 8px">Snacktic did not open</h1><p style="margin:0 0 20px;line-height:1.4">Your points are safe. Tap the button to try again.</p><button id="snx" style="border:0;border-radius:999px;background:#35231f;color:#fff8ef;padding:14px 28px;font:inherit;font-weight:700">Try again</button></div></div>';
+        document.getElementById('snx').onclick = function () {
+          var done = function () { location.reload(); };
+          Promise.resolve(navigator.serviceWorker && navigator.serviceWorker.getRegistrations())
+            .then(function (rs) { return Promise.all((rs || []).map(function (r) { return r.unregister(); })); })
+            .then(function () { return window.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }) : null; })
+            .then(done, done);
+        };
+      }, 8000);
+    </script>
   </body>
 </html>

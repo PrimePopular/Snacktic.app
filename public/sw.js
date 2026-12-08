@@ -10,7 +10,7 @@
  *  - Pictures from storage are kept (up to a limit) so they load fast and use less data.
  *  - Changing VERSION below discards all saved files on the next visit.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `snacktic-shell-${VERSION}`;
 const RUNTIME = `snacktic-runtime-${VERSION}`;
 const IMAGES = `snacktic-images-${VERSION}`;
@@ -50,12 +50,23 @@ async function networkFirstShell(request) {
   }
 }
 
+// A missing script or style file can come back as the app's HTML page (status 200). Saving that as if it were the file
+// would break the app until the saved files are cleared, so a web page is never kept in place of a script, style, font or picture.
+function isWrongKind(request, response) {
+  const type = response && response.headers ? response.headers.get('content-type') || '' : '';
+  return ['script', 'style', 'font', 'image'].includes(request.destination) && type.includes('text/html');
+}
+
 async function staleWhileRevalidate(cacheName, request) {
   const cache = await caches.open(cacheName);
-  const saved = await cache.match(request);
+  let saved = await cache.match(request);
+  if (saved && isWrongKind(request, saved)) {
+    await cache.delete(request);
+    saved = undefined;
+  }
   const refresh = fetch(request)
     .then((response) => {
-      if (response && (response.status === 200 || response.type === 'opaque')) cache.put(request, response.clone());
+      if (response && (response.status === 200 || response.type === 'opaque') && !isWrongKind(request, response)) cache.put(request, response.clone());
       return response;
     })
     .catch(() => undefined);

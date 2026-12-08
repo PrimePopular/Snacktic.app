@@ -1,0 +1,52 @@
+import { Component } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
+
+/** Forget the files the phone saved for Snacktic, then load the newest version. Safe: no account data is stored there. */
+export async function resetAndReload(): Promise<void> {
+  try {
+    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(registrations.map((r) => r.unregister()));
+    if ('caches' in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((n) => caches.delete(n)));
+    }
+  } catch {
+    /* reload anyway */
+  }
+  window.location.reload();
+}
+
+interface State {
+  failed: boolean;
+}
+
+/**
+ * Catches a crash on any screen so the person sees a short message and a button, never a blank white page.
+ * Styled inline on purpose: it must work even if the app's own styles are the problem.
+ */
+export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+  state: State = { failed: false };
+
+  static getDerivedStateFromError(): State {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('[app] a screen crashed', error, info.componentStack);
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: '#fff8ef', color: '#35231f', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>
+        <div style={{ maxWidth: 320 }}>
+          <h1 style={{ fontSize: 22, margin: '0 0 8px' }}>Something went wrong</h1>
+          <p style={{ margin: '0 0 20px', lineHeight: 1.4 }}>Your points are safe. Tap the button to reload Snacktic.</p>
+          <button type="button" onClick={() => void resetAndReload()} style={{ border: 0, borderRadius: 999, background: '#35231f', color: '#fff8ef', padding: '14px 28px', font: 'inherit', fontWeight: 700 }}>
+            Reload
+          </button>
+        </div>
+      </div>
+    );
+  }
+}

@@ -7,14 +7,17 @@ import './core/app.css';
 import './shared/components/components.css';
 import './styles/responsive.css';
 import App from './core/App';
+import { ErrorBoundary } from './core/ErrorBoundary';
 import { AuthProvider } from './features/authentication';
 import { registerPwa } from './pwa/registration';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );
 

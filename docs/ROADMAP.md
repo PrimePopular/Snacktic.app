@@ -312,6 +312,9 @@ No SQL.
 - **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
 - **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
 
+## Update 052 (self-heal for missing styles)
+No SQL. After redeploying 050 the owner saw the app with no styles at all (plain text and huge pictures). The stylesheet itself builds fine; the likely cause is the phone's old saved copy (see 051). index.html now also checks, 2.5 seconds after load, that the styles arrived; if not, it clears the saved files and reloads once.
+
 ## Update 051 (white-screen protection)
 No SQL. After 050 the owner saw a completely white app. The code ran without errors in a browser test (signed in and out, admin menu included), so the likely cause was the phone's saved files. Changes:
 - **Error screen:** a crash on any screen now shows "Something went wrong" with a Reload button, never a blank page. Reload also forgets the saved files first.

@@ -113,6 +113,7 @@ function Dashboard({ role }: { role: Role }) {
   const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' : owner || !s.ownerOnly));
   const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'billboards' : 'announcements');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<Section['group'] | null>(null);
   useOverscrollSpring('.admin-main');
   const menuTitleId = useId();
   // Events that ended are removed (with their pictures) whenever an admin opens the dashboard.
@@ -137,22 +138,34 @@ function Dashboard({ role }: { role: Role }) {
           {GROUP_ORDER.map((group) => {
             const items = available.filter((s) => s.group === group);
             if (items.length === 0) return null;
+            const open = openGroup === group;
+            const holdsCurrent = items.some((s) => s.id === tab);
             return (
-              <div key={group} className="admin-menu__group">
-                <p className="admin-menu__heading">{group}</p>
-                {items.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-current={s.id === tab ? 'page' : undefined}
-                    onClick={() => {
-                      setTab(s.id);
-                      setMenuOpen(false);
-                    }}
-                  >
-                    {s.label}
-                  </button>
-                ))}
+              <div key={group} className={`admin-menu__group${open ? ' admin-menu__group--open' : ''}`}>
+                <button type="button" className="admin-menu__head" aria-expanded={open} onClick={() => setOpenGroup(open ? null : group)}>
+                  <span>{group}</span>
+                  {holdsCurrent && <span className="admin-menu__here" aria-label="You are here" />}
+                  <span className="admin-menu__count">{items.length}</span>
+                  <span className="admin-menu__chev" aria-hidden="true" />
+                </button>
+                <div className="admin-menu__body">
+                  <div>
+                    {items.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        tabIndex={open ? 0 : -1}
+                        aria-current={s.id === tab ? 'page' : undefined}
+                        onClick={() => {
+                          setTab(s.id);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             );
           })}

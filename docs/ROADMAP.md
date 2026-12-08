@@ -312,6 +312,9 @@ No SQL.
 - **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
 - **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
 
+## Update 050 (folding admin menu)
+No SQL. The admin dropdown now shows six folded rows (Content, Store, People, Games, Promote, Control) with a count each. Tapping one opens it and closes the others; a dot shows which group holds the page you are on. The circle menu may come back later, built for small phones.
+
 ## Update 048 (small details that feel good)
 No SQL. From design tips the owner collected.
 - **Busy button:** `Button` has a `busy` prop (spinner, ignores taps). Used on buying a reward and buying in the FP store.

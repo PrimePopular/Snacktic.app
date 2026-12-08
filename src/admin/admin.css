@@ -209,3 +209,19 @@
 .admin-tabs { display: flex; gap: var(--space-1); padding: 4px; background: var(--color-cream-deep, #efe6d6); border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
 .admin-tabs button { flex: 1 0 auto; border: 0; background: transparent; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
 .admin-tabs .admin-tabs__on { background: var(--color-chocolate); color: var(--color-cream); }
+
+/* Menu groups fold up: six rows, one open at a time */
+.admin-menu { gap: var(--space-2); }
+.admin-menu__group { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-surface); overflow: hidden; }
+.admin-menu__group .admin-menu__head { width: 100%; display: flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border: 0; background: none; font-family: var(--font-heading); font-size: var(--text-md); font-weight: 700; text-align: left; cursor: pointer; }
+.admin-menu__head > span:first-child { flex: 1; }
+.admin-menu__here { width: 8px; height: 8px; border-radius: 50%; background: var(--color-orange); }
+.admin-menu__count { font-size: var(--text-xs); font-weight: 700; color: var(--text-secondary); }
+.admin-menu__chev { width: 8px; height: 8px; border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary); transform: rotate(45deg); transition: transform 0.25s ease; margin: 0 4px 3px 2px; }
+.admin-menu__group--open .admin-menu__chev { transform: rotate(-135deg); margin-bottom: -2px; }
+.admin-menu__group--open { border-color: var(--color-chocolate); }
+.admin-menu__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease; }
+.admin-menu__group--open .admin-menu__body { grid-template-rows: 1fr; }
+.admin-menu__body > div { overflow: hidden; min-height: 0; }
+.admin-menu__body button { display: block; width: 100%; padding: 0 var(--space-4); }
+.admin-menu__body button:last-child { border-bottom: 0; }

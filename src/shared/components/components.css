@@ -206,7 +206,7 @@
 /* Modal (pop-up in front of the page) */
 .modal {
   width: min(100%, 34rem);
-  max-height: 92dvh;
+  max-height: 86dvh;
   margin: auto auto 0;
   padding: 0;
   border: 0;
@@ -218,7 +218,7 @@
 }
 .modal::backdrop { background: rgb(36 24 21 / 0.62); }
 .modal[open] { animation: modal-rise var(--duration) var(--ease); }
-.modal__panel { display: grid; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+.modal__panel { display: grid; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; }
 body:has(dialog[open]) { overflow: hidden; }
 @keyframes modal-rise {
   from { transform: translateY(2rem); opacity: 0; }
@@ -229,9 +229,9 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 /* A nearly full-height sheet for details, like opening a page */
-.modal--sheet { height: 96dvh; max-height: 96dvh; }
-.modal--sheet .modal__panel { max-height: 96dvh; height: 100%; }
-@media (min-width: 600px) { .modal--sheet { height: auto; max-height: 92dvh; } }
+.modal--sheet { height: auto; max-height: 84dvh; }
+.modal--sheet .modal__panel { max-height: 84dvh; }
+@media (min-width: 600px) { .modal--sheet { max-height: 86dvh; } }
 
 /* Skeleton loading: grey shapes that shimmer where content will appear */
 .skeleton-list { display: grid; gap: var(--space-5); max-width: 34rem; }

@@ -290,11 +290,12 @@ export function Onboarding({ ready }: { ready: boolean }) {
   );
 
   const close = useCallback(() => {
-    finishStep('join');
+    // Only reaching the end of the tour earns the last point. Skipping it earns nothing.
+    if (tourSteps[index]?.last) finishStep('join');
     markSeen(auth.profile?.id);
     setOpen(false);
     navigate('/');
-  }, [finishStep, auth.profile?.id]);
+  }, [finishStep, index, auth.profile?.id]);
 
   const signUp = useCallback(() => {
     finishStep(tourSteps[index].id);

@@ -312,6 +312,15 @@ No SQL.
 - **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
 - **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
 
+## Update 055 (undo the big event pictures, fixes from owner testing)
+No SQL.
+- **Event and place cards are back to 16:10** (they went to 4:3 in 046 by mistake: the bigger-picture feedback was about the Rewards section only; ads and events must look alike). The big 4:5 first card on Home is removed too.
+- **Home order:** slim bars, weather, first two cards, sign-up card (visitors), the rest.
+- **Skipping the tour no longer pays a point** (only reaching the last step pays "join"). Before, "Skip the tour" counted as finishing.
+- **Find Your Friend tag:** now a chocolate banner with the name, time left and an orange Play button; a light glides across it instead of pumping.
+- **Pop-ups and detail sheets stop at about 84-86% of the screen height** and scroll inside (before, the detail sheet filled 96%).
+- **Billboards:** single pictures and gallery pictures are 4:5 (taller); videos stay 16:9. To undo: change the aspect-ratio lines in features/billboards/billboards.css.
+
 ## Update 054 (sign-in, Home, feel pass 2)
 No SQL.
 - **Home opens on pictures:** the first two feed cards come straight after the slim bars (the first is a tall 4:5 picture). Then the sign-up card, weather, and "More for you". The "Home" title text is hidden (kept for screen readers). Weather card wraps instead of squeezing its text.

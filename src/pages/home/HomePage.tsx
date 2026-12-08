@@ -166,8 +166,7 @@ export default function HomePage() {
     );
   }
 
-  // Pictures first: the first cards of the feed come straight after the slim bars, then the sign-up card, the weather
-  // and the rest of the feed.
+  // Order: slim bars, the weather, the first two cards, the sign-up card (visitors only), then the rest of the feed.
   const FIRST = 2;
   const renderSlot = (slot: FeedSlot) => {
     if (state.kind !== 'ready') return null;
@@ -194,12 +193,13 @@ export default function HomePage() {
 
       <OfflineNotice />
 
+      <WeatherCard />
+
       {state.kind === 'loading' && <SkeletonCards label="Loading your feed" />}
 
       {state.kind === 'ready' && ordered.length > 0 && <ul className="home-feed home-feed--first">{ordered.slice(0, FIRST).map(renderSlot)}</ul>}
 
       <SignupBanner />
-      <WeatherCard />
 
       {state.kind === 'error' && (
         <EmptyState title="We couldn't load your feed" action={<Button onClick={() => void load()}>Try again</Button>}>

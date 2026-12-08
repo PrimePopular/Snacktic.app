@@ -42,6 +42,13 @@ export function BillboardSocial({ postId }: { postId: string }) {
     if (!signedIn) return setNote('Sign in to like posts.');
     setNote(null);
     const before = social;
+    if (!social.liked) {
+      try {
+        navigator.vibrate?.(12);
+      } catch {
+        /* not supported */
+      }
+    }
     setSocial({ ...social, liked: !social.liked, likes: social.likes + (social.liked ? -1 : 1) });
     try {
       const r = await toggleLike(postId);

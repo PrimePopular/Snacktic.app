@@ -1,0 +1,23 @@
+
+/* ---- Feel (Update 048) ---- */
+/* A button that is working shows a small spinner and ignores further taps. */
+.btn--busy { position: relative; color: transparent !important; pointer-events: none; }
+.btn--busy::after { content: ''; position: absolute; width: 1.1rem; height: 1.1rem; left: 50%; top: 50%; margin: -0.55rem 0 0 -0.55rem; border-radius: 50%; border: 2.5px solid rgb(255 255 255 / 0.4); border-top-color: #fff; animation: btn-spin 0.7s linear infinite; }
+.btn--secondary.btn--busy::after { border-color: rgb(0 0 0 / 0.2); border-top-color: var(--color-chocolate); }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+/* A button that just did its job turns green for a moment. */
+.btn--ok { background: #2f8f5b !important; color: #fff !important; animation: nav-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
+
+/* The heart pops when you like something. */
+.billboard__action--on svg { animation: heart-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes heart-pop { 0% { transform: scale(0.6); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Confetti for the good moment at the end of a task. */
+.celebrate { position: fixed; left: 50%; top: 42%; width: 0; height: 0; z-index: 400; pointer-events: none; }
+.celebrate span { position: absolute; width: 9px; height: 14px; border-radius: 2px; animation: confetti 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) var(--d) forwards; opacity: 0; }
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 160px)) rotate(var(--r)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .celebrate, .btn--busy::after, .billboard__action--on svg { animation: none !important; } .celebrate { display: none; } }

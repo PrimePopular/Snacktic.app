@@ -9,6 +9,8 @@ interface ButtonProps {
   to?: string;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
+  /** Shows a small spinner while something is happening, and stops further taps. */
+  busy?: boolean;
   type?: 'button' | 'submit';
 }
 
@@ -19,9 +21,10 @@ export function Button({
   to,
   onClick,
   disabled,
+  busy,
   type = 'button',
 }: ButtonProps) {
-  const classes = `btn btn--${variant} ${className}`.trim();
+  const classes = `btn btn--${variant}${busy ? ' btn--busy' : ''} ${className}`.trim();
 
   if (to !== undefined) {
     return (
@@ -32,7 +35,7 @@ export function Button({
   }
 
   return (
-    <button type={type} className={classes} onClick={onClick} disabled={disabled}>
+    <button type={type} className={classes} onClick={onClick} disabled={disabled || busy} aria-busy={busy || undefined}>
       {children}
     </button>
   );

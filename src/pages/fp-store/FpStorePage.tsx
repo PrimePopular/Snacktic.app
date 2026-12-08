@@ -12,7 +12,7 @@ import type { StoreProduct, StoreSlot, StoreView } from '../../features/fp-store
 import { navigate } from '../../core/router';
 import { pictureUrl } from '../../services/pictures';
 import { playCoin, playTap } from '../../services/sound';
-import { Button, Loading, Modal, SelectField, TextField } from '../../shared/components';
+import { Button, Celebrate, Loading, Modal, SelectField, TextField } from '../../shared/components';
 import './fp-store.css';
 
 /** Products are shown in an endless loop, each pass in a different order. The database never holds a product twice. */
@@ -81,6 +81,7 @@ export default function FpStorePage() {
   const [busy, setBusy] = useState(false);
   const [buyError, setBuyError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
   const liveAds = useRotatedAds('fpstore');
   const sentinel = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -218,6 +219,7 @@ export default function FpStorePage() {
       }
       await buyProduct(picked.id, placeId);
       playCoin();
+      setBurst((n) => n + 1);
       setNotice(`Order placed for "${picked.name}"! A Snacktic agent will message you on WhatsApp to arrange delivery.`);
       setPicked(null);
       await load();
@@ -235,6 +237,7 @@ export default function FpStorePage() {
 
   return (
     <div className="fps" style={style}>
+      {burst > 0 && <Celebrate key={burst} />}
       {intro && (
         <button type="button" className="fps-intro" onClick={() => setIntro(false)} aria-label="Skip the opening">
           {entrance && <img className="fps-intro__img" src={pictureUrl(entrance.image)} alt="" />}
@@ -361,7 +364,7 @@ export default function FpStorePage() {
             )}
             {buyError && <p className="form-error" role="alert">{buyError}</p>}
             <div className="buy-sheet__actions">
-              <Button disabled={busy || picked.soldOut || haveAll || cantAfford} onClick={() => void buy()}>{busy ? 'Ordering…' : buyLabel}</Button>
+              <Button busy={busy} disabled={picked.soldOut || haveAll || cantAfford} onClick={() => void buy()}>{busy ? 'Ordering…' : buyLabel}</Button>
               <Button variant="secondary" onClick={() => setPicked(null)}>Close</Button>
             </div>
           </div>

@@ -7,6 +7,7 @@ import type { MyInvite } from './inviteService';
 export function InviteCard() {
   const [invite, setInvite] = useState<MyInvite | null>(null);
   const [note, setNote] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     void getMyInvite().then(setInvite).catch(() => setInvite(null));
@@ -23,7 +24,8 @@ export function InviteCard() {
         await navigator.share({ title: 'Snacktic', text: 'Good snacks, good moments. Join me on Snacktic!', url: link });
       } else {
         await navigator.clipboard.writeText(link);
-        setNote('Link copied.');
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
       }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setNote('Could not share. Try again.');
@@ -34,7 +36,7 @@ export function InviteCard() {
     <Card>
       <h2>Invite friends</h2>
       <p className="text-secondary">{invite.joined} joined</p>
-      <Button onClick={() => void share()}>Share my link</Button>
+      <Button className={copied ? 'btn--ok' : ''} onClick={() => void share()}>{copied ? '✓ Link copied' : 'Share my link'}</Button>
       {note && <p role="status">{note}</p>}
     </Card>
   );

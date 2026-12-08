@@ -13,7 +13,7 @@ import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategor
 import type { Reward, RewardCategory } from '../../features/points';
 import { FpBadge, useLiveFindFriend } from '../../features/find-a-friend';
 import { playCoin } from '../../services/sound';
-import { Button, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
+import { Button, Celebrate, EmptyState, Loading, Modal, PageHeader, SelectField, TextField } from '../../shared/components';
 import { CategoryChips } from './CategoryChips';
 import { RewardCard } from './RewardCard';
 import { RewardDetails } from './RewardDetails';
@@ -56,6 +56,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const [phone, setPhone] = useState('');
   const [buyError, setBuyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [burst, setBurst] = useState(0);
   const [placeId, setPlaceId] = useState('');
   const [asking, setAsking] = useState(false);
   const [askText, setAskText] = useState('');
@@ -196,6 +197,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       await redeemReward(buying.id, placeId);
       trackPageX('reward_buy');
       playCoin();
+      setBurst((n) => n + 1);
       setNotice(`Order placed for "${buying.name}"! A Snacktic agent will message you on WhatsApp to arrange delivery.`);
       setBuying(null);
       await load();
@@ -235,6 +237,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
 
   return (
     <>
+      {burst > 0 && <Celebrate key={burst} />}
       <section className="balance-hero balance-hero--compact" aria-label="Your Crumb Points">
         <p className="balance-hero__label">Your Crumb Points</p>
         <p className="balance-hero__number" aria-live="polite">
@@ -380,8 +383,8 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
               </p>
             )}
             <div className="buy-sheet__actions">
-              <Button disabled={busy} onClick={() => void confirmBuying()}>
-                {busy ? 'One moment…' : `Yes, spend ${priceOf(buying).toLocaleString()} points`}
+              <Button busy={busy} onClick={() => void confirmBuying()}>
+                {busy ? 'Working…' : `Yes, spend ${priceOf(buying).toLocaleString()} points`}
               </Button>
               <Button variant="secondary" disabled={busy} onClick={() => setBuying(null)}>
                 Not now

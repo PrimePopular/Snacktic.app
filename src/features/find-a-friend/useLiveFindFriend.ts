@@ -12,9 +12,17 @@ let current: LiveFindFriend | null | undefined;
 let started = false;
 const listeners = new Set<() => void>();
 
+let endTimer: number | undefined;
+
 async function refresh() {
   try {
     current = await getLiveEvent();
+    // The moment it ends, check again so the tag and the store entry disappear without waiting for the next check.
+    window.clearTimeout(endTimer);
+    if (current) {
+      const left = Date.parse(current.endsAt) - Date.now();
+      if (left > 0 && left < 2_000_000_000) endTimer = window.setTimeout(() => void refresh(), left + 1000);
+    }
   } catch (error) {
     console.error('[find-a-friend] live check', error);
     if (current === undefined) current = null;

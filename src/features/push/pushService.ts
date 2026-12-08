@@ -46,6 +46,18 @@ function toKey(base64: string): ArrayBuffer {
   return bytes.buffer as ArrayBuffer;
 }
 
+/** The phone's background helper. Right after a reset it may be missing for a moment, so wait briefly, then register it again. */
+async function readyRegistration(): Promise<ServiceWorkerRegistration | undefined> {
+  const existing = await navigator.serviceWorker.getRegistration();
+  if (existing) return existing;
+  try {
+    await navigator.serviceWorker.register('/sw.js');
+    return await Promise.race([navigator.serviceWorker.ready, new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 6000))]);
+  } catch {
+    return undefined;
+  }
+}
+
 async function currentSubscription(): Promise<PushSubscription | null> {
   const registration = await navigator.serviceWorker.getRegistration();
   return registration ? registration.pushManager.getSubscription() : null;
@@ -58,7 +70,7 @@ export async function getPushStatus(): Promise<PushStatus> {
   if (!capable) return off(isIos() && !isInstalled() ? 'needs-install' : 'unsupported');
   if (Notification.permission === 'denied') return off('blocked');
   try {
-    const registration = await navigator.serviceWorker.getRegistration();
+    const registration = await readyRegistration();
     if (!registration) return off('unsupported'); // not registered, for example while developing on this computer
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return off('off');
@@ -73,13 +85,22 @@ export async function getPushStatus(): Promise<PushStatus> {
 /** Asks permission, subscribes this phone and saves it. Throws a readable message if it cannot. */
 export async function enablePush(): Promise<void> {
   if (!publicKey) throw new Error('Notifications are not set up yet.');
+  if (Notification.permission === 'denied') {
+    throw new Error('Notifications are blocked for Snacktic. Tap the lock icon next to the address, choose Permissions, and allow notifications.');
+  }
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Notifications were not allowed. You can allow them in your browser settings.');
-  const registration = await navigator.serviceWorker.getRegistration();
-  if (!registration) throw new Error('Notifications work in the installed app or the live website.');
-  const subscription =
-    (await registration.pushManager.getSubscription()) ??
-    (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) }));
+  const registration = await readyRegistration();
+  if (!registration) throw new Error('Notifications need the installed app or the live website. Close and open Snacktic once, then try again.');
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    try {
+      subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) });
+    } catch (error) {
+      console.error('[push] subscribe', error);
+      throw new Error('This phone could not be set up for notifications. Please try again in a moment.');
+    }
+  }
   const json = subscription.toJSON();
   const p256dh = json.keys?.p256dh;
   const auth = json.keys?.auth;

@@ -60,10 +60,16 @@ interface LiveRow {
 
 /** The live event, or null. The database only shows an event that is switched on and between its dates. */
 export async function getLiveEvent(): Promise<LiveFindFriend | null> {
+  // Only a challenge that is switched on and between its start and end counts. (Students never see others, but the owner's
+  // account can read every challenge, so the time check has to be here too.)
+  const now = new Date().toISOString();
   const { data, error } = await client()
     .from('campaigns')
     .select('id, name, ends_at, prize_first, prize_second, prize_third')
     .eq('kind', 'find_a_friend')
+    .eq('active', true)
+    .lte('starts_at', now)
+    .gt('ends_at', now)
     .order('starts_at', { ascending: false })
     .limit(1)
     .maybeSingle();

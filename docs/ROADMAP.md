@@ -312,6 +312,12 @@ No SQL.
 - **Rewards "Just added":** it showed the 6 cheapest items, not the newest. It now shows the 6 newest, and the rest follow in price order. Smaller square pictures in that row.
 - **Guest profile:** a "Take a quick tour and earn points" button above the sign-up form.
 
+## Update 053 (ended challenge, notifications)
+No SQL.
+- **Find a Friend tag, FP store button and Games card stayed after the challenge ended** (for the owner account, which can read every challenge). The "live" check now also requires switched on + started + not ended, and re-checks the moment the end time passes.
+- **Notifications:** if the phone's background helper is missing for a moment (right after a reset), it is registered again before subscribing; a browser-blocked permission now gives a clear message; a failed subscribe gives a readable message.
+- **Sounds:** the sound switch is stored in the browser, so clearing site data resets it to ON. Profile > Settings > Sound turns it off. (Open question for the owner: should new devices start with sound off?)
+
 ## Update 052 (self-heal for missing styles)
 No SQL. After redeploying 050 the owner saw the app with no styles at all (plain text and huge pictures). The stylesheet itself builds fine; the likely cause is the phone's old saved copy (see 051). index.html now also checks, 2.5 seconds after load, that the styles arrived; if not, it clears the saved files and reloads once.
 

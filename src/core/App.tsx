@@ -28,6 +28,7 @@ import ResetPasswordPage from '../pages/profile/ResetPasswordPage';
 import RewardsPage from '../pages/rewards/RewardsPage';
 import FpStorePage from '../pages/fp-store/FpStorePage';
 import { Button, EmptyState } from '../shared/components';
+import { useOverscrollSpring } from '../shared/useOverscrollSpring';
 import { AppNav } from './AppNav';
 import { Splash } from './Splash';
 import { TopBar } from './TopBar';
@@ -94,6 +95,7 @@ function splashAlreadyShown(): boolean {
 export default function App() {
   const path = useRoutePath();
   usePendingResultsSync();
+  useOverscrollSpring('.app-main');
   // The opening animation plays once each time the app is opened (not again while moving around).
   const [splash, setSplash] = useState(() => !splashAlreadyShown());
 

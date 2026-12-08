@@ -136,3 +136,46 @@
 /* A small ring and a crumb in the middle, so it reads as a cookie coin. */
 .points-chip__coin::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1.5px solid rgb(53 35 31 / 0.4); }
 .points-chip__coin::after { content: ''; position: absolute; width: 4px; height: 4px; top: 7px; left: 7px; border-radius: 50%; background: var(--color-chocolate); }
+
+/* ---- Motion (Update 047) ---- */
+/* A page expands in from the side you tapped toward. The wrapper adds no box of its own. */
+.route-view { display: contents; }
+.route-view[data-dir='fwd'] > * { --from-x: 36px; --from-y: 0px; }
+.route-view[data-dir='back'] > * { --from-x: -36px; --from-y: 0px; }
+.route-view[data-dir='up'] > * { --from-x: 0px; --from-y: 22px; }
+.route-view:not([data-dir='none']) > * { animation: route-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards; }
+@keyframes route-in {
+  from { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.94); }
+}
+
+/* Switching tabs inside a page: the new content fades up. */
+.swap-in { animation: swap-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+@keyframes swap-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+
+/* The tab you tap pops. */
+.app-nav__link[aria-current='page'] .app-nav__icon { animation: nav-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.app-nav__link:active .app-nav__icon { transform: scale(0.88); }
+.app-nav__icon { transition: background-color var(--duration) var(--ease), transform 0.18s ease; }
+@keyframes nav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+/* Buttons and cards press in. */
+.btn { transition: transform 0.14s ease, background-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease); }
+.btn:active:not(:disabled) { transform: scale(0.96); }
+
+/* Headings slide in and lists arrive one after another. */
+.page-header { animation: head-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.05s backwards; }
+@keyframes head-in { from { opacity: 0; transform: translateX(-14px); } }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li { animation: item-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(1), .reward-grid > li:nth-child(1), .market-rail > li:nth-child(1) { animation-delay: 0.05s; }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(2), .reward-grid > li:nth-child(2), .market-rail > li:nth-child(2) { animation-delay: 0.1s; }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(3), .reward-grid > li:nth-child(3), .market-rail > li:nth-child(3) { animation-delay: 0.15s; }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(4), .reward-grid > li:nth-child(4), .market-rail > li:nth-child(4) { animation-delay: 0.2s; }
+.event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(n+5), .reward-grid > li:nth-child(n+5), .market-rail > li:nth-child(n+5) { animation-delay: 0.25s; }
+@keyframes item-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+
+.app-main, .admin-main { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-view > *, .swap-in, .page-header, .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li,
+  .app-nav__link[aria-current='page'] .app-nav__icon, .admin-page, .radial__bubble { animation: none !important; transition: none !important; }
+}

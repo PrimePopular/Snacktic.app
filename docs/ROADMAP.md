@@ -304,6 +304,14 @@ Run `supabase/040_security_foundation.sql`, then `check_migrations.sql`. Nothing
 
 **Known limits.** A refused action that raises an error cannot be logged individually (the database rolls the log back with it); flags are counted from actions that succeed. Anyone can still upload a bug-report picture without signing in (small, picture-only, file name enforced); watch storage on the Admin storage page.
 
+## Update 047 (motion and the admin circle menu)
+No SQL.
+- **Admin menu:** a round floating button opens a circle of 6 groups (Content, Store, People, Games, Promote, Control); tapping one opens a ring of its pages. Bubbles spring out from the centre. Admins who are not the owner see fewer pages; a content editor goes straight to their ring. Each admin page has a one-line "what this is for" hint under its name.
+- **Rewards and orders (admin):** now three tabs: Orders, Items, Offers and categories.
+- **Page changes:** the new page expands in from the side of the tab you tapped (along the bottom bar), or up from below for deeper pages. Tabs inside a page (Discover, Rewards) fade up. The tapped nav icon pops, buttons press in, lists arrive one after another.
+- **Spring at the ends:** pulling past the top or bottom of a page moves the content a little and springs back (touch only; not for lists, sheets or sideways rows). Turned off for people who prefer less motion.
+- **Not done:** the old page does not shrink out before the new one expands (it leaves at once). Needs a different approach later.
+
 ## Update 046 (bigger pictures, less text)
 No SQL. From a tester's feedback.
 - **Reward cards:** a tall picture, the name and the price; nothing else. The description and the "More details" link are gone. The whole card opens the details (the details sheet holds the full text and the Get button). Owned items still show "Open".

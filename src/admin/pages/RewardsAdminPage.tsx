@@ -56,6 +56,7 @@ export function RewardsAdminPage() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'orders' | 'items' | 'setup'>('orders');
   const [editing, setEditing] = useState<'new' | Reward | null>(null);
   const [form, setForm] = useState<RewardForm>(emptyReward);
   const [categories, setCategories] = useState<RewardCategory[]>([]);
@@ -283,6 +284,16 @@ export function RewardsAdminPage() {
         </p>
       )}
 
+      <div className="admin-tabs" role="tablist" aria-label="Rewards sections">
+        {([['orders', `Orders${pending.length > 0 ? ` (${pending.length})` : ''}`], ['items', 'Items'], ['setup', 'Offers and categories']] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'admin-tabs__on' : ''} onClick={() => setView(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'orders' && (
+        <>
       <h2>Orders to deliver ({pending.length})</h2>
       {pending.length === 0 ? (
         <p className="text-secondary">Nothing waiting. When a student gets a reward, the order shows up here with a way to reach them.</p>
@@ -346,10 +357,18 @@ export function RewardsAdminPage() {
           </ul>
         </details>
       )}
+        </>
+      )}
 
-      <BonusPanel />
-      <RewardCategoriesPanel categories={categories} onChange={loadCategories} />
+      {view === 'setup' && (
+        <>
+          <BonusPanel />
+          <RewardCategoriesPanel categories={categories} onChange={loadCategories} />
+        </>
+      )}
 
+      {view === 'items' && (
+        <>
       <div className="ann__head">
         <h2>Reward items</h2>
         <Button onClick={() => openForm('new')}>Add an item</Button>
@@ -402,6 +421,8 @@ export function RewardsAdminPage() {
             </li>
           ))}
         </ul>
+      )}
+        </>
       )}
     </section>
   );

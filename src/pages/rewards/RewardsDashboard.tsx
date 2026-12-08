@@ -269,7 +269,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
         </button>
       </div>
 
-      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="market-swipe">
+      <div key={tab} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="market-swipe swap-in">
         {state.kind === 'ready' && <CategoryChips categories={categories} rewards={state.rewards.filter((r) => r.kind === tab)} selected={categoryId} onSelect={setCategoryId} />}
       {items.length === 0 ? (
           <EmptyState title={tab === 'digital' ? 'No digital rewards yet' : 'No items yet'}>New things are added by the Snacktic team. Check back soon.</EmptyState>

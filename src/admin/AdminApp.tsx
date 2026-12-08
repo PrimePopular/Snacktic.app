@@ -1,9 +1,12 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isAdminRole, isEditorRole, isOwnerRole, roleLabel, useAuth } from '../features/authentication';
 import type { Role } from '../features/authentication';
 import { Link } from '../core/router';
-import { Button, EmptyState, Loading, Logo, Modal } from '../shared/components';
+import { Button, EmptyState, Loading, Logo } from '../shared/components';
+import { RadialMenu } from './components/RadialMenu';
+import type { RadialGroup } from './components/RadialMenu';
+import { useOverscrollSpring } from '../shared/useOverscrollSpring';
 import { AdsPage } from './pages/AdsPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BillboardsAdminPage } from './pages/BillboardsAdminPage';
@@ -64,49 +67,56 @@ function Shell({ role, children }: { role?: Role; children: ReactNode }) {
 interface Section {
   id: Tab;
   label: string;
-  group: 'Content' | 'Owner only';
+  group: 'Content' | 'Store' | 'People' | 'Games' | 'Promote' | 'Control';
+  /** Only the owner sees it. */
+  ownerOnly?: boolean;
+  /** One short line shown under the page name, so a new admin knows what the page is for. */
+  hint: string;
 }
 
 const sections: Section[] = [
-  { id: 'announcements', label: 'Announcements', group: 'Content' },
-  { id: 'billboards', label: 'Billboards', group: 'Content' },
-  { id: 'gameart', label: 'Game pictures', group: 'Content' },
-  { id: 'news', label: 'News', group: 'Content' },
-  { id: 'events', label: 'Events', group: 'Content' },
-  { id: 'places', label: 'Places', group: 'Content' },
-  { id: 'shops', label: 'Shops', group: 'Content' },
-  { id: 'feedback', label: 'Feedback', group: 'Content' },
-  { id: 'categories', label: 'Categories', group: 'Content' },
-  { id: 'rewards', label: 'Rewards and orders', group: 'Content' },
-  { id: 'fpstore', label: 'Friend Points store', group: 'Content' },
-  { id: 'pagex', label: 'Page X', group: 'Owner only' },
-  { id: 'invites', label: 'Invite link', group: 'Owner only' },
-  { id: 'students', label: 'Students', group: 'Owner only' },
-  { id: 'team', label: 'Team', group: 'Owner only' },
-  { id: 'ads', label: 'Ads', group: 'Owner only' },
-  { id: 'findfriend', label: 'Find a Friend', group: 'Owner only' },
-  { id: 'share', label: 'Share link (QR code)', group: 'Owner only' },
-  { id: 'campus', label: 'Campus location (weather)', group: 'Owner only' },
-  { id: 'gamechallenges', label: 'Game challenges', group: 'Owner only' },
-  { id: 'dailynotes', label: 'Daily notifications', group: 'Owner only' },
-  { id: 'delivery', label: 'Delivery places', group: 'Owner only' },
-  { id: 'security', label: 'Security', group: 'Owner only' },
-  { id: 'cleanup', label: 'Storage cleanup', group: 'Owner only' },
-  { id: 'analysis', label: 'Analysis', group: 'Owner only' },
-  { id: 'treasure', label: 'Treasure Hunt', group: 'Owner only' },
-  { id: 'crossmix', label: 'Where content appears', group: 'Owner only' },
-  { id: 'points', label: 'Points and limits', group: 'Owner only' },
-  { id: 'games', label: 'Game points', group: 'Owner only' },
+  { id: 'announcements', label: 'Announcements', group: 'Content', hint: 'Short notices every student sees at the top of Discover.' },
+  { id: 'billboards', label: 'Billboards', group: 'Content', hint: 'Posts with pictures or video that students can like and comment on.' },
+  { id: 'news', label: 'News', group: 'Content', hint: 'News sources the app reads from.' },
+  { id: 'events', label: 'Events', group: 'Content', hint: 'Things happening on campus. Ended events are removed for you.' },
+  { id: 'places', label: 'Places', group: 'Content', hint: 'Places to visit around campus.' },
+  { id: 'shops', label: 'Shops', group: 'Content', hint: 'Shops and their products.' },
+  { id: 'gameart', label: 'Game pictures', group: 'Content', hint: 'Pictures used inside the games.' },
+  { id: 'categories', label: 'Categories', group: 'Content', hint: 'Groups used to sort events, places and more.' },
+  { id: 'rewards', label: 'Rewards and orders', group: 'Store', hint: 'Orders to hand over, the items students can get, and special offers.' },
+  { id: 'fpstore', label: 'Friend Points store', group: 'Store', hint: 'The store students spend Friend Points in. Add products, then send one announcement.' },
+  { id: 'delivery', label: 'Delivery places', group: 'Store', ownerOnly: true, hint: 'Where students can collect their orders.' },
+  { id: 'pagex', label: 'Page X', group: 'Store', ownerOnly: true, hint: 'The half-price surprise that appears for active students.' },
+  { id: 'students', label: 'Students', group: 'People', ownerOnly: true, hint: 'Find a student, adjust points, or suspend an account.' },
+  { id: 'team', label: 'Team', group: 'People', ownerOnly: true, hint: 'Who can use this admin area.' },
+  { id: 'feedback', label: 'Feedback', group: 'People', hint: 'What students sent in: bugs, ideas and questions.' },
+  { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
+  { id: 'findfriend', label: 'Find a Friend', group: 'Games', ownerOnly: true, hint: 'Challenges where students scan each other to earn Friend Points.' },
+  { id: 'gamechallenges', label: 'Game challenges', group: 'Games', ownerOnly: true, hint: 'Special game events and their prizes.' },
+  { id: 'games', label: 'Game points', group: 'Games', ownerOnly: true, hint: 'How many points each game gives.' },
+  { id: 'treasure', label: 'Treasure Hunt', group: 'Games', ownerOnly: true, hint: 'Hidden codes students can find around campus.' },
+  { id: 'ads', label: 'Ads', group: 'Promote', ownerOnly: true, hint: 'Ads shown inside the app and what they earn.' },
+  { id: 'dailynotes', label: 'Daily notifications', group: 'Promote', ownerOnly: true, hint: 'Messages sent to students on a schedule.' },
+  { id: 'share', label: 'Share link (QR code)', group: 'Promote', ownerOnly: true, hint: 'The link and QR code for sharing the app.' },
+  { id: 'crossmix', label: 'Where content appears', group: 'Promote', ownerOnly: true, hint: 'Which content shows up on which screen.' },
+  { id: 'points', label: 'Points and limits', group: 'Control', ownerOnly: true, hint: 'Daily limits and point rules.' },
+  { id: 'security', label: 'Security', group: 'Control', ownerOnly: true, hint: 'Flags, slow-downs and anything unusual.' },
+  { id: 'analysis', label: 'Analysis', group: 'Control', ownerOnly: true, hint: 'Numbers on how the app is used.' },
+  { id: 'campus', label: 'Campus location (weather)', group: 'Control', ownerOnly: true, hint: 'The place used for the weather card.' },
+  { id: 'cleanup', label: 'Storage cleanup', group: 'Control', ownerOnly: true, hint: 'Find and remove unused uploaded files.' },
 ];
+
+const GROUP_ORDER: Section['group'][] = ['Content', 'Store', 'People', 'Games', 'Promote', 'Control'];
 
 function Dashboard({ role }: { role: Role }) {
   const owner = isOwnerRole(role);
   const editor = isEditorRole(role);
   // A content editor sees only Billboards and Events. Admins see Content. The owner sees everything.
-  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' : owner || s.group === 'Content'));
+  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' : owner || !s.ownerOnly));
+  const groups: RadialGroup[] = GROUP_ORDER.map((g) => ({ id: g, label: g, items: available.filter((s) => s.group === g).map((s) => ({ id: s.id, label: s.label })) })).filter((g) => g.items.length > 0);
   const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'billboards' : 'announcements');
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuTitleId = useId();
+  useOverscrollSpring('.admin-main');
   // Events that ended are removed (with their pictures) whenever an admin opens the dashboard.
   useEffect(() => {
     void purgeEndedEvents();
@@ -121,38 +131,29 @@ function Dashboard({ role }: { role: Role }) {
           Menu
         </Button>
       </div>
+      <p className="admin-hint">{current.hint}</p>
 
-      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} labelledBy={menuTitleId}>
-        <div className="admin-menu">
-          <h2 id={menuTitleId}>Go to</h2>
-          {(['Content', 'Owner only'] as const).map((group) => {
-            const items = available.filter((s) => s.group === group);
-            if (items.length === 0) return null;
-            return (
-              <div key={group} className="admin-menu__group">
-                <p className="admin-menu__heading">{group}</p>
-                {items.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-current={s.id === tab ? 'page' : undefined}
-                    onClick={() => {
-                      setTab(s.id);
-                      setMenuOpen(false);
-                    }}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            );
-          })}
-          <Button variant="ghost" onClick={() => setMenuOpen(false)}>
-            Close
-          </Button>
-        </div>
-      </Modal>
+      {!menuOpen && (
+        <button type="button" className="radial-fab" aria-label="Open the admin menu" onClick={() => setMenuOpen(true)}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            {[5, 12, 19].flatMap((cx) => [5, 12, 19].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor" />))}
+          </svg>
+        </button>
+      )}
 
+      {menuOpen && (
+        <RadialMenu
+          groups={groups}
+          currentId={current.id}
+          onClose={() => setMenuOpen(false)}
+          onPick={(id) => {
+            setTab(id as Tab);
+            setMenuOpen(false);
+          }}
+        />
+      )}
+
+      <div className="admin-page" key={current.id}>
       {tab === 'students' && owner && <StudentsPage />}
       {tab === 'team' && owner && <TeamPage />}
       {tab === 'rewards' && <RewardsAdminPage />}
@@ -182,6 +183,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'security' && owner && <SecurityPage />}
       {tab === 'cleanup' && owner && <StorageCleanupPage />}
       {tab === 'categories' && <CategoriesPage />}
+      </div>
     </Shell>
   );
 }

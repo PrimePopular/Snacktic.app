@@ -260,6 +260,7 @@ export default function DiscoverPage() {
 
       <OfflineNotice />
 
+      <div className="swap-in" key={section}>
       {section !== 'news' && section !== 'announcements' && (
         <TextField label="Search" type="search" placeholder={section === 'events' ? 'Search events' : section === 'places' ? 'Search places' : 'Search shops and products'} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       )}
@@ -461,6 +462,8 @@ export default function DiscoverPage() {
           )}
         </>
       )}
+
+      </div>
 
       <CrossFeature section="discover" />
       <CrossBonus section="discover" />

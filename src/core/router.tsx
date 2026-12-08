@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { AnchorHTMLAttributes, ReactElement } from 'react';
+import { isActive, navItems } from './navigation';
 
 export type Params = Record<string, string>;
 
@@ -76,6 +77,7 @@ interface RouterProps {
 export function Router({ routes, notFound }: RouterProps) {
   const path = useRoutePath();
   const isFirstRender = useRef(true);
+  const prevPath = useRef(path);
 
   let element: ReactElement = notFound;
   let title = 'Page not found';
@@ -100,5 +102,18 @@ export function Router({ routes, notFound }: RouterProps) {
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [path, title]);
 
-  return element;
+  // Which way the page slides in: along the bottom tabs, or up from the tab it came from.
+  const from = navItems.findIndex((i) => isActive(i, prevPath.current));
+  const to = navItems.findIndex((i) => isActive(i, path));
+  const segment = (p: string) => p.split('/')[1] ?? '';
+  const dir = segment(prevPath.current) === segment(path) ? 'none' : from >= 0 && to >= 0 && from !== to ? (to > from ? 'fwd' : 'back') : 'up';
+  useEffect(() => {
+    prevPath.current = path;
+  }, [path]);
+
+  return (
+    <div className="route-view" data-dir={dir} key={segment(path)}>
+      {element}
+    </div>
+  );
 }

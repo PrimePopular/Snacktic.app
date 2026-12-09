@@ -50,7 +50,7 @@ const emptyForm: FormState = {
   published: true,
 };
 
-type Errors = { name?: string; starts?: string; ends?: string; contactPhone?: string; contactLink?: string; points?: string };
+type Errors = { name?: string; description?: string; locationText?: string; starts?: string; ends?: string; contactPhone?: string; contactLink?: string; points?: string };
 
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
@@ -144,6 +144,8 @@ export function EventsPage() {
     const next: Errors = {};
     const name = form.name.trim();
     if (name.length < 1 || name.length > 120) next.name = 'Enter a name (up to 120 characters).';
+    if (form.description.trim().length < 5) next.description = 'Add a description so students know what the event is.';
+    if (form.locationText.trim().length < 2) next.locationText = 'Say where it is happening.';
     if (!form.starts) next.starts = 'Choose when it starts.';
     if (!form.ends) next.ends = 'Choose when it ends. It disappears from the app after this.';
     if (form.starts && form.ends && new Date(form.ends) <= new Date(form.starts)) next.ends = 'The end must be after the start.';
@@ -186,16 +188,16 @@ export function EventsPage() {
         <h1 id="events-heading">{editing === 'new' ? 'New event' : 'Edit event'}</h1>
         <form className="ann__form" onSubmit={handleSave} noValidate>
           <TextField label="Event name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} maxLength={120} />
+          <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} error={errors.description} hint="What should people know? Students see this when they open the event." />
           <PictureField imagePath={picture.imagePath} uploading={picture.uploading} error={picture.error} onPick={(file) => void picture.pick(file)} onRemove={() => void picture.remove()} />
           <TextField label="Starts" type="datetime-local" value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} error={errors.starts} />
           <TextField label="Ends (disappears after this)" type="datetime-local" value={form.ends} onChange={(e) => setForm({ ...form, ends: e.target.value })} error={errors.ends} />
+          <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} error={errors.locationText} hint="For example: Student corner kiosk." />
           <CategoryPicker label="Category" categories={categories} value={form.categoryId} onChange={(v) => setForm({ ...form, categoryId: v })} onAdd={addCategory} />
 
-          <details className="form-more" open={Boolean(form.description || form.locationText || form.contactName || form.contactLink || form.contactPhone || Number(form.points) > 0)}>
-            <summary>More details (optional)</summary>
+          <details className="form-more" open={Boolean(form.contactName || form.contactLink || form.contactPhone || Number(form.points) > 0)}>
+            <summary>Points and contact (optional)</summary>
             <div className="form-more__body">
-              <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} hint="What should people know?" />
-              <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} hint="For example: Student corner kiosk." />
               <TextField label="Crumb Points for looking at this event" type="number" inputMode="numeric" min={0} max={50} value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} error={errors.points} hint="0 means none. A signed-in student earns these once, after keeping the event open for a few seconds (you set the seconds in Points and limits). The amount is not shown to students in advance." />
               <fieldset className="form-group">
                 <legend>Who to contact</legend>

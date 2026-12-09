@@ -396,3 +396,7 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - First-time admin welcome (once per account on a device).
 - Weather on Home shows general weather for the chosen place or the campus. The phone is asked for its location only when the student taps "Use my location".
 - No SQL. Latest SQL remains `supabase/045_invite_link.sql`.
+
+## Update 058 — Events need a description and a place
+- Description and Where are now required when saving an event; only points and contact stay optional and folded.
+- No SQL.

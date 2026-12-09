@@ -14,7 +14,8 @@ import type { EventCategory, EventItem } from '../../features/events';
 import { listLivePlaces, PlaceCard } from '../../features/places';
 import type { Place } from '../../features/places';
 import { getAffinities, getTopicAffinities, rankForHome } from '../../features/recommendations';
-import { listNews, NewsUpdate, rankNews } from '../../features/news';
+import { isFullCard, listNews, NewsCard, NewsUpdate, pairUp, rankNews } from '../../features/news';
+import { FeaturedRewards } from './FeaturedRewards';
 import type { NewsItem } from '../../features/news';
 import { Link } from '../../core/router';
 import { isDatabaseConfigured } from '../../services/database';
@@ -70,7 +71,9 @@ type FeedSlot =
   | { kind: 'entry'; entry: FeedEntry }
   | { kind: 'ad'; ad: Ad; key: string }
   | { kind: 'nudge'; nudge: Nudge; key: string }
-  | { kind: 'news'; items: NewsItem[]; key: string };
+  | { kind: 'news'; items: NewsItem[]; key: string }
+  | { kind: 'newsfull'; item: NewsItem; key: string }
+  | { kind: 'featured'; key: string };
 
 /**
  * Mixes ads and nudge cards into the ranked feed. An ad goes in after the 3rd card and then after
@@ -101,30 +104,43 @@ function weave(entries: FeedEntry[], allAds: Ad[]): FeedSlot[] {
 }
 
 /**
- * Slides a small "News update" block (two stories) into the feed: after the 5th card, then after every 8 more, never right after an ad.
- * The stories can come round a second time and one more block closes the feed, so there is always more to scroll. It still ends.
+ * Slides news into the feed as small "News update" blocks (two stories each): after the 3rd card, then after every 5 more, never right
+ * after an ad. Every second block is followed by a full card for a movie trailer or a story many students liked. The list can come
+ * round a second time and one more block closes the feed, so there is always more to scroll. It still ends.
  */
 function withNews(slots: FeedSlot[], stories: NewsItem[]): FeedSlot[] {
   if (stories.length === 0) return slots;
-  const pairs: NewsItem[][] = [];
-  for (let i = 0; i < stories.length; i += 2) pairs.push(stories.slice(i, i + 2));
+  const fulls = stories.filter(isFullCard);
+  const pairs = pairUp(stories.filter((s) => !isFullCard(s)).length > 0 ? stories.filter((s) => !isFullCard(s)) : stories);
   const total = pairs.length * 2;
   const block = (n: number): FeedSlot => ({ kind: 'news', items: pairs[n % pairs.length], key: `news-${n}` });
   const out: FeedSlot[] = [];
   let next = 0;
+  let fullNext = 0;
   let sinceNews = 0;
   slots.forEach((slot, i) => {
     out.push(slot);
     sinceNews += 1;
-    const due = next === 0 ? i + 1 >= 5 : sinceNews >= 8;
+    const due = next === 0 ? i + 1 >= 3 : sinceNews >= 5;
     if (due && next < total && slot.kind !== 'ad') {
       out.push(block(next));
       next += 1;
       sinceNews = 0;
+      if (next % 2 === 0 && fulls.length > 0) {
+        const f = fulls[fullNext % fulls.length];
+        out.push({ kind: 'newsfull', item: f, key: `newsfull-${fullNext}-${f.id}` });
+        fullNext += 1;
+      }
     }
   });
-  if (next === 0 || sinceNews >= 4) out.push(block(next < total ? next : 0));
+  if (next === 0 || sinceNews >= 3) out.push(block(next < total ? next : 0));
   return out;
+}
+
+/** The featured rewards row goes into the feed once, after the 7th card (or at the end of a short feed). */
+function withFeatured(slots: FeedSlot[]): FeedSlot[] {
+  const at = Math.min(slots.length, 7);
+  return [...slots.slice(0, at), { kind: 'featured', key: 'featured' } as FeedSlot, ...slots.slice(at)];
 }
 
 /**
@@ -196,7 +212,7 @@ export default function HomePage() {
         .map((e): FeedEntry => ({ ...e, id: `${e.id}~again` }));
       ranked.push(...again);
     }
-    return withNews(weave(ranked, state.ads), rankNews(state.news, getTopicAffinities(), Date.now()).slice(0, 20).map((r) => r.item));
+    return withFeatured(withNews(weave(ranked, state.ads), rankNews(state.news, getTopicAffinities(), Date.now()).slice(0, 24).map((r) => r.item)));
   }, [state]);
 
   if (!isDatabaseConfigured) {
@@ -217,6 +233,8 @@ export default function HomePage() {
     if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
     if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
     if (slot.kind === 'news') return <li key={slot.key}><NewsUpdate items={slot.items} /></li>;
+    if (slot.kind === 'newsfull') return <li key={slot.key}><NewsCard item={slot.item} /></li>;
+    if (slot.kind === 'featured') return <li key={slot.key}><FeaturedRewards /></li>;
     const entry = slot.entry;
     return (
       <li key={entry.id}>

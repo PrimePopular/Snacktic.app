@@ -23,10 +23,13 @@ function startOfDay(date: Date): number {
 function whenLabel(startsAt: string, expiresAt: string, now: Date = new Date()): string {
   const start = new Date(startsAt);
   const end = new Date(expiresAt);
-  if (start <= now && end > now) return 'Happening now';
+  if (start <= now && end > now) {
+    const left = Math.round((startOfDay(end) - startOfDay(now)) / 86_400_000);
+    return left >= 1 ? `Happening now · ${left} ${left === 1 ? 'day' : 'days'} left` : 'Happening now · ends today';
+  }
   const days = Math.round((startOfDay(start) - startOfDay(now)) / 86_400_000);
   const day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days > 1 && days < 7 ? weekdayFormat.format(start) : dayMonthFormat.format(start);
-  return `${day} ${timeFormat.format(start)}`;
+  return days >= 2 ? `${day} ${timeFormat.format(start)} · in ${days} days` : `${day} ${timeFormat.format(start)}`;
 }
 
 function fullWhen(startsAt: string, expiresAt: string): string {

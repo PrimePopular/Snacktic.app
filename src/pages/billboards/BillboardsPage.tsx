@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { BillboardCard, listBillboards, PAGE_SIZE } from '../../features/billboards';
 import type { BillboardPost } from '../../features/billboards';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
+import { listNews, NewsUpdate, pairUp, rankNews } from '../../features/news';
+import type { NewsItem } from '../../features/news';
+import { getTopicAffinities } from '../../features/recommendations';
 import { Button, EmptyState, Loading, PageHeader } from '../../shared/components';
 
 /**
@@ -14,6 +17,11 @@ export default function BillboardsPage() {
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [news, setNews] = useState<NewsItem[][]>([]);
+
+  useEffect(() => {
+    void listNews(30).then((list) => setNews(pairUp(rankNews(list, getTopicAffinities(), Date.now()).map((r) => r.item))));
+  }, []);
 
   const loadFirst = useCallback(async () => {
     setPosts(null);
@@ -48,10 +56,18 @@ export default function BillboardsPage() {
       ) : (
         <>
           <ul className="billboard-feed">
-            {posts.map((post) => (
-              <li key={post.id}>
-                <BillboardCard post={post} />
-              </li>
+            {posts.map((post, i) => (
+              <Fragment key={post.id}>
+                <li>
+                  <BillboardCard post={post} />
+                </li>
+                {/* a small News update after every 4 posts */}
+                {news.length > 0 && (i + 1) % 4 === 0 && (
+                  <li>
+                    <NewsUpdate items={news[(Math.floor((i + 1) / 4) - 1) % news.length]} />
+                  </li>
+                )}
+              </Fragment>
             ))}
           </ul>
           {more && (

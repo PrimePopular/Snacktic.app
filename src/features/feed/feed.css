@@ -164,3 +164,5 @@
 .content-tag--billboard { background: #5b1f4a; }
 .feed-card--place { border-bottom: 3px solid #2f6b4f; }
 .detail-sheet .content-tag, .modal .content-tag { position: static; }
+
+.feed-card__pill { max-width: calc(100% - var(--space-6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

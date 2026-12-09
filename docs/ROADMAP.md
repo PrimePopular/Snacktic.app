@@ -424,3 +424,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Home: news now appears as a small, flat "News update" block (two stories, "See all news"), after the 5th card and then every 8 cards, quiet next to the bold event cards. News page cards are labelled "News update" instead of a category.
 - Find a Friend tag: orange to pink gradient, lemon-green star badge, dark Play button.
 - No SQL.
+
+## Update 063 — More news, popular stories, featured rewards, days left
+- SQL: `supabase/046_news_likes.sql` (run once). Students' news likes are counted on the server (one like per student per story). Until it is run everything still works, with no popularity.
+- Home: "News update" blocks come more often (after the 3rd card, then every 5), and every second block is followed by a full card for a movie trailer or a story with 3 or more likes. Lists come round once more and one block closes the feed.
+- Featured rewards: a swipeable row (Offer, New, Limited tags) with "See all" to the store, once in the feed after the 7th card.
+- News page: an event slides in (labelled EVENT) after every 4 stories. Billboards page: a News update block after every 4 posts.
+- Events show days left ("Happening now · 3 days left", "in 3 days"). The bottom menu bar has rounded top corners.

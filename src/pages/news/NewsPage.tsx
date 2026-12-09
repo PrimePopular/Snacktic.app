@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { listNews, NewsCard, rankNews, topicLabels } from '../../features/news';
 import type { NewsItem, Topic } from '../../features/news';
+import { EventCard, listUpcomingEvents } from '../../features/events';
+import type { EventItem } from '../../features/events';
 import { getTopicAffinities } from '../../features/recommendations';
 import { getCampusPlace, getSavedPlace } from '../../features/weather';
 import { EmptyState, Loading, PageHeader } from '../../shared/components';
@@ -23,10 +25,12 @@ export default function NewsPage() {
   const [view, setView] = useState<View>('you');
   const [topic, setTopic] = useState<Topic | 'all'>('all');
   const [words, setWords] = useState<string[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]);
 
   useEffect(() => {
     let active = true;
     void listNews(60).then((list) => active && setItems(list));
+    void listUpcomingEvents().then((list) => active && setEvents(list)).catch(() => undefined);
     void (async () => {
       const place = getSavedPlace() ?? (await getCampusPlace().catch(() => null));
       if (active && place) setWords(placeWords(place.name));
@@ -73,10 +77,21 @@ export default function NewsPage() {
             </div>
           )}
           <ul className="news-list">
-            {shown.map((r) => (
-              <li key={r.item.id}>
-                <NewsCard item={r.item} />
-              </li>
+            {shown.map((r, i) => (
+              <Fragment key={r.item.id}>
+                <li>
+                  <NewsCard item={r.item} />
+                </li>
+                {/* an event slides in after every 4 stories, clearly labelled, so the feed is never only news */}
+                {events.length > 0 && (i + 1) % 4 === 0 && (
+                  <li>
+                    <section className="cross-event" aria-label="An event">
+                      <p className="cross-event__label">EVENT</p>
+                      <EventCard event={events[(Math.floor((i + 1) / 4) - 1) % events.length]} />
+                    </section>
+                  </li>
+                )}
+              </Fragment>
             ))}
           </ul>
           {shown.length === 0 && <p className="text-secondary">Nothing here yet. Try another topic.</p>}

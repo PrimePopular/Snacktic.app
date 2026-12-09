@@ -24,6 +24,8 @@
   padding-bottom: var(--safe-bottom);
   background: var(--color-chocolate);
   border-top: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 18px rgb(53 35 31 / 0.18);
 }
 
 .app-nav__brand { display: none; }

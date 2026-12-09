@@ -8,6 +8,8 @@ import { playTap } from '../../services/sound';
 import { safeLink } from '../../shared/url';
 import type { NewsItem } from './news.types';
 import { sourceLabels } from './news.types';
+import { useAuth } from '../authentication';
+import { syncNewsLike } from './newsService';
 import { newsTopic } from './topics';
 import './news.css';
 
@@ -31,6 +33,7 @@ function youtubeId(url: string): string | null {
 export function NewsCard({ item }: { item: NewsItem }) {
   const link = safeLink(item.url);
   const topic = newsTopic(item);
+  const { profile } = useAuth();
   const video = item.source === 'youtube' ? youtubeId(item.url) : null;
   const [liked, setLiked] = useState(() => isSaved('news', item.id));
   const [playing, setPlaying] = useState(false);
@@ -41,6 +44,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
     const now = toggleSaved('news', item.id);
     setLiked(now);
     if (now) recordTopic(topic, 4);
+    if (profile?.id) void syncNewsLike(item.id, profile.id, now);
   }
 
   async function share() {
@@ -112,6 +116,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
 function NewsRow({ item }: { item: NewsItem }) {
   const link = safeLink(item.url);
   const topic = newsTopic(item);
+  const { profile } = useAuth();
   const [liked, setLiked] = useState(() => isSaved('news', item.id));
 
   function like() {
@@ -119,6 +124,7 @@ function NewsRow({ item }: { item: NewsItem }) {
     const now = toggleSaved('news', item.id);
     setLiked(now);
     if (now) recordTopic(topic, 4);
+    if (profile?.id) void syncNewsLike(item.id, profile.id, now);
   }
 
   return (

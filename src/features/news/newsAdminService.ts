@@ -28,6 +28,7 @@ export async function adminListNews(): Promise<AdminNews[]> {
     imageUrl: (r.image_url as string | null) ?? null,
     url: r.url as string,
     publishedAt: r.published_at as string,
+    likeCount: 0,
     hidden: r.hidden as boolean,
     score: Number(r.score),
   }));

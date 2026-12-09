@@ -407,3 +407,7 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Home: after the 5th card a story slides in, then one after every 6 more (up to 6), never right after an ad, with a "More news and updates" card after the first.
 - Home: when the feed has fewer than 10 cards, the soonest events come round once more (never endlessly).
 - Setup steps for the fetcher: `docs/NEWS_SETUP.md`. No new SQL (025 was already written).
+
+## Update 060 — Handover documents (no app change)
+- `docs/NEWS_SETUP_MESSAGE.md`: a message to hand to whoever turns the news on.
+- `docs/GAME_BRIEF.md` and `docs/game-starter/game-starter.html`: a short brief and a tested starter file for building a new game that drops in easily (reports one result per round).

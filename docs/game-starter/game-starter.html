@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Game starter</title>
+<!--
+  SNACKTIC GAME STARTER. Copy this file, rename it to your game id (for example catch-crumbs.html), and replace the demo
+  (tap as many times as you can in 10 seconds) with your game. Keep everything marked "KEEP": that is the contract with the app.
+  One file, no libraries from other websites, no network calls.
+-->
+<style>
+  :root { --cream:#fff8f0; --choc:#35231f; --orange:#ff8a3d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--cream); color:var(--choc); font-family: system-ui, sans-serif; overflow:hidden; }
+  #play { position:fixed; inset:0; display:grid; place-items:center; touch-action:none; user-select:none; } /* KEEP touch-action:none on the play area */
+  button { font:inherit; font-weight:700; min-height:48px; padding:0 24px; border:0; border-radius:999px; background:var(--orange); color:var(--choc); }
+  .screen { position:absolute; inset:0; display:none; place-content:center; justify-items:center; gap:16px; padding:24px; text-align:center; background:var(--cream); }
+  .screen.on { display:grid; }
+  #hud { position:absolute; top:12px; left:0; right:0; display:flex; justify-content:center; gap:24px; font-weight:700; }
+  #big { font-size:4rem; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } } /* KEEP */
+</style>
+</head>
+<body>
+<div id="play">
+  <div id="hud"><span>Score <b id="score">0</b></span><span>Time <b id="time">10</b></span></div>
+  <button id="big" aria-label="Tap">TAP</button>
+
+  <section id="how" class="screen on">
+    <h1>How to play</h1>
+    <p>Tap the button as many times as you can in 10 seconds.</p>
+    <button id="start">Start</button>
+  </section>
+  <section id="end" class="screen">
+    <h1>Time!</h1>
+    <p>You scored <b id="final">0</b>.</p>
+    <!-- In the app this screen is hidden: the app shows its own result card. Outside the app you may show your own. -->
+    <button id="again">Play again</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ---- KEEP: the contract with Snacktic ------------------------------------------------------------
+  var GAME_ID = 'game-starter';                       // your game id (same as the file name)
+  var params = new URLSearchParams(location.search);
+  var EMBED = params.get('embed') === '1';            // true when running inside the app
+  var MODE = params.get('mode') || 'classic';         // the mode the player chose: use it to change difficulty, if you have modes
+  var reported = false;
+
+  function finish(score, seconds) {                   // call exactly ONCE per round, when it ends
+    if (reported) return;
+    reported = true;
+    if (!EMBED) return;
+    window.parent.postMessage({ source: 'snacktic-game', game: GAME_ID, type: 'finish', score: Math.round(score), seconds: Math.round(seconds) }, location.origin);
+  }
+  function exit() {                                   // optional: leave without a result
+    if (EMBED) window.parent.postMessage({ source: 'snacktic-game', game: GAME_ID, type: 'exit' }, location.origin);
+  }
+  // Optional: the app can send { source:'snacktic-host', type:... } messages. Games here do not need them.
+  // ---------------------------------------------------------------------------------------------------
+
+  // ---- DEMO GAME: replace everything below with your game -----------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  var score = 0, left = 10, timer = null, startedAt = 0;
+
+  function show(id) { ['how', 'end'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); }
+  function begin() {
+    reported = false; score = 0; left = 10; startedAt = Date.now();
+    $('score').textContent = '0'; $('time').textContent = '10';
+    $('how').classList.remove('on'); $('end').classList.remove('on');
+    timer = setInterval(function () {
+      left = Math.max(0, 10 - (Date.now() - startedAt) / 1000);
+      $('time').textContent = Math.ceil(left);
+      if (left <= 0) over();
+    }, 100);
+  }
+  function over() {
+    clearInterval(timer);
+    $('final').textContent = score;
+    finish(score, (Date.now() - startedAt) / 1000);
+    if (!EMBED) show('end');
+  }
+  $('big').addEventListener('pointerdown', function () { if (left > 0 && startedAt && !reported) { score += 1; $('score').textContent = score; } });
+  $('start').addEventListener('click', begin);
+  $('again').addEventListener('click', begin);
+  // Reduce motion / sound: respect prefers-reduced-motion (CSS above) and never autoplay loud sound.
+})();
+</script>
+</body>
+</html>

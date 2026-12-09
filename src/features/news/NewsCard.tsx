@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { MouseEvent } from 'react';
+import { HeartIcon, ShareIcon } from '../feed';
 import { shareContent } from '../feed/share';
 import { isSaved, recordTopic, toggleSaved } from '../recommendations';
 import { playTap } from '../../services/sound';
@@ -47,8 +49,15 @@ export function NewsCard({ item }: { item: NewsItem }) {
     window.setTimeout(() => setNote(''), 2500);
   }
 
+  /** The whole card opens the story at its source. Buttons, the video and the title link do their own thing. */
+  function openSource(e: MouseEvent<HTMLElement>) {
+    if (!link || (e.target as HTMLElement).closest('a, button, iframe')) return;
+    recordTopic(topic, 2);
+    window.open(link, '_blank', 'noopener,noreferrer');
+  }
+
   return (
-    <article className="news-card news-card--feed">
+    <article className="news-card news-card--feed news-card--tap" onClick={openSource}>
       {video && playing ? (
         <div className="news-card__video">
           <iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video)}?autoplay=1&rel=0`} title={item.title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
@@ -68,21 +77,31 @@ export function NewsCard({ item }: { item: NewsItem }) {
           <span className="news-card__sticker">{topicLabels[topic]}</span>
           <span className="news-card__date">{when.format(new Date(item.publishedAt))}</span>
         </div>
-        <h3>{item.title}</h3>
-        {item.summary && <p className="text-secondary news-card__summary">{item.summary}</p>}
-        <p className="text-small">{item.sourceName || sourceLabels[item.source]}</p>
-        <div className="news-card__actions">
-          <button type="button" className={`news-like${liked ? ' is-on' : ''}`} aria-pressed={liked} onClick={like}>
-            <span aria-hidden="true">{liked ? '♥' : '♡'}</span> {liked ? 'Liked' : 'Like'}
-          </button>
-          <button type="button" className="news-like" onClick={() => void share()}>Share</button>
-          {link && (
-            <a className="news-read" href={link} target="_blank" rel="noopener noreferrer" onClick={() => recordTopic(topic, 2)}>
-              {video ? 'Open on YouTube' : 'Read at the source'}
-            </a>
+        <h3>
+          {link ? (
+            <a href={link} target="_blank" rel="noopener noreferrer" className="news-card__title" onClick={() => recordTopic(topic, 2)}>{item.title}</a>
+          ) : (
+            item.title
           )}
+        </h3>
+        {item.summary && <p className="text-secondary news-card__summary">{item.summary}</p>}
+        <div className="feed-card__row">
+          <span className="feed-card__source">
+            <span className="feed-card__avatar" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--color-orange)"><circle cx="12" cy="12" r="9" /></svg>
+            </span>
+            <span>{item.sourceName || sourceLabels[item.source]}</span>
+          </span>
+          <span className="feed-card__status" role="status">{note}</span>
+          <span className="feed-card__actions">
+            <button type="button" className="icon-button" aria-pressed={liked} aria-label={liked ? `Unlike ${item.title}` : `Like ${item.title}`} onClick={like}>
+              <HeartIcon filled={liked} />
+            </button>
+            <button type="button" className="icon-button" aria-label={`Share ${item.title}`} onClick={() => void share()}>
+              <ShareIcon />
+            </button>
+          </span>
         </div>
-        {note && <p className="text-small" role="status">{note}</p>}
       </div>
     </article>
   );

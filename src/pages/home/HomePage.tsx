@@ -102,25 +102,33 @@ function weave(entries: FeedEntry[], allAds: Ad[]): FeedSlot[] {
 }
 
 /**
- * Slides stories into the feed: the first after the 5th card, then one after every 6 more, never right after an ad. The first story
- * is followed by a "More news and updates" card that opens the News page.
+ * Slides stories into the feed: the first after the 4th card, then one after every 4 more, never right after an ad. The first story
+ * is followed by a "More news and updates" card. The stories can come round a second time, and a few more close the feed, so there is
+ * always more to scroll. It still ends: two rounds and no more.
  */
 function withNews(slots: FeedSlot[], stories: NewsItem[]): FeedSlot[] {
   if (stories.length === 0) return slots;
+  const total = stories.length * 2;
+  const story = (n: number): FeedSlot => ({ kind: 'news', item: stories[n % stories.length], key: `news-${stories[n % stories.length].id}-${Math.floor(n / stories.length)}` });
   const out: FeedSlot[] = [];
   let next = 0;
   let sinceNews = 0;
   slots.forEach((slot, i) => {
     out.push(slot);
     sinceNews += 1;
-    const due = next === 0 ? i + 1 >= 5 : sinceNews >= 6;
-    if (due && next < stories.length && slot.kind !== 'ad') {
-      out.push({ kind: 'news', item: stories[next], key: `news-${stories[next].id}` });
+    const due = next === 0 ? i + 1 >= 4 : sinceNews >= 4;
+    if (due && next < total && slot.kind !== 'ad') {
+      out.push(story(next));
       if (next === 0) out.push({ kind: 'newsmore', key: 'news-more' });
       next += 1;
       sinceNews = 0;
     }
   });
+  if (next === 0) {
+    out.push(story(0), { kind: 'newsmore', key: 'news-more' });
+    next = 1;
+  }
+  for (let tail = 0; tail < 3 && next < total; tail += 1, next += 1) out.push(story(next));
   return out;
 }
 
@@ -193,7 +201,7 @@ export default function HomePage() {
         .map((e): FeedEntry => ({ ...e, id: `${e.id}~again` }));
       ranked.push(...again);
     }
-    return withNews(weave(ranked, state.ads), rankNews(state.news, getTopicAffinities(), Date.now()).slice(0, 6).map((r) => r.item));
+    return withNews(weave(ranked, state.ads), rankNews(state.news, getTopicAffinities(), Date.now()).slice(0, 20).map((r) => r.item));
   }, [state]);
 
   if (!isDatabaseConfigured) {

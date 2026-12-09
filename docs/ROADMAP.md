@@ -411,3 +411,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 ## Update 060 — Handover documents (no app change)
 - `docs/NEWS_SETUP_MESSAGE.md`: a message to hand to whoever turns the news on.
 - `docs/GAME_BRIEF.md` and `docs/game-starter/game-starter.html`: a short brief and a tested starter file for building a new game that drops in easily (reports one result per round).
+
+## Update 061 — News card matches the app, more news, better topics
+- News card now has the same heart and share icons, on the right, as event and place cards. The "Read at the source" link is gone: tapping anywhere on the card (or the headline) opens the story at its source; the play button plays a video in place.
+- Topic tagging replaced by the owner's corrected version: whole-word matches only, headline words count double, so videos land in the right topic.
+- Home: a story after the 4th card and one after every 4 more (up to 20 ranked stories), the list can come round once more, and a few close the feed.
+- No SQL.

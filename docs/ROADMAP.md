@@ -400,3 +400,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 ## Update 058 — Events need a description and a place
 - Description and Where are now required when saving an event; only points and contact stay optional and folded.
 - No SQL.
+
+## Update 059 — News feed that learns, events recycled
+- New News page (`/news`): For you / Latest / Near you, topic chips, like, share, and YouTube stories play in the card. Articles open at their source (copying articles and embedding news sites are not allowed).
+- Every story gets a topic by keywords. Liking raises that topic's number on the student's own device (two-week fade, like the event interests); every third story is a topic they rarely read.
+- Home: after the 5th card a story slides in, then one after every 6 more (up to 6), never right after an ad, with a "More news and updates" card after the first.
+- Home: when the feed has fewer than 10 cards, the soonest events come round once more (never endlessly).
+- Setup steps for the fetcher: `docs/NEWS_SETUP.md`. No new SQL (025 was already written).

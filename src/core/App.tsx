@@ -21,6 +21,7 @@ import { GameHost } from '../pages/games/GameHost';
 import { SpecialEventHost } from '../pages/games/SpecialEventHost';
 import GamesPage from '../pages/games/GamesPage';
 import HomePage from '../pages/home/HomePage';
+import NewsPage from '../pages/news/NewsPage';
 import FairPlayPage from '../pages/profile/FairPlayPage';
 import PrivacyPage from '../pages/profile/PrivacyPage';
 import ProfilePage from '../pages/profile/ProfilePage';
@@ -42,6 +43,7 @@ import type { RouteDef } from './router';
 const routes: RouteDef[] = [
   { path: '/', title: 'Home', render: () => <HomePage /> },
   { path: '/discover', title: 'Discover', render: () => <DiscoverPage /> },
+  { path: '/news', title: 'News', render: () => <NewsPage /> },
   { path: '/billboards', title: 'Billboards', render: () => <BillboardsPage /> },
   { path: '/games', title: 'Games', render: () => <GamesPage /> },
   { path: '/games/:id', title: 'Games', render: (p) => <GameHost id={p.id} /> },

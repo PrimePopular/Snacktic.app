@@ -13,7 +13,9 @@ import { EventCard, listCategories, listUpcomingEvents } from '../../features/ev
 import type { EventCategory, EventItem } from '../../features/events';
 import { listLivePlaces, PlaceCard } from '../../features/places';
 import type { Place } from '../../features/places';
-import { getAffinities, rankForHome } from '../../features/recommendations';
+import { getAffinities, getTopicAffinities, rankForHome } from '../../features/recommendations';
+import { listNews, NewsCard, rankNews } from '../../features/news';
+import type { NewsItem } from '../../features/news';
 import { Link } from '../../core/router';
 import { isDatabaseConfigured } from '../../services/database';
 import { OfflineNotice } from '../../pwa/OfflineNotice';
@@ -50,6 +52,7 @@ type LoadState =
       events: EventItem[];
       places: Place[];
       ads: Ad[];
+      news: NewsItem[];
       eventCategories: EventCategory[];
       placeCategories: EventCategory[];
     };
@@ -66,7 +69,9 @@ interface FeedEntry {
 type FeedSlot =
   | { kind: 'entry'; entry: FeedEntry }
   | { kind: 'ad'; ad: Ad; key: string }
-  | { kind: 'nudge'; nudge: Nudge; key: string };
+  | { kind: 'nudge'; nudge: Nudge; key: string }
+  | { kind: 'news'; item: NewsItem; key: string }
+  | { kind: 'newsmore'; key: string };
 
 /**
  * Mixes ads and nudge cards into the ranked feed. An ad goes in after the 3rd card and then after
@@ -97,6 +102,29 @@ function weave(entries: FeedEntry[], allAds: Ad[]): FeedSlot[] {
 }
 
 /**
+ * Slides stories into the feed: the first after the 5th card, then one after every 6 more, never right after an ad. The first story
+ * is followed by a "More news and updates" card that opens the News page.
+ */
+function withNews(slots: FeedSlot[], stories: NewsItem[]): FeedSlot[] {
+  if (stories.length === 0) return slots;
+  const out: FeedSlot[] = [];
+  let next = 0;
+  let sinceNews = 0;
+  slots.forEach((slot, i) => {
+    out.push(slot);
+    sinceNews += 1;
+    const due = next === 0 ? i + 1 >= 5 : sinceNews >= 6;
+    if (due && next < stories.length && slot.kind !== 'ad') {
+      out.push({ kind: 'news', item: stories[next], key: `news-${stories[next].id}` });
+      if (next === 0) out.push({ kind: 'newsmore', key: 'news-more' });
+      next += 1;
+      sinceNews = 0;
+    }
+  });
+  return out;
+}
+
+/**
  * Home: a feed to scroll through. Only a major announcement is pinned on top, as a slim bar;
  * everything else lives in Discover. Events are the first cards in the feed. Discoveries, games
  * and rewards cards join it as those sections are built. All content comes from the admin panel.
@@ -107,7 +135,7 @@ export default function HomePage() {
   const load = useCallback(async () => {
     setState({ kind: 'loading' });
     try {
-      const [announcements, events, places, ads, eventCategories, placeCategories] = await Promise.all([
+      const [announcements, events, places, ads, news, eventCategories, placeCategories] = await Promise.all([
         listLiveAnnouncements(),
         listUpcomingEvents(),
         listLivePlaces(),
@@ -116,6 +144,8 @@ export default function HomePage() {
           console.error('[home] ads', error);
           return [] as Ad[];
         }),
+        // News is optional too: until the fetcher is set up the list is simply empty.
+        listNews(40).catch(() => [] as NewsItem[]),
         listCategories('event'),
         listCategories('place'),
       ]);
@@ -125,6 +155,7 @@ export default function HomePage() {
         events,
         places,
         ads,
+        news,
         eventCategories,
         placeCategories,
       });
@@ -152,7 +183,17 @@ export default function HomePage() {
       ...state.events.map((event): FeedEntry => ({ id: event.id, categoryId: event.categoryId, startsAt: event.startsAt, event })),
       ...state.places.map((place): FeedEntry => ({ id: place.id, categoryId: place.categoryId, place })),
     ];
-    return weave(rankForHome(entries, getAffinities(), Date.now()), state.ads);
+    const ranked = rankForHome(entries, getAffinities(), Date.now());
+    // Events come first. When there are few cards, the events that start soonest come round once more, so the feed does not run dry.
+    // This happens once, never endlessly.
+    if (ranked.length < 10) {
+      const again = ranked
+        .filter((e) => e.event)
+        .slice(0, 6)
+        .map((e): FeedEntry => ({ ...e, id: `${e.id}~again` }));
+      ranked.push(...again);
+    }
+    return withNews(weave(ranked, state.ads), rankNews(state.news, getTopicAffinities(), Date.now()).slice(0, 6).map((r) => r.item));
   }, [state]);
 
   if (!isDatabaseConfigured) {
@@ -172,6 +213,8 @@ export default function HomePage() {
     if (state.kind !== 'ready') return null;
     if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
     if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
+    if (slot.kind === 'news') return <li key={slot.key}><NewsCard item={slot.item} /></li>;
+    if (slot.kind === 'newsmore') return <li key={slot.key}><Link className="news-more" to="/news">More news and updates <span aria-hidden="true">→</span></Link></li>;
     const entry = slot.entry;
     return (
       <li key={entry.id}>

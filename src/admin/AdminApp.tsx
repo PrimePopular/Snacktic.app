@@ -5,6 +5,7 @@ import type { Role } from '../features/authentication';
 import { Link } from '../core/router';
 import { Button, EmptyState, Loading, Logo, Modal } from '../shared/components';
 import { useOverscrollSpring } from '../shared/useOverscrollSpring';
+import { AdminWelcome } from './AdminWelcome';
 import { AdsPage } from './pages/AdsPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BillboardsAdminPage } from './pages/BillboardsAdminPage';
@@ -130,6 +131,7 @@ function Dashboard({ role }: { role: Role }) {
           Menu
         </Button>
       </div>
+      <AdminWelcome role={owner ? 'owner' : editor ? 'editor' : 'admin'} onOpenMenu={() => setMenuOpen(true)} />
       <p className="admin-hint">{current.hint}</p>
 
       <Modal open={menuOpen} onClose={() => setMenuOpen(false)} labelledBy={menuTitleId}>

@@ -388,3 +388,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Find a Friend tag: star badge with ring pulse and wiggle, "Play" pill wobble, keeps the sheen.
 - FP store product pictures are 4:5, matching rewards and billboards.
 - No SQL. Latest SQL remains `supabase/045_invite_link.sql`.
+
+## Update 057 — FP store alive, tidier admin, general weather
+- FP store: soft blurred sponsor picture and drifting dots behind the cards, balance counts up, hero picture slowly zooms, cards reveal as they scroll in (supporting browsers), NEW tag glints, and a thin bar on each product shows how close the student is to affording it.
+- Events admin: Live and upcoming / Ended tabs, compact rows, form reordered (picture, times, category first) with optional details folded.
+- Students admin: Everyone / Suspended / Team filters, one-line rows that open to show details and actions.
+- First-time admin welcome (once per account on a device).
+- Weather on Home shows general weather for the chosen place or the campus. The phone is asked for its location only when the student taps "Use my location".
+- No SQL. Latest SQL remains `supabase/045_invite_link.sql`.

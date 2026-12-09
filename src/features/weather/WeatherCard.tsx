@@ -38,16 +38,7 @@ export function WeatherCard() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      // The weather follows the student: ask the phone where it is now (the first time the browser asks permission).
-      try {
-        const place = await locateMe();
-        savePlace(place);
-        void updatePushLocation(place);
-        if (active) await show(place);
-        return;
-      } catch {
-        /* location was refused or is not available: use the last place, then the campus */
-      }
+      // General weather first: the place the student chose, otherwise the campus. Their phone is asked only when they tap "Use my location".
       const saved = getSavedPlace();
       if (saved) return active && show(saved);
       const campus = await getCampusPlace();
@@ -66,6 +57,7 @@ export function WeatherCard() {
     try {
       const place = await locateMe();
       savePlace(place);
+      void updatePushLocation(place);
       await show(place);
       setOpen(false);
     } catch (error) {

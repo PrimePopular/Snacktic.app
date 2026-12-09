@@ -20,6 +20,7 @@ export function StudentsPage() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(50);
+  const [show, setShow] = useState<'all' | 'suspended' | 'team'>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -94,9 +95,12 @@ export function StudentsPage() {
   const rows = state.kind === 'ready' ? state.rows : [];
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return rows;
-    return rows.filter((r) => `${r.username} ${r.fullName} ${r.email} ${r.phone}`.toLowerCase().includes(needle));
-  }, [rows, query]);
+    const part = show === 'suspended' ? rows.filter((r) => r.suspended) : show === 'team' ? rows.filter((r) => r.role !== 'student') : rows;
+    if (!needle) return part;
+    return part.filter((r) => `${r.username} ${r.fullName} ${r.email} ${r.phone}`.toLowerCase().includes(needle));
+  }, [rows, query, show]);
+  const suspendedCount = rows.filter((r) => r.suspended).length;
+  const teamCount = rows.filter((r) => r.role !== 'student').length;
 
   if (state.kind === 'loading') return <Loading label="Loading students" />;
 
@@ -115,7 +119,7 @@ export function StudentsPage() {
           <h1 id="students-heading">Students</h1>
           <p className="text-secondary">
             {rows.length} {rows.length === 1 ? 'account' : 'accounts'}
-            {query.trim() && ` · ${filtered.length} shown`}
+            {(query.trim() || show !== 'all') && ` · ${filtered.length} shown`}
           </p>
         </div>
         <div className="students__actions">
@@ -144,6 +148,12 @@ export function StudentsPage() {
         </p>
       )}
 
+      <div className="admin-chips" role="group" aria-label="Show">
+        <button type="button" className={`admin-chip${show === 'all' ? ' is-on' : ''}`} aria-pressed={show === 'all'} onClick={() => setShow('all')}>Everyone <span>{rows.length}</span></button>
+        <button type="button" className={`admin-chip${show === 'suspended' ? ' is-on' : ''}`} aria-pressed={show === 'suspended'} onClick={() => setShow('suspended')}>Suspended <span>{suspendedCount}</span></button>
+        <button type="button" className={`admin-chip${show === 'team' ? ' is-on' : ''}`} aria-pressed={show === 'team'} onClick={() => setShow('team')}>Team <span>{teamCount}</span></button>
+      </div>
+
       <TextField
         label="Search"
         type="search"
@@ -160,36 +170,41 @@ export function StudentsPage() {
         <ul className="student-list">
           {filtered.slice(0, limit).map((row) => (
             <li key={row.id} className="student-card">
-              <p className="student-card__name">
-                {row.username}
-                {row.role !== 'student' && <span className="badge badge--small">{row.role}</span>}
-                {row.suspended && <span className="badge badge--minor badge--small">Suspended</span>}
-              </p>
-              {row.fullName && <p>{row.fullName}</p>}
-              <p className="student-card__email">{row.email}</p>
-              {row.phone && <p className="student-card__email">WhatsApp {row.phone}</p>}
-              <p className="student-card__meta">
-                Joined {formatDate(row.joinedAt)} · Last sign-in {formatDate(row.lastSignInAt)}
-              </p>
-              {row.role === 'student' && (
-                <div className="ann__actions">
-                  {row.suspended ? (
-                    <Button variant="secondary" disabled={busyId === row.id} onClick={() => void setSuspended(row, false)}>
-                      Restore account
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      disabled={busyId === row.id}
-                      onClick={() => {
-                        if (window.confirm(`Suspend ${row.username}? They won't be able to earn, send or spend points.`)) void setSuspended(row, true);
-                      }}
-                    >
-                      Suspend
-                    </Button>
+              <details className="student-fold">
+                <summary>
+                  <span className="student-fold__name">
+                    {row.username}
+                    {row.role !== 'student' && <span className="badge badge--small">{row.role}</span>}
+                    {row.suspended && <span className="badge badge--minor badge--small">Suspended</span>}
+                  </span>
+                  <span className="student-fold__when">Joined {formatDate(row.joinedAt)}</span>
+                </summary>
+                <div className="student-fold__body">
+                  {row.fullName && <p>{row.fullName}</p>}
+                  <p className="student-card__email">{row.email}</p>
+                  {row.phone && <p className="student-card__email">WhatsApp {row.phone}</p>}
+                  <p className="student-card__meta">Last sign-in {formatDate(row.lastSignInAt)}</p>
+                  {row.role === 'student' && (
+                    <div className="ann__actions">
+                      {row.suspended ? (
+                        <Button variant="secondary" disabled={busyId === row.id} onClick={() => void setSuspended(row, false)}>
+                          Restore account
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          disabled={busyId === row.id}
+                          onClick={() => {
+                            if (window.confirm(`Suspend ${row.username}? They won't be able to earn, send or spend points.`)) void setSuspended(row, true);
+                          }}
+                        >
+                          Suspend
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
+              </details>
             </li>
           ))}
         </ul>

@@ -35,6 +35,40 @@ const BRAND_WIDES = [
 ];
 const BRAND_BOXES = ['Good snacks', 'Real people', 'Find a friend'];
 
+/** Counts up to a number, so the balance feels like it is being counted out. Reduced-motion users just see the number. */
+function useCountUp(target: number): number {
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || from.current === target) {
+      from.current = target;
+      setShown(target);
+      return;
+    }
+    const start = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(start + (target - start) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = target;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
+
+/** A thin bar showing how close the student is to a product they cannot afford yet. */
+function Reach({ price, balance }: { price: number; balance: number }) {
+  if (balance >= price || price <= 0) return null;
+  const pct = Math.max(4, Math.round((balance / price) * 100));
+  return <span className="fps-reach" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>;
+}
+
 type Cell =
   | { kind: 'product'; key: string; product: StoreProduct; n: number }
   | { kind: 'wide' | 'box'; key: string; slot: StoreSlot | null; n: number }
@@ -85,6 +119,7 @@ export default function FpStorePage() {
   const liveAds = useRotatedAds('fpstore');
   const sentinel = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const counted = useCountUp(view?.balance ?? 0);
 
   const load = useCallback(async () => {
     try {
@@ -250,6 +285,11 @@ export default function FpStorePage() {
         </button>
       )}
 
+      <div className="fps-bg" aria-hidden="true">
+        {(top || entrance) && <img src={pictureUrl((top ?? entrance)!.image)} alt="" decoding="async" />}
+        <span className="fps-bg__dots" />
+      </div>
+
       <header className="fps-bar">
         <button type="button" className="fps-back" onClick={back}>← Rewards</button>
         <div className="fps-bar__fp">
@@ -267,7 +307,7 @@ export default function FpStorePage() {
           <div className="fps-hero__body">
             <small>Sponsored by {view.sponsorName}</small>
             <h1>Friend Points store</h1>
-            <p className="fps-hero__bal"><strong>{view.balance.toLocaleString()}</strong> FP to spend</p>
+            <p className="fps-hero__bal"><strong>{counted.toLocaleString()}</strong> FP to spend</p>
             <div className="fps-hero__chips">
               <span className="fps-chip">{left > 0 ? `Ends in ${timeLeft(left)}` : 'Ended'}</span>
               {left > 0 && left < 24 * 3_600_000 && <span className="fps-chip fps-chip--hot">Ending soon</span>}
@@ -289,6 +329,7 @@ export default function FpStorePage() {
                   </span>
                   <span className="fps-card__name">{product.name}</span>
                   <span className="fps-card__price">{product.price.toLocaleString()} FP</span>
+                  <Reach price={product.price} balance={view.balance} />
                 </button>
               ))}
             </div>
@@ -311,6 +352,7 @@ export default function FpStorePage() {
                   </span>
                   <span className="fps-card__name">{cell.product.name}</span>
                   <span className="fps-card__price">{cell.product.price.toLocaleString()} FP{cell.product.left !== null && !cell.product.soldOut ? ` · ${cell.product.left} left` : ''}</span>
+                  {!cell.product.soldOut && <Reach price={cell.product.price} balance={view.balance} />}
                 </button>
               ) : cell.kind === 'ad' ? (
                 <div key={cell.key} className="fps-ad"><AdCard ad={cell.ad} /></div>

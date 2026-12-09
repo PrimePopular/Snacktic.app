@@ -11,7 +11,7 @@ import {
 } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
 import { pictureUrl } from '../../services/pictures';
-import { Button, Card, CheckboxField, EmptyState, Loading, TextAreaField, TextField } from '../../shared/components';
+import { Button, CheckboxField, EmptyState, Loading, TextAreaField, TextField } from '../../shared/components';
 import { safeLink } from '../../shared/url';
 import { CategoryPicker } from '../components/CategoryPicker';
 import { PictureField } from '../components/PictureField';
@@ -68,6 +68,7 @@ export function EventsPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [tab, setTab] = useState<'now' | 'ended'>('now');
   const picture = usePictureEditor();
 
   const load = useCallback(async () => {
@@ -185,30 +186,34 @@ export function EventsPage() {
         <h1 id="events-heading">{editing === 'new' ? 'New event' : 'Edit event'}</h1>
         <form className="ann__form" onSubmit={handleSave} noValidate>
           <TextField label="Event name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} maxLength={120} />
-          <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} hint="Optional. What should people know?" />
-          <CategoryPicker label="Category" categories={categories} value={form.categoryId} onChange={(v) => setForm({ ...form, categoryId: v })} onAdd={addCategory} />
+          <PictureField imagePath={picture.imagePath} uploading={picture.uploading} error={picture.error} onPick={(file) => void picture.pick(file)} onRemove={() => void picture.remove()} />
           <TextField label="Starts" type="datetime-local" value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} error={errors.starts} />
           <TextField label="Ends (disappears after this)" type="datetime-local" value={form.ends} onChange={(e) => setForm({ ...form, ends: e.target.value })} error={errors.ends} />
-          <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} hint="Optional. For example: Student corner kiosk." />
+          <CategoryPicker label="Category" categories={categories} value={form.categoryId} onChange={(v) => setForm({ ...form, categoryId: v })} onAdd={addCategory} />
 
-          <TextField label="Crumb Points for looking at this event" type="number" inputMode="numeric" min={0} max={50} value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} error={errors.points} hint="0 means none. A signed-in student earns these once, after keeping the event open for a few seconds (you set the seconds in Points and limits). The amount is not shown to students in advance." />
-          <fieldset className="form-group">
-            <legend>Who to contact (optional)</legend>
-            <p className="field__hint">Students see these as buttons they can tap for more information.</p>
-            <TextField label="Contact name" value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} maxLength={60} hint="For example: Chidi, event organiser." />
-            <TextField
-              label="Message link"
-              type="url"
-              inputMode="url"
-              value={form.contactLink}
-              onChange={(e) => setForm({ ...form, contactLink: e.target.value })}
-              error={errors.contactLink}
-              hint="A WhatsApp link or any web link. WhatsApp links look like https://wa.me/ followed by the number with country code, no plus or spaces."
-            />
-            <TextField label="Phone number" type="tel" inputMode="tel" value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} error={errors.contactPhone} hint="Students can tap it to call." maxLength={25} />
-          </fieldset>
-
-          <PictureField imagePath={picture.imagePath} uploading={picture.uploading} error={picture.error} onPick={(file) => void picture.pick(file)} onRemove={() => void picture.remove()} />
+          <details className="form-more" open={Boolean(form.description || form.locationText || form.contactName || form.contactLink || form.contactPhone || Number(form.points) > 0)}>
+            <summary>More details (optional)</summary>
+            <div className="form-more__body">
+              <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} hint="What should people know?" />
+              <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} hint="For example: Student corner kiosk." />
+              <TextField label="Crumb Points for looking at this event" type="number" inputMode="numeric" min={0} max={50} value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} error={errors.points} hint="0 means none. A signed-in student earns these once, after keeping the event open for a few seconds (you set the seconds in Points and limits). The amount is not shown to students in advance." />
+              <fieldset className="form-group">
+                <legend>Who to contact</legend>
+                <p className="field__hint">Students see these as buttons they can tap for more information.</p>
+                <TextField label="Contact name" value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} maxLength={60} hint="For example: Chidi, event organiser." />
+                <TextField
+                  label="Message link"
+                  type="url"
+                  inputMode="url"
+                  value={form.contactLink}
+                  onChange={(e) => setForm({ ...form, contactLink: e.target.value })}
+                  error={errors.contactLink}
+                  hint="A WhatsApp link or any web link. WhatsApp links look like https://wa.me/ followed by the number with country code, no plus or spaces."
+                />
+                <TextField label="Phone number" type="tel" inputMode="tel" value={form.contactPhone} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} error={errors.contactPhone} hint="Students can tap it to call." maxLength={25} />
+              </fieldset>
+            </div>
+          </details>
 
           <CheckboxField checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })}>
             Visible in the app
@@ -259,44 +264,54 @@ export function EventsPage() {
           Events you add here show up in students' Discover tab and Home feed.
         </EmptyState>
       )}
-      {state.kind === 'ready' && state.events.length > 0 && (
-        <ul className="ann__list">
-          {state.events.map((item) => {
-            const ended = Date.parse(item.expiresAt) <= Date.now();
-            const category = state.categories.find((c) => c.id === item.categoryId);
-            return (
-              <li key={item.id}>
-                <Card as="article" className="ann__item">
-                  <div className="ann__meta">
-                    {category && <span className="badge">{category.name}</span>}
-                    {!item.published && <span className="badge badge--minor">Hidden</span>}
-                    {ended && <span className="badge badge--minor">Ended</span>}
-                    <span className="text-xs text-secondary">{whenFormat.format(new Date(item.startsAt))}</span>
-                  </div>
-                  {item.imagePath && <img className="picture-thumb" src={pictureUrl(item.imagePath)} alt="" loading="lazy" />}
-                  <h2>{item.name}</h2>
-                  {item.locationText && <p className="text-secondary text-small">{item.locationText}</p>}
-                  <div className="ann__actions">
-                    <Button variant="secondary" disabled={busy} onClick={() => openForm(item)}>Edit</Button>
-                    <Button variant="secondary" disabled={busy} onClick={() => void run(() => setEventPublished(item.id, !item.published), item.published ? 'Hidden.' : 'Visible again.')}>
-                      {item.published ? 'Hide' : 'Show'}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => {
-                        if (window.confirm(`Delete "${item.name}"? This cannot be undone.`)) void run(() => deleteEvent(item), 'Deleted.');
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {state.kind === 'ready' && state.events.length > 0 && (() => {
+        const isEnded = (e: EventItem) => Date.parse(e.expiresAt) <= Date.now();
+        const nowList = state.events.filter((e) => !isEnded(e));
+        const endedList = state.events.filter(isEnded);
+        const shown = tab === 'now' ? nowList : endedList;
+        return (
+          <>
+            <div className="admin-chips" role="group" aria-label="Show">
+              <button type="button" className={`admin-chip${tab === 'now' ? ' is-on' : ''}`} aria-pressed={tab === 'now'} onClick={() => setTab('now')}>Live and upcoming <span>{nowList.length}</span></button>
+              <button type="button" className={`admin-chip${tab === 'ended' ? ' is-on' : ''}`} aria-pressed={tab === 'ended'} onClick={() => setTab('ended')}>Ended <span>{endedList.length}</span></button>
+            </div>
+            {shown.length === 0 && <p className="text-secondary">{tab === 'now' ? 'Nothing live or coming up. Add an event to fill Home and Discover.' : 'No ended events yet.'}</p>}
+            <ul className="admin-rows">
+              {shown.map((item) => {
+                const category = state.categories.find((c) => c.id === item.categoryId);
+                return (
+                  <li key={item.id} className="admin-row">
+                    {item.imagePath ? <img className="admin-row__pic" src={pictureUrl(item.imagePath)} alt="" loading="lazy" /> : <span className="admin-row__pic admin-row__pic--none" aria-hidden="true" />}
+                    <div className="admin-row__main">
+                      <h2>{item.name}</h2>
+                      <p className="admin-row__meta">
+                        {whenFormat.format(new Date(item.startsAt))}
+                        {category && <span className="badge badge--small">{category.name}</span>}
+                        {!item.published && <span className="badge badge--minor badge--small">Hidden</span>}
+                      </p>
+                    </div>
+                    <div className="admin-row__acts">
+                      <Button variant="secondary" disabled={busy} onClick={() => openForm(item)}>Edit</Button>
+                      <Button variant="ghost" disabled={busy} onClick={() => void run(() => setEventPublished(item.id, !item.published), item.published ? 'Hidden.' : 'Visible again.')}>
+                        {item.published ? 'Hide' : 'Show'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => {
+                          if (window.confirm(`Delete "${item.name}"? This cannot be undone.`)) void run(() => deleteEvent(item), 'Deleted.');
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        );
+      })()}
     </section>
   );
 }

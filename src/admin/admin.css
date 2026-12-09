@@ -225,3 +225,30 @@
 .admin-menu__body > div { overflow: hidden; min-height: 0; }
 .admin-menu__body button { display: block; width: 100%; padding: 0 var(--space-4); }
 .admin-menu__body button:last-child { border-bottom: 0; }
+
+/* Tidier lists: chips to filter, compact rows, folded extras */
+.admin-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-chip { border: 1px solid var(--color-border, #e3d3c3); background: var(--color-surface, #fff); color: inherit; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; transition: transform 0.15s, background 0.15s; }
+.admin-chip span { opacity: 0.6; margin-left: 4px; font-weight: 500; }
+.admin-chip.is-on { background: var(--color-chocolate, #35231f); color: #fff; border-color: transparent; }
+.admin-chip:active { transform: scale(0.95); }
+.admin-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.admin-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px; border-radius: var(--radius-md, 14px); background: var(--color-surface, #fff); border: 1px solid var(--color-border, #e3d3c3); }
+.admin-row__pic { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #f3e5d6; display: block; }
+.admin-row__main h2 { margin: 0; font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.admin-row__meta { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.75; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.admin-row__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.form-more { border: 1px dashed var(--color-border, #e3d3c3); border-radius: var(--radius-md, 14px); padding: 0 12px; }
+.form-more > summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+.form-more__body { display: grid; gap: var(--space-4); padding-bottom: 14px; }
+.student-fold > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0; }
+.student-fold > summary::-webkit-details-marker { display: none; }
+.student-fold__name { font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.student-fold__when { font-size: 0.8rem; opacity: 0.65; white-space: nowrap; }
+.student-fold__body { padding-top: 8px; display: grid; gap: 2px; animation: swap-in 0.25s ease both; }
+@media (prefers-reduced-motion: reduce) { .student-fold__body { animation: none; } .admin-chip { transition: none; } }
+
+.admin-welcome { padding: 16px; border-radius: var(--radius-md, 14px); background: linear-gradient(135deg, #fff3e3, #ffe3c4); border: 1px solid #f0cfa5; display: grid; gap: 8px; }
+.admin-welcome h2 { margin: 0; font-size: 1.1rem; }
+.admin-welcome ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+.admin-welcome__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 4px; }

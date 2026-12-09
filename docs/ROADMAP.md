@@ -382,3 +382,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - **Sound file replaced** with the owner's corrected `src/services/sound.ts` (it includes `playCrunch`, which the earlier copy lacked).
 - `check_migrations.sql` fix: the "024 points analysis" line said false even when every file had been run (a later file changed that function's shape). It now checks the function by name.
 - Docs refreshed (README, this file, `docs/REWARDS_PLAN.md`).
+
+## Update 056 — Weather now, livelier tag, uniform pictures
+- Weather describes current conditions (feels-like temperature, cloud, rain, day/night) instead of the whole-day forecast; refreshes every 15 minutes and when the app is reopened.
+- Find a Friend tag: star badge with ring pulse and wiggle, "Play" pill wobble, keeps the sheen.
+- FP store product pictures are 4:5, matching rewards and billboards.
+- No SQL. Latest SQL remains `supabase/045_invite_link.sql`.

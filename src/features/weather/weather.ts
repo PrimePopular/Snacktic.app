@@ -25,7 +25,7 @@ export interface Weather {
 }
 
 const PLACE_KEY = 'snacktic.place';
-const CACHE_MS = 30 * 60_000;
+const CACHE_MS = 15 * 60_000;
 
 export function describeWeather(code: number): { summary: string; emoji: string } {
   if (code === 0) return { summary: 'Clear skies', emoji: '☀️' };
@@ -170,9 +170,31 @@ export function buildOutlook(day: DayData): { summary: string; emoji: string; ad
   return { summary, emoji, advice };
 }
 
+interface NowData {
+  code: number;
+  temp: number;
+  feels: number;
+  cloud: number | null;
+  isDay: boolean;
+  rainingNow: boolean;
+}
+
+/** How it is RIGHT NOW, in a few words, so the card changes through the day (cool and clear in the morning, hot at noon, clear night). */
+export function describeNow(now: NowData, outlook: { summary: string; emoji: string }): { summary: string; emoji: string } {
+  if (now.code >= 95) return { summary: 'Thunderstorms', emoji: '⛈️' };
+  if (now.rainingNow || (now.code >= 51 && now.code <= 82)) return { summary: 'Rainy', emoji: '🌧️' };
+  if (now.code === 45 || now.code === 48) return { summary: 'Foggy', emoji: '🌫️' };
+  const feel = now.feels;
+  const warmth = feel >= 32 ? 'Hot' : feel >= 28 ? 'Warm' : feel >= 23 ? 'Mild' : 'Cool';
+  const sky = now.cloud === null ? null : now.cloud < 25 ? (now.isDay ? 'sunny' : 'clear night') : now.cloud < 60 ? 'partly cloudy' : 'cloudy';
+  if (sky === null) return outlook;
+  const emoji = sky === 'sunny' ? '☀️' : sky === 'clear night' ? '🌙' : sky === 'partly cloudy' ? (now.isDay ? '🌤️' : '☁️') : '☁️';
+  return { summary: sky === 'clear night' ? `${warmth} and clear` : `${warmth} and ${sky}`, emoji };
+}
+
 /** Today's weather for a place. Never throws: the weather is a nicety, so any problem simply means no card. */
 export async function fetchWeather(place: Place): Promise<Weather | null> {
-  const key = `snacktic.weather2.${place.lat.toFixed(2)},${place.lon.toFixed(2)}`;
+  const key = `snacktic.weather3.${place.lat.toFixed(2)},${place.lon.toFixed(2)}`;
   try {
     const raw = sessionStorage.getItem(key);
     if (raw) {
@@ -185,7 +207,7 @@ export async function fetchWeather(place: Place): Promise<Weather | null> {
   try {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
-      '&current=temperature_2m' +
+      '&current=temperature_2m,apparent_temperature,cloud_cover,weather_code,is_day,precipitation' +
       '&hourly=cloud_cover' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunshine_duration,daylight_duration,uv_index_max' +
       '&timezone=auto&forecast_days=1';
@@ -205,14 +227,24 @@ export async function fetchWeather(place: Place): Promise<Weather | null> {
       daytimeCloud: cloud.length > 0 ? cloud.reduce((a, b) => a + b, 0) / cloud.length : null,
     };
     const outlook = buildOutlook(day);
+    const now: NowData = {
+      code: Number(json.current.weather_code ?? 0),
+      temp: Number(json.current.temperature_2m),
+      feels: Number(json.current.apparent_temperature ?? json.current.temperature_2m),
+      cloud: typeof json.current.cloud_cover === 'number' ? json.current.cloud_cover : null,
+      isDay: json.current.is_day !== 0,
+      rainingNow: Number(json.current.precipitation ?? 0) > 0,
+    };
+    const nowWords = describeNow(now, outlook);
+    if (now.temp <= 21 || now.feels <= 21) outlook.advice.unshift('It is cool right now. A light jacket is a good idea.');
     const weather: Weather = {
       place: place.name,
       now: Math.round(json.current.temperature_2m),
       high: day.high,
       low: day.low,
       rainChance: day.rainChance,
-      summary: outlook.summary,
-      emoji: outlook.emoji,
+      summary: nowWords.summary,
+      emoji: nowWords.emoji,
       advice: outlook.advice,
     };
     try {

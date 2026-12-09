@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button, Modal, TextField } from '../../shared/components';
 import { updatePushLocation } from '../push';
 import { fetchWeather, getCampusPlace, getSavedPlace, locateMe, savePlace, searchPlaces } from './weather';
@@ -19,10 +19,21 @@ export function WeatherCard() {
   const [busy, setBusy] = useState(false);
   const titleId = useId();
 
+  const lastPlace = useRef<Place | null>(null);
   const show = useCallback(async (place: Place) => {
+    lastPlace.current = place;
     setWeather(await fetchWeather(place));
     setAsked(true);
   }, []);
+
+  // An app left open all day should not keep saying the morning's weather: look again when the student comes back to it.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && lastPlace.current) void show(lastPlace.current);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [show]);
 
   useEffect(() => {
     let active = true;
@@ -93,7 +104,7 @@ export function WeatherCard() {
           <span className="weather-card__emoji" aria-hidden="true">{weather.emoji}</span>
           <div className="weather-card__text">
             <strong>
-              {weather.summary} today in {weather.place}
+              {weather.summary} in {weather.place}
             </strong>
             <p>
               {weather.low}° to {weather.high}° (now {weather.now}°). {weather.advice.join(' ')}

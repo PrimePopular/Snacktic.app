@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useRoutePath } from '../../core/router';
+import { StarIcon } from './FfIcons';
 import { useLiveFindFriend } from './useLiveFindFriend';
 import './find-a-friend.css';
 
@@ -23,6 +24,9 @@ export function FindFriendTag() {
   if (!live || path === '/find-a-friend') return null;
   return (
     <Link to="/find-a-friend" className="ff-tag">
+      <span className="ff-tag__badge" aria-hidden="true">
+        <StarIcon />
+      </span>
       <span className="ff-tag__text">
         <strong>{live.name} is live!</strong>
         <span>{left(live.endsAt, now)}</span>

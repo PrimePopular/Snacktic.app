@@ -35,4 +35,5 @@ select
   to_regclass('public.fp_products') is not null and to_regprocedure('public.fp_buy_product(uuid,uuid)') is not null                         as "042 FP store",
   to_regprocedure('public.owner_push_fp_announcement()') is not null                                                            as "043 FP announcement",
   to_regclass('public.page_x_meter') is not null and to_regprocedure('public.page_x_buy(uuid,uuid)') is not null                    as "044 Page X",
-  to_regprocedure('public.claim_invite(text)') is not null and to_regclass('public.invites') is not null                        as "045 Invite link";
+  to_regprocedure('public.claim_invite(text)') is not null and to_regclass('public.invites') is not null                        as "045 Invite link",
+  to_regclass('public.news_likes') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'news_items' and column_name = 'like_count') as "046 News likes";

@@ -426,7 +426,7 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - No SQL.
 
 ## Update 063 — More news, popular stories, featured rewards, days left
-- SQL: `supabase/046_news_likes.sql` (run once). Students' news likes are counted on the server (one like per student per story). Until it is run everything still works, with no popularity.
+- SQL: `supabase/046_news_likes.sql` (run once, then `check_migrations.sql` should show "046 News likes" as true). **Latest SQL is now 046.** Also needs `025_news_and_announcements.sql` and the news fetcher (`docs/NEWS_SETUP.md`) for any stories to exist. Students' news likes are counted on the server (one like per student per story). Until it is run everything still works, with no popularity.
 - Home: "News update" blocks come more often (after the 3rd card, then every 5), and every second block is followed by a full card for a movie trailer or a story with 3 or more likes. Lists come round once more and one block closes the feed.
 - Featured rewards: a swipeable row (Offer, New, Limited tags) with "See all" to the store, once in the feed after the 7th card.
 - News page: an event slides in (labelled EVENT) after every 4 stories. Billboards page: a News update block after every 4 posts.

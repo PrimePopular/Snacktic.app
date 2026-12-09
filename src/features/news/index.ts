@@ -1,6 +1,6 @@
 export * from './news.types';
 export { listNews } from './newsService';
-export { NewsCard } from './NewsCard';
+export { NewsCard, NewsUpdate } from './NewsCard';
 export { rankNews } from './rank';
 export type { RankedNews } from './rank';
 export { newsTopic, topicLabels, TOPICS } from './topics';

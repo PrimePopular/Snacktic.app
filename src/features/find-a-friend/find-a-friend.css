@@ -7,25 +7,25 @@
   margin: 0 var(--space-4) var(--space-2);
   padding: 10px 10px 10px var(--space-4);
   border-radius: 18px;
-  background: linear-gradient(110deg, var(--color-chocolate) 0%, #5c3a2a 100%);
-  color: var(--color-cream);
+  background: linear-gradient(110deg, var(--color-orange) 0%, #ff7a59 55%, var(--color-rose) 100%);
+  color: var(--color-chocolate);
   text-decoration: none;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgb(53 35 31 / 0.28);
+  box-shadow: 0 8px 20px rgb(233 107 115 / 0.4);
 }
 /* a soft light that glides across now and then, instead of pumping */
-.ff-tag::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.16) 50%, transparent 70%); transform: translateX(-100%); animation: ff-sheen 4s ease-in-out infinite; }
+.ff-tag::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.5) 50%, transparent 70%); transform: translateX(-100%); animation: ff-sheen 4s ease-in-out infinite; }
 @keyframes ff-sheen { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-.ff-tag__badge { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-orange); color: var(--color-chocolate); }
+.ff-tag__badge { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-pistachio); color: var(--color-chocolate); }
 .ff-tag__badge svg { width: 20px; height: 20px; animation: ff-spin 6s ease-in-out infinite; }
-.ff-tag__badge::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-orange); animation: ff-ring 2s ease-out infinite; }
+.ff-tag__badge::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-pistachio); animation: ff-ring 2s ease-out infinite; }
 @keyframes ff-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes ff-spin { 0%, 60% { transform: rotate(0) scale(1); } 75% { transform: rotate(20deg) scale(1.25); } 90%, 100% { transform: rotate(0) scale(1); } }
 @keyframes ff-nudge { 0%, 70%, 100% { transform: translateX(0); } 78% { transform: translateX(-4px); } 86% { transform: translateX(3px); } 94% { transform: translateX(-2px); } }
 .ff-tag__text { position: relative; display: grid; gap: 1px; min-width: 0; }
 .ff-tag strong { font-family: var(--font-heading); font-size: var(--text-md); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ff-tag__text > span { font-size: var(--text-xs); opacity: 0.8; }
-.ff-tag::after { content: 'Play'; position: relative; margin-left: auto; padding: 8px 18px; border-radius: var(--radius-pill); background: var(--color-orange); color: var(--color-chocolate); font-weight: 800; font-size: var(--text-sm); animation: ff-nudge 3.5s ease-in-out infinite; }
+.ff-tag__text > span { font-size: var(--text-xs); opacity: 0.85; font-weight: 600; }
+.ff-tag::after { content: 'Play'; position: relative; margin-left: auto; padding: 8px 18px; border-radius: var(--radius-pill); background: var(--color-chocolate); color: var(--color-cream); font-weight: 800; font-size: var(--text-sm); animation: ff-nudge 3.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ff-tag::before, .ff-tag::after, .ff-tag__badge::before, .ff-tag__badge svg { animation: none; } }
 
 /* QR code and scanner */

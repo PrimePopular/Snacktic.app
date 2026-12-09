@@ -14,7 +14,7 @@ import type { EventCategory, EventItem } from '../../features/events';
 import { listLivePlaces, PlaceCard } from '../../features/places';
 import type { Place } from '../../features/places';
 import { getAffinities, getTopicAffinities, rankForHome } from '../../features/recommendations';
-import { listNews, NewsCard, rankNews } from '../../features/news';
+import { listNews, NewsUpdate, rankNews } from '../../features/news';
 import type { NewsItem } from '../../features/news';
 import { Link } from '../../core/router';
 import { isDatabaseConfigured } from '../../services/database';
@@ -70,8 +70,7 @@ type FeedSlot =
   | { kind: 'entry'; entry: FeedEntry }
   | { kind: 'ad'; ad: Ad; key: string }
   | { kind: 'nudge'; nudge: Nudge; key: string }
-  | { kind: 'news'; item: NewsItem; key: string }
-  | { kind: 'newsmore'; key: string };
+  | { kind: 'news'; items: NewsItem[]; key: string };
 
 /**
  * Mixes ads and nudge cards into the ranked feed. An ad goes in after the 3rd card and then after
@@ -102,33 +101,29 @@ function weave(entries: FeedEntry[], allAds: Ad[]): FeedSlot[] {
 }
 
 /**
- * Slides stories into the feed: the first after the 4th card, then one after every 4 more, never right after an ad. The first story
- * is followed by a "More news and updates" card. The stories can come round a second time, and a few more close the feed, so there is
- * always more to scroll. It still ends: two rounds and no more.
+ * Slides a small "News update" block (two stories) into the feed: after the 5th card, then after every 8 more, never right after an ad.
+ * The stories can come round a second time and one more block closes the feed, so there is always more to scroll. It still ends.
  */
 function withNews(slots: FeedSlot[], stories: NewsItem[]): FeedSlot[] {
   if (stories.length === 0) return slots;
-  const total = stories.length * 2;
-  const story = (n: number): FeedSlot => ({ kind: 'news', item: stories[n % stories.length], key: `news-${stories[n % stories.length].id}-${Math.floor(n / stories.length)}` });
+  const pairs: NewsItem[][] = [];
+  for (let i = 0; i < stories.length; i += 2) pairs.push(stories.slice(i, i + 2));
+  const total = pairs.length * 2;
+  const block = (n: number): FeedSlot => ({ kind: 'news', items: pairs[n % pairs.length], key: `news-${n}` });
   const out: FeedSlot[] = [];
   let next = 0;
   let sinceNews = 0;
   slots.forEach((slot, i) => {
     out.push(slot);
     sinceNews += 1;
-    const due = next === 0 ? i + 1 >= 4 : sinceNews >= 4;
+    const due = next === 0 ? i + 1 >= 5 : sinceNews >= 8;
     if (due && next < total && slot.kind !== 'ad') {
-      out.push(story(next));
-      if (next === 0) out.push({ kind: 'newsmore', key: 'news-more' });
+      out.push(block(next));
       next += 1;
       sinceNews = 0;
     }
   });
-  if (next === 0) {
-    out.push(story(0), { kind: 'newsmore', key: 'news-more' });
-    next = 1;
-  }
-  for (let tail = 0; tail < 3 && next < total; tail += 1, next += 1) out.push(story(next));
+  if (next === 0 || sinceNews >= 4) out.push(block(next < total ? next : 0));
   return out;
 }
 
@@ -221,8 +216,7 @@ export default function HomePage() {
     if (state.kind !== 'ready') return null;
     if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
     if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
-    if (slot.kind === 'news') return <li key={slot.key}><NewsCard item={slot.item} /></li>;
-    if (slot.kind === 'newsmore') return <li key={slot.key}><Link className="news-more" to="/news">More news and updates <span aria-hidden="true">→</span></Link></li>;
+    if (slot.kind === 'news') return <li key={slot.key}><NewsUpdate items={slot.items} /></li>;
     const entry = slot.entry;
     return (
       <li key={entry.id}>

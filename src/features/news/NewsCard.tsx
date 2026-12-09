@@ -3,11 +3,12 @@ import type { MouseEvent } from 'react';
 import { HeartIcon, ShareIcon } from '../feed';
 import { shareContent } from '../feed/share';
 import { isSaved, recordTopic, toggleSaved } from '../recommendations';
+import { navigate } from '../../core/router';
 import { playTap } from '../../services/sound';
 import { safeLink } from '../../shared/url';
 import type { NewsItem } from './news.types';
 import { sourceLabels } from './news.types';
-import { newsTopic, topicLabels } from './topics';
+import { newsTopic } from './topics';
 import './news.css';
 
 const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -74,7 +75,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
       ) : null}
       <div className="news-card__body">
         <div className="news-card__meta">
-          <span className="news-card__sticker">{topicLabels[topic]}</span>
+          <span className="news-card__sticker">News update</span>
           <span className="news-card__date">{when.format(new Date(item.publishedAt))}</span>
         </div>
         <h3>
@@ -104,5 +105,51 @@ export function NewsCard({ item }: { item: NewsItem }) {
         </div>
       </div>
     </article>
+  );
+}
+
+/** One compact line of a news update: small picture, headline, source. Tap anywhere to read it at the source. */
+function NewsRow({ item }: { item: NewsItem }) {
+  const link = safeLink(item.url);
+  const topic = newsTopic(item);
+  const [liked, setLiked] = useState(() => isSaved('news', item.id));
+
+  function like() {
+    playTap();
+    const now = toggleSaved('news', item.id);
+    setLiked(now);
+    if (now) recordTopic(topic, 4);
+  }
+
+  return (
+    <li className="news-row">
+      <a className="news-row__open" href={link ?? undefined} target="_blank" rel="noopener noreferrer" onClick={() => recordTopic(topic, 2)}>
+        {item.imageUrl ? <img className="news-row__pic" src={item.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <span className="news-row__pic news-row__pic--none" aria-hidden="true" />}
+        <span className="news-row__text">
+          <span className="news-row__title">{item.title}</span>
+          <span className="news-row__src">{item.sourceName || sourceLabels[item.source]}</span>
+        </span>
+      </a>
+      <button type="button" className="icon-button" aria-pressed={liked} aria-label={liked ? `Unlike ${item.title}` : `Like ${item.title}`} onClick={like}>
+        <HeartIcon filled={liked} />
+      </button>
+    </li>
+  );
+}
+
+/** A small, quiet "News update" block for the Home feed. It is clearly not an event, shows only a couple of stories, and leads to the News page. */
+export function NewsUpdate({ items }: { items: NewsItem[] }) {
+  return (
+    <section className="news-update" aria-label="News update">
+      <header className="news-update__head">
+        <span className="news-update__label">News update</span>
+        <a className="news-update__all" href="/news" onClick={(e) => { e.preventDefault(); navigate('/news'); }}>See all news →</a>
+      </header>
+      <ul className="news-update__list">
+        {items.map((item) => (
+          <NewsRow key={item.id} item={item} />
+        ))}
+      </ul>
+    </section>
   );
 }

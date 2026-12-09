@@ -417,3 +417,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Topic tagging replaced by the owner's corrected version: whole-word matches only, headline words count double, so videos land in the right topic.
 - Home: a story after the 4th card and one after every 4 more (up to 20 ranked stories), the list can come round once more, and a few close the feed.
 - No SQL.
+
+## Update 062 — Fix for broken styles (from 061), News update block, livelier Find a Friend tag
+- FIX: Update 061 left an unclosed `@media` rule in `src/features/news/news.css`. Browsers dropped styles after it, which shifted layouts and removed borders across pages. Repaired.
+- The build now runs `scripts/check-css.mjs` first and stops if any stylesheet has unbalanced braces.
+- Home: news now appears as a small, flat "News update" block (two stories, "See all news"), after the 5th card and then every 8 cards, quiet next to the bold event cards. News page cards are labelled "News update" instead of a category.
+- Find a Friend tag: orange to pink gradient, lemon-green star badge, dark Play button.
+- No SQL.

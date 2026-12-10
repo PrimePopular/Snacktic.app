@@ -137,9 +137,14 @@ function withNews(slots: FeedSlot[], stories: NewsItem[]): FeedSlot[] {
   return out;
 }
 
-/** The featured rewards row goes into the feed once, after the 7th card (or at the end of a short feed). */
+/** The featured rewards row goes in after the 5th event card, so events always come first. A short feed gets it at the end. */
 function withFeatured(slots: FeedSlot[]): FeedSlot[] {
-  const at = Math.min(slots.length, 7);
+  let seen = 0;
+  let at = slots.length;
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i].kind === 'entry') seen += 1;
+    if (seen === 5) { at = i + 1; break; }
+  }
   return [...slots.slice(0, at), { kind: 'featured', key: 'featured' } as FeedSlot, ...slots.slice(at)];
 }
 

@@ -454,3 +454,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - No white: card surfaces are warm paper (`--bg-surface`), white text became cream or brown, white badges became cream. Only QR codes stay white so phones can scan them.
 - Page headers are now tinted panels (orange, pink, lemon green) with a thick colour edge. The bottom bar tab lights up in the page colour (Discover and Games pink, Billboards lemon green, others orange).
 - Find a Friend tag: deeper rose, brown badge with orange star, orange Play with a brown outline.
+
+## Update 067 (Page X experience, Find a Friend star, Home order)
+- Page X is now a full-screen experience: an opening ("You found Page X. Not everyone does."), a hero filling about half the screen that thanks the student for being loyal, half-price cards that appear one by one, and one pick only (the pick lights up, the rest dim, a bottom dock confirms it). Leaving asks "Leave Page X?" first. The database rule of one purchase per full meter is unchanged.
+- Find a Friend tag: lemon green star on a deep rose badge.
+- Home: the Featured rewards rail now comes after the 5th event card, so events always come first.

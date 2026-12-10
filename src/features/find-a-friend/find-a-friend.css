@@ -25,7 +25,7 @@
 .ff-tag__text { position: relative; display: grid; gap: 1px; min-width: 0; }
 .ff-tag strong { font-family: var(--font-heading); font-size: var(--text-md); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ff-tag__text > span { font-size: var(--text-xs); opacity: 0.85; font-weight: 600; }
-.ff-tag::after { content: 'Play'; position: relative; margin-left: auto; padding: 8px 18px; border-radius: var(--radius-pill); background: var(--color-chocolate); color: var(--color-cream); font-weight: 800; font-size: var(--text-sm); animation: ff-nudge 3.5s ease-in-out infinite; }
+.ff-tag::after { content: 'Play'; position: relative; margin-left: auto; padding: 8px 18px; border-radius: var(--radius-pill); background: #fff; color: var(--color-chocolate); box-shadow: 0 2px 8px rgb(53 35 31 / 0.18); font-weight: 800; font-size: var(--text-sm); animation: ff-nudge 3.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ff-tag::before, .ff-tag::after, .ff-tag__badge::before, .ff-tag__badge svg { animation: none; } }
 
 /* QR code and scanner */

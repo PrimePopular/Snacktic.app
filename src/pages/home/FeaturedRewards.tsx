@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isDiscountLive, isOfferLive, priceOf } from '../../features/bonus';
+import { getBonusStatus, isDiscountLive, isOfferLive, NO_BONUS, priceOf } from '../../features/bonus';
 import { CardArt } from '../../features/feed';
 import { listRewards } from '../../features/points';
 import type { Reward } from '../../features/points';
@@ -21,10 +21,11 @@ export function FeaturedRewards() {
 
   useEffect(() => {
     let active = true;
-    void listRewards()
-      .then((list) => {
+    void Promise.all([listRewards(), getBonusStatus().catch(() => NO_BONUS)])
+      .then(([list, bonus]) => {
         if (!active) return;
-        const live = list.filter((r) => r.active && r.stock !== 0);
+        // Never show something this student cannot get: new-member offers are only for new members who have not claimed them yet.
+        const live = list.filter((r) => r.active && r.stock !== 0 && (!r.isBonus || (bonus.eligible && isOfferLive(r) && !bonus.claimed.includes(r.id))));
         // offers and new things first, then the rest by price
         const rank = (r: Reward) => (badge(r) ? 0 : 1);
         setItems(live.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 8));

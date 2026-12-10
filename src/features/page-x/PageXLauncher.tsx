@@ -6,6 +6,8 @@ import type { DeliveryLocation } from '../delivery/deliveryService';
 import { notifyPointsChanged } from '../points/pointsService';
 import { pictureUrl } from '../../services/pictures';
 import { Button, HoldButton, Modal, SelectField } from '../../shared/components';
+import { PxIcon } from './PxIcon';
+import { Celebrate } from '../../shared/components';
 import { buyFromMarket, getMarket, ownerPreview, pageXAppear, trackPageX } from './pageXService';
 import type { MarketItem } from './pageXService';
 import './page-x.css';
@@ -65,10 +67,22 @@ export function PageXLauncher() {
     void listDeliveryLocations().then(setPlaces).catch(() => undefined);
   }
 
+  // Page X is a one-time visit: once it is closed, or the student leaves the app, it is gone until the meter fills again.
   function close() {
     setOpen(false);
-    if (preview) { setPreview(false); setVisible(false); }
+    setPreview(false);
+    setVisible(false);
   }
+
+  useEffect(() => {
+    if (!open) return;
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') close();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   async function buy() {
     if (!picked || preview) return;
@@ -94,13 +108,15 @@ export function PageXLauncher() {
   return (
     <>
       {visible && !open && (
-        <button type="button" className="px-icon" aria-label="Open Page X" onClick={openMarket}>
-          X
-        </button>
+        <PxIcon onOpen={openMarket} />
       )}
       <Modal open={open} onClose={close} labelledBy="px-title">
         <div className="px-market">
-          <h2 id="px-title">Page X{preview ? ' (preview)' : ''}</h2>
+          {open && !done && <Celebrate key={String(open)} />}
+          <header className="px-hero">
+            <h2 id="px-title">Page X{preview ? ' (preview)' : ''}</h2>
+            <p>A page you will not find anywhere else. Half price, just for you. Close it and it is gone.</p>
+          </header>
           {done && <p role="status">{done}{doneUrl && <> <a href={doneUrl} target="_blank" rel="noopener noreferrer">Open</a></>}</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
           {!done && items === null && !error && <p className="text-secondary">Loading…</p>}

@@ -14,6 +14,7 @@ export function TextField({ label, hint, error, trailing, ...inputProps }: TextF
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const isNumber = inputProps.type === 'number';
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
 
   return (
@@ -26,6 +27,10 @@ export function TextField({ label, hint, error, trailing, ...inputProps }: TextF
           aria-describedby={describedBy}
           className={trailing ? 'has-trailing' : undefined}
           {...inputProps}
+          onFocus={(e) => {
+            if (isNumber) e.currentTarget.select();
+            inputProps.onFocus?.(e);
+          }}
         />
         {trailing}
       </div>

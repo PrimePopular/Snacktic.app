@@ -431,3 +431,13 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Featured rewards: a swipeable row (Offer, New, Limited tags) with "See all" to the store, once in the feed after the 7th card.
 - News page: an event slides in (labelled EVENT) after every 4 stories. Billboards page: a News update block after every 4 posts.
 - Events show days left ("Happening now · 3 days left", "in 3 days"). The bottom menu bar has rounded top corners.
+
+## Update 064 — Page X feels special, fixes
+- Page X icon: a soft pink-orange orb that drifts slowly around the screen, can be dragged anywhere (the spot is remembered; it stays put for a minute after a drag), and opens on a tap only. Starts on the left, clear of the right thumb.
+- Page X page: a hero header ("A page you will not find anywhere else. Half price, just for you. Close it and it is gone."), a small celebration on opening. Closing it, or leaving the app while it is open, makes it vanish until the meter fills again.
+- Admin, Page X: a list of every reward with a tick box to choose what is sold in Page X. New-member offers cannot be in Page X (the database excludes them), which is why they never showed.
+- Home "Featured rewards" no longer shows new-member offers to people who cannot get them.
+- Number boxes everywhere select their contents when tapped, so typing replaces the 0.
+- Find a Friend tag: Play button is white with dark text (no brown).
+- Decisions: no anonymous posting (not for this platform). Digital item handling and the billboard text look are on the list for later.
+- No SQL.

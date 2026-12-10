@@ -185,3 +185,10 @@ export async function ownerAnalytics(days: number): Promise<PageXAnalytics> {
     topRewards: ((r.top_rewards as Row[] | null) ?? []).map((x) => ({ name: str(x.name), count: num(x.count) })),
   };
 }
+
+/** Owner: puts a reward in (or takes it out of) Page X. */
+export async function ownerSetRewardPageX(id: string, inPageX: boolean): Promise<void> {
+  if (!supabase) throw new Error('The database is not connected.');
+  const { error } = await supabase.from('rewards').update({ page_x: inPageX }).eq('id', id);
+  if (error) throw new Error(error.message);
+}

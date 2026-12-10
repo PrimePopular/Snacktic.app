@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ownerAnalytics, ownerFindAccount, ownerGetPageX, ownerSetMeter, ownerSetPageX } from '../../features/page-x/pageXService';
+import { ownerAnalytics, ownerFindAccount, ownerGetPageX, ownerSetMeter, ownerSetPageX, ownerSetRewardPageX } from '../../features/page-x/pageXService';
 import type { PageXAccount, PageXAnalytics, PageXSettings } from '../../features/page-x/pageXService';
 import { requestPageXPreview } from '../../features/page-x';
+import { adminListRewards } from '../../features/points';
+import type { Reward } from '../../features/points';
 import { Button, CheckboxField, Loading, TextField } from '../../shared/components';
 
 const KIND_NAMES: Record<string, string> = {
@@ -28,6 +30,7 @@ export function PageXAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rewards, setRewards] = useState<Reward[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -38,6 +41,18 @@ export function PageXAdminPage() {
     }
   }, [days]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void adminListRewards().then(setRewards).catch(() => undefined); }, []);
+
+  async function togglePageX(r: Reward, on: boolean) {
+    setError(null);
+    setRewards((list) => list.map((x) => (x.id === r.id ? { ...x, pageX: on } : x)));
+    try {
+      await ownerSetRewardPageX(r.id, on);
+    } catch (err) {
+      setRewards((list) => list.map((x) => (x.id === r.id ? { ...x, pageX: !on } : x)));
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    }
+  }
 
   async function run(action: () => Promise<string>) {
     setError(null);
@@ -94,6 +109,22 @@ export function PageXAdminPage() {
         </ul>
       )}
       <TextField label="Days to look back" type="number" inputMode="numeric" min={1} value={days} onChange={(e) => setDays(e.target.value)} />
+
+      <h3>Items in Page X</h3>
+      <p className="text-secondary">Tick the rewards to sell at half price in Page X. New-member offers cannot be here (they are already special), and sold out or switched off rewards will not show to students.</p>
+      <ul className="admin-rows">
+        {rewards.map((r) => (
+          <li key={r.id} className="admin-row">
+            <div className="admin-row__main" style={{ gridColumn: '1 / -1' }}>
+              <CheckboxField checked={r.pageX} disabled={r.isBonus} onChange={(e) => void togglePageX(r, e.target.checked)}>
+                {r.name} · {r.costPoints.toLocaleString()} points
+                {r.isBonus ? ' (new-member offer: not allowed)' : !r.active ? ' (switched off)' : r.stock === 0 ? ' (sold out)' : ''}
+              </CheckboxField>
+            </div>
+          </li>
+        ))}
+        {rewards.length === 0 && <li className="text-secondary">No rewards yet.</li>}
+      </ul>
 
       <h3>Rules</h3>
       <form className="ann__form" onSubmit={save} noValidate>

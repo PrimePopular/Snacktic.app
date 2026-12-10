@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { listPointSources, listStudentPoints, listStudentTrail, sourceLabel } from '../../features/points';
 import type { PointsEntry, PointsSort, SourceTotal, StudentPoints } from '../../features/points';
 import { Button, Card, EmptyState, Loading, Modal, SelectField, TextField } from '../../shared/components';
+import { downloadCsv } from '../csv';
 
 const PAGE = 25;
 const FLAG_KEY = 'snacktic.pointsFlag';
@@ -110,6 +111,11 @@ export function PointsAnalysisPage({ embedded = false }: { embedded?: boolean })
         <Card as="div">
           <p>
             <strong>{totalEarned.toLocaleString()}</strong> earned · <strong>{totalSpent.toLocaleString()}</strong> spent in this period
+          </p>
+          <p>
+            <Button variant="secondary" onClick={() => downloadCsv(`snacktic-points-${days}d.csv`, [['Where it came from', 'Earned', 'Spent'], ...sources.map((s) => [sourceLabel(s.source), s.earned, s.spent])])}>
+              Download this report (spreadsheet)
+            </Button>
           </p>
           <ul className="activity-list">
             {sources.map((s) => (

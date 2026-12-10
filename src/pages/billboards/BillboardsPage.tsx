@@ -46,7 +46,7 @@ export default function BillboardsPage() {
 
   return (
     <>
-      <PageHeader title="Billboards" description="Music, creators, stories, recommendations and other things worth a look." />
+      <PageHeader tone="pistachio" title="Billboards" description="Music, creators, stories, recommendations and other things worth a look." />
       {!posts ? (
         <Loading label="Loading Billboards" />
       ) : posts.length === 0 ? (

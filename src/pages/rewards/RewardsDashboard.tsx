@@ -228,7 +228,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   if (state.kind === 'error') {
     return (
       <>
-        <PageHeader title="Rewards" />
+        <PageHeader tone="orange" title="Rewards" />
         <EmptyState title="We couldn't load your rewards" action={<Button onClick={() => void load()}>Try again</Button>}>
           Check your connection and try again. If this keeps happening, the latest database updates may not have been run.
         </EmptyState>

@@ -441,3 +441,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Find a Friend tag: Play button is white with dark text (no brown).
 - Decisions: no anonymous posting (not for this platform). Digital item handling and the billboard text look are on the list for later.
 - No SQL.
+
+## Update 065 — Page X opens, pink Find a Friend tag, colour pass v1, reports
+- FIX: the Page X icon opened and closed straight away on a real phone (the same touch hit the dialog's backdrop). It now opens on the click after the finger lifts.
+- Find a Friend tag: pink background, orange Play button, cream star badge (brand colours only, no white).
+- Admin, Page X items: grouped by reward category in folded sections, with a search box.
+- Colour pass v1: section banners — Rewards orange, Billboards lemon green, Games pink, Discover and News pink; progress bars (reward goal, FP store) are lemon green.
+- Admin analysis: ads shown as small stat tiles; "Download all campaigns", per-campaign "Download days" and the points report download as spreadsheet files (CSV).
+- No SQL. To check the database is up to date, run `supabase/check_migrations.sql`: every row should be true (046 News likes included).

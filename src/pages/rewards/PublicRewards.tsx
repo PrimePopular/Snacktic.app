@@ -45,7 +45,7 @@ export function PublicRewards({ focusId }: { focusId?: string }) {
     };
   }, [focusId]);
 
-  const header = <PageHeader title="Rewards" description="Look around the Rewards Store. Sign in to collect Crumb Points and get rewards." />;
+  const header = <PageHeader tone="orange" title="Rewards" description="Look around the Rewards Store. Sign in to collect Crumb Points and get rewards." />;
   if (failed) {
     return (
       <>

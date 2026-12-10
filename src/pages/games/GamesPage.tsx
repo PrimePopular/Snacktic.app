@@ -28,7 +28,7 @@ export default function GamesPage() {
 
   return (
     <>
-      <PageHeader tone="pistachio" title="Games" description="Pick a game and play." />
+      <PageHeader tone="rose" title="Games" description="Pick a game and play." />
 
       <section className="games-section" aria-labelledby="classic-heading">
         <h2 id="classic-heading">Classic games</h2>

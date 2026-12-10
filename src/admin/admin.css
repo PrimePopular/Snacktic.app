@@ -252,3 +252,10 @@
 .admin-welcome h2 { margin: 0; font-size: 1.1rem; }
 .admin-welcome ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
 .admin-welcome__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 4px; }
+
+.stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.stat-tiles > span { display: grid; gap: 2px; padding: 8px; border-radius: 12px; background: var(--color-cream-deep, #f6e9da); font-size: var(--text-xs); line-height: 1.2; color: var(--text-secondary); }
+.stat-tiles b { font-size: var(--text-lg); color: var(--text-primary); }
+.stat-tiles > span:nth-child(1) { background: var(--color-orange-soft); }
+.stat-tiles > span:nth-child(3) { background: var(--color-rose-soft); }
+.stat-tiles > span:nth-child(5) { background: var(--color-pistachio-soft); }

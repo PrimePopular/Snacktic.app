@@ -38,6 +38,7 @@ export function PxIcon({ onOpen }: { onOpen: () => void }) {
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ dx: number; dy: number; moved: boolean } | null>(null);
   const quietUntil = useRef(0);
+  const wasDrag = useRef(false);
 
   // Drift to a new spot every so often, slowly. Not while it is being held, and not for a while after a drag.
   useEffect(() => {
@@ -70,15 +71,23 @@ export function PxIcon({ onOpen }: { onOpen: () => void }) {
     setDragging(false);
     if (!d) return;
     if (d.moved) {
+      // the browser sends a click after a drag too: swallow that one
+      wasDrag.current = true;
+      window.setTimeout(() => { wasDrag.current = false; }, 400);
       quietUntil.current = Date.now() + 60_000;
       try {
         localStorage.setItem(KEY, JSON.stringify(pos));
       } catch {
         /* the spot just is not remembered */
       }
-    } else {
-      onOpen();
     }
+  }
+
+  // Opening happens on the click (after the finger lifts), never on pointer-up: otherwise the same touch lands on the dialog's
+  // backdrop a moment later and closes Page X as soon as it opens.
+  function click() {
+    if (wasDrag.current) return;
+    onOpen();
   }
 
   return (
@@ -91,12 +100,7 @@ export function PxIcon({ onOpen }: { onOpen: () => void }) {
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
+      onClick={click}
     >
       <span className="px-icon__x" aria-hidden="true">x</span>
     </button>

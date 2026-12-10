@@ -3,8 +3,8 @@ import type { FormEvent } from 'react';
 import { ownerAnalytics, ownerFindAccount, ownerGetPageX, ownerSetMeter, ownerSetPageX, ownerSetRewardPageX } from '../../features/page-x/pageXService';
 import type { PageXAccount, PageXAnalytics, PageXSettings } from '../../features/page-x/pageXService';
 import { requestPageXPreview } from '../../features/page-x';
-import { adminListRewards } from '../../features/points';
-import type { Reward } from '../../features/points';
+import { adminListRewards, listRewardCategories } from '../../features/points';
+import type { Reward, RewardCategory } from '../../features/points';
 import { Button, CheckboxField, Loading, TextField } from '../../shared/components';
 
 const KIND_NAMES: Record<string, string> = {
@@ -31,6 +31,8 @@ export function PageXAdminPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [cats, setCats] = useState<RewardCategory[]>([]);
+  const [rewardFind, setRewardFind] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -41,7 +43,10 @@ export function PageXAdminPage() {
     }
   }, [days]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { void adminListRewards().then(setRewards).catch(() => undefined); }, []);
+  useEffect(() => {
+    void adminListRewards().then(setRewards).catch(() => undefined);
+    void listRewardCategories().then(setCats).catch(() => undefined);
+  }, []);
 
   async function togglePageX(r: Reward, on: boolean) {
     setError(null);
@@ -112,19 +117,28 @@ export function PageXAdminPage() {
 
       <h3>Items in Page X</h3>
       <p className="text-secondary">Tick the rewards to sell at half price in Page X. New-member offers cannot be here (they are already special), and sold out or switched off rewards will not show to students.</p>
-      <ul className="admin-rows">
-        {rewards.map((r) => (
-          <li key={r.id} className="admin-row">
-            <div className="admin-row__main" style={{ gridColumn: '1 / -1' }}>
-              <CheckboxField checked={r.pageX} disabled={r.isBonus} onChange={(e) => void togglePageX(r, e.target.checked)}>
-                {r.name} · {r.costPoints.toLocaleString()} points
-                {r.isBonus ? ' (new-member offer: not allowed)' : !r.active ? ' (switched off)' : r.stock === 0 ? ' (sold out)' : ''}
-              </CheckboxField>
+      <TextField label="Find a reward" value={rewardFind} onChange={(e) => setRewardFind(e.target.value)} />
+      {(() => {
+        const needle = rewardFind.trim().toLowerCase();
+        const visible = rewards.filter((r) => !needle || r.name.toLowerCase().includes(needle));
+        const groups = [...cats.map((c) => ({ id: c.id as string | null, name: c.name })), { id: null as string | null, name: 'No category' }]
+          .map((g) => ({ ...g, items: visible.filter((r) => (r.categoryId ?? null) === g.id) }))
+          .filter((g) => g.items.length > 0);
+        if (groups.length === 0) return <p className="text-secondary">No rewards found.</p>;
+        return groups.map((g) => (
+          <details key={g.id ?? 'none'} className="form-more" open={needle !== ''}>
+            <summary>{g.name} · {g.items.filter((r) => r.pageX).length} of {g.items.length} in Page X</summary>
+            <div className="form-more__body">
+              {g.items.map((r) => (
+                <CheckboxField key={r.id} checked={r.pageX} disabled={r.isBonus} onChange={(e) => void togglePageX(r, e.target.checked)}>
+                  {r.name} · {r.costPoints.toLocaleString()} points
+                  {r.isBonus ? ' (new-member offer: not allowed)' : !r.active ? ' (switched off)' : r.stock === 0 ? ' (sold out)' : ''}
+                </CheckboxField>
+              ))}
             </div>
-          </li>
-        ))}
-        {rewards.length === 0 && <li className="text-secondary">No rewards yet.</li>}
-      </ul>
+          </details>
+        ));
+      })()}
 
       <h3>Rules</h3>
       <form className="ann__form" onSubmit={save} noValidate>

@@ -12,7 +12,7 @@ export default function RewardsPage({ focusId }: { focusId?: string }) {
   if (auth.status === 'unconfigured') {
     return (
       <>
-        <PageHeader title="Rewards" />
+        <PageHeader tone="orange" title="Rewards" />
         <EmptyState title="The database isn't connected yet">
           Add your Supabase keys to .env.local and restart the app. Steps are in docs/SUPABASE_SETUP.md.
         </EmptyState>
@@ -23,7 +23,7 @@ export default function RewardsPage({ focusId }: { focusId?: string }) {
   if (auth.status === 'error') {
     return (
       <>
-        <PageHeader title="Rewards" />
+        <PageHeader tone="orange" title="Rewards" />
         <EmptyState title="We couldn't load your account" action={<Button onClick={auth.retry}>Try again</Button>}>
           Check your connection and try again.
         </EmptyState>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ownerAdAnalytics, ownerAdDaily } from '../../features/ads';
 import type { Ad, AdAnalytics, AdDay } from '../../features/ads';
 import { Button, Card, SelectField } from '../../shared/components';
+import { downloadCsv } from '../csv';
 
 const dayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 const n = (v: number) => v.toLocaleString();
@@ -65,6 +66,22 @@ export function AdAnalyticsPanel({ ads }: { ads: Ad[] }) {
 
   const peak = Math.max(1, ...(daily ?? []).map((d) => d.views));
 
+  function downloadAll() {
+    if (!stats) return;
+    downloadCsv(`snacktic-ads-${days}d.csv`, [
+      ['Campaign', 'Advertiser', 'Impressions', 'Unique reach', 'Clicks', 'Unique clicks', 'CTR %', 'Points paid', 'Students paid'],
+      ...ads.flatMap((ad) => {
+        const a = stats[ad.id];
+        return a ? [[ad.title, ad.advertiser ?? '', a.impressions, a.reach, a.clicks, a.uniqueClicks, a.ctr, a.pointsPaid, a.studentsPaid]] : [];
+      }),
+    ]);
+  }
+
+  function downloadDaily(ad: Ad) {
+    if (!daily) return;
+    downloadCsv(`snacktic-ad-${ad.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${days}d.csv`, [['Day', 'Views', 'Clicks'], ...daily.map((d) => [d.day, d.views, d.clicks])]);
+  }
+
   return (
     <details className="ann__item">
       <summary>
@@ -84,6 +101,7 @@ export function AdAnalyticsPanel({ ads }: { ads: Ad[] }) {
           </p>
         )}
         {!stats && !error && <p className="text-secondary">Loading…</p>}
+        {stats && <Button variant="secondary" onClick={downloadAll}>Download all campaigns (spreadsheet)</Button>}
         {stats && (
           <ul className="activity-list">
             {ads.map((ad) => {
@@ -94,8 +112,13 @@ export function AdAnalyticsPanel({ ads }: { ads: Ad[] }) {
                   <button type="button" className="link-button" onClick={() => void show(ad.id)} aria-expanded={open === ad.id}>
                     {ad.title}
                   </button>
-                  <span className="text-xs text-secondary">
-                    {n(a.impressions)} impressions · {n(a.reach)} reached · {n(a.clicks)} clicks · {n(a.uniqueClicks)} unique clicks · CTR {a.ctr}% · {n(a.pointsPaid)} Crumb Points paid to {n(a.studentsPaid)} students
+                  <span className="stat-tiles">
+                    <span><b>{n(a.impressions)}</b>Seen</span>
+                    <span><b>{n(a.reach)}</b>People reached</span>
+                    <span><b>{n(a.clicks)}</b>Clicks</span>
+                    <span><b>{n(a.uniqueClicks)}</b>People who clicked</span>
+                    <span><b>{a.ctr}%</b>Click rate</span>
+                    <span><b>{n(a.pointsPaid)}</b>Points paid to {n(a.studentsPaid)}</span>
                   </span>
                   {open === ad.id && (
                     <div>
@@ -116,9 +139,14 @@ export function AdAnalyticsPanel({ ads }: { ads: Ad[] }) {
                           ))}
                         </ul>
                       )}
-                      <Button variant="secondary" onClick={() => void copy(ad, a)}>
-                        {copied === ad.id ? 'Copied' : 'Copy advertiser report'}
-                      </Button>
+                      <div className="ann__actions">
+                        <Button variant="secondary" onClick={() => void copy(ad, a)}>
+                          {copied === ad.id ? 'Copied' : 'Copy advertiser report'}
+                        </Button>
+                        <Button variant="ghost" disabled={!daily || daily.length === 0} onClick={() => downloadDaily(ad)}>
+                          Download days (spreadsheet)
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </li>

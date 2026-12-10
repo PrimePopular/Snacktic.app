@@ -6,7 +6,7 @@
 .daily__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 .daily__head h2 { margin: 0; }
 .daily__days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.daily__day { display: grid; gap: 2px; justify-items: center; padding: 8px 2px; border-radius: 12px; background: #fff; border: 1px solid var(--border); font-size: var(--text-xs); }
+.daily__day { display: grid; gap: 2px; justify-items: center; padding: 8px 2px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border); font-size: var(--text-xs); }
 .daily__label { font-size: 0.65rem; color: var(--text-secondary); }
 .daily__day--done { background: #e4eed0; }
 .daily__day--today { background: var(--color-orange); color: var(--color-chocolate); border-color: var(--color-chocolate); transform: translateY(-2px); }

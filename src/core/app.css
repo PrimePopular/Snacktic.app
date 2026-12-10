@@ -182,3 +182,7 @@
   .route-view > *, .swap-in, .page-header, .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li,
   .app-nav__link[aria-current='page'] .app-nav__icon, .admin-page, .radial__bubble { animation: none !important; transition: none !important; }
 }
+
+/* Each tab lights up in its own colour when you are on it */
+.app-nav__link--discover[aria-current='page'] .app-nav__icon, .app-nav__link--games[aria-current='page'] .app-nav__icon { background: var(--color-rose); }
+.app-nav__link--billboards[aria-current='page'] .app-nav__icon { background: var(--color-pistachio); }

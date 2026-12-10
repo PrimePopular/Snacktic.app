@@ -1,4 +1,4 @@
-.billboard { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 20px; background: var(--surface, #fff); border: 1px solid var(--border); overflow: hidden; }
+.billboard { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border); overflow: hidden; }
 .billboard--featured { border-color: #5b1f4a; }
 .billboard--quote { background: linear-gradient(160deg, #fff1d6, #ffe0e3); }
 .billboard__head { display: flex; align-items: center; gap: var(--space-3); }

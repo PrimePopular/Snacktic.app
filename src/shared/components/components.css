@@ -131,7 +131,7 @@
 .checkbox { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-sm); cursor: pointer; }
 /* Switch look with a little bounce */
 .checkbox input { flex: none; position: relative; width: 46px; height: 28px; margin: 0; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #cfc6b8; cursor: pointer; transition: background-color 0.25s ease; }
-.checkbox input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.4s cubic-bezier(0.2, 1.7, 0.4, 1), width 0.2s ease; }
+.checkbox input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-cream); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.4s cubic-bezier(0.2, 1.7, 0.4, 1), width 0.2s ease; }
 .checkbox input:checked { background: var(--color-chocolate); }
 .checkbox input:checked::before { transform: translateX(18px); }
 .checkbox input:active::before { width: 28px; }
@@ -241,7 +241,7 @@ body:has(dialog[open]) { overflow: hidden; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 226 204 / 0.7), transparent);
   transform: translateX(-100%);
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -257,18 +257,18 @@ body:has(dialog[open]) { overflow: hidden; }
 .page-header--banner {
   position: relative;
   align-items: center;
-  padding: 0 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  border-left: 5px solid var(--color-orange);
-  border-radius: 0;
-  background: none !important;
+  border-left: 6px solid var(--color-orange);
+  border-radius: 6px 18px 18px 6px;
+  background: var(--color-orange-soft) !important;
   color: var(--color-chocolate);
 }
 .page-header--banner h1, .page-header--banner p { position: relative; color: inherit; }
 .page-header--banner .text-secondary { color: inherit; opacity: 0.85; }
-.page-header--orange { border-left-color: var(--color-orange); }
-.page-header--rose { border-left-color: var(--color-rose); }
-.page-header--pistachio { border-left-color: var(--color-pistachio); }
+.page-header--orange { border-left-color: var(--color-orange); background: var(--color-orange-soft) !important; }
+.page-header--rose { border-left-color: var(--color-rose); background: var(--color-rose-soft) !important; }
+.page-header--pistachio { border-left-color: var(--color-pistachio); background: var(--color-pistachio-soft) !important; }
 .page-header--chocolate { border-left-color: var(--color-chocolate); }
 
 /* Offline notice and install card */

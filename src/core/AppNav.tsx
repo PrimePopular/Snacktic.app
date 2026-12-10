@@ -17,7 +17,7 @@ export function AppNav() {
           <li key={item.id}>
             <Link
               to={item.path}
-              className="app-nav__link"
+              className={`app-nav__link app-nav__link--${item.id}`}
               data-tour={`tab-${item.id}`}
               aria-current={isActive(item, path) ? 'page' : undefined}
             >

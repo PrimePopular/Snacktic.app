@@ -21,8 +21,8 @@
 
   /* Semantic roles */
   --bg-page: var(--color-cream);
-  --bg-surface: #ffffff;
-  --bg-sunken: var(--color-cream-deep);
+  --bg-surface: #fdf0de; /* warm paper, never white */
+  --bg-sunken: #f3e2c9;
   --text-primary: var(--color-chocolate);
   --text-secondary: var(--color-chocolate-soft);
   --text-on-dark: var(--color-cream);

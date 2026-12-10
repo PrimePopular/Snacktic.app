@@ -449,3 +449,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Colour pass v1: section banners — Rewards orange, Billboards lemon green, Games pink, Discover and News pink; progress bars (reward goal, FP store) are lemon green.
 - Admin analysis: ads shown as small stat tiles; "Download all campaigns", per-campaign "Download days" and the points report download as spreadsheet files (CSV).
 - No SQL. To check the database is up to date, run `supabase/check_migrations.sql`: every row should be true (046 News likes included).
+
+## Update 066 (colour pass round 2)
+- No white: card surfaces are warm paper (`--bg-surface`), white text became cream or brown, white badges became cream. Only QR codes stay white so phones can scan them.
+- Page headers are now tinted panels (orange, pink, lemon green) with a thick colour edge. The bottom bar tab lights up in the page colour (Discover and Games pink, Billboards lemon green, others orange).
+- Find a Friend tag: deeper rose, brown badge with orange star, orange Play with a brown outline.

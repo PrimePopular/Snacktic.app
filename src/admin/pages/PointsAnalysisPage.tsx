@@ -113,7 +113,7 @@ export function PointsAnalysisPage({ embedded = false }: { embedded?: boolean })
             <strong>{totalEarned.toLocaleString()}</strong> earned · <strong>{totalSpent.toLocaleString()}</strong> spent in this period
           </p>
           <p>
-            <Button variant="secondary" onClick={() => downloadCsv(`snacktic-points-${days}d.csv`, [['Where it came from', 'Earned', 'Spent'], ...sources.map((s) => [sourceLabel(s.source), s.earned, s.spent])])}>
+            <Button variant="secondary" onClick={() => downloadCsv(`snacktic-points-${days}d.csv`, [['Where it came from', 'Earned', 'Spent'], ...sources.map((s) => [sourceLabel(s.kind), s.earned, s.spent])])}>
               Download this report (spreadsheet)
             </Button>
           </p>

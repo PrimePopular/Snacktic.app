@@ -10,3 +10,4 @@ export * from './analysisService';
 export * from './rewardSettingsService';
 export * from './rewardCategoriesService';
 export * from './rewardViews';
+export * from './levelLogService';

@@ -72,3 +72,4 @@ window.parent.postMessage({ source:'snacktic-game', game:'GAME_ID', type:'exit' 
 - **Sound.** Inside the app, obey the app's own sound switch: sound is on only when `localStorage.getItem('snacktic.sound') === 'on'` (the switch is in Profile). If the game has its own sound button, write the same key.
 - **Extras.** `request-reward` and `reward-result` messages, and the `hello` message that says which extras are on offer, are described in `src/games/fuse/SCORING.md`.
 - **Lifetime totals (update 072).** If a Classic mode should stack up across sessions, keep the running total in the game's own save and report that total in `progress` and `finish`. The server only needs a `max_score` high enough for lifetime totals.
+- **Level reporting (update 073).** For level-based games, the `progress` message should also carry `level`, `help` (`none`, `booster`, `ad`, `both`) and `fails`. The owner reads it under Admin -> Analysis -> Games -> Player analysis.

@@ -5,6 +5,7 @@ import { areaLabels, getFriendScans, getFriendStats, scanOutcomeLabels, getGameS
 import type { FriendScan, FriendStat, GameStat, Overview, RewardStat, RewardViewStat, StaffAction, StaffSummary, TopPlayer } from '../../features/points';
 import { Button, Card, EmptyState, Loading, SelectField } from '../../shared/components';
 import { AdAnalyticsPanel } from './AdAnalyticsPanel';
+import { PlayerAnalysis } from './PlayerAnalysis';
 import { PointsAnalysisPage } from './PointsAnalysisPage';
 
 type Tab = 'overview' | 'games' | 'ads' | 'points' | 'rewards' | 'friends' | 'staff';
@@ -73,6 +74,23 @@ function OverviewTab() {
 }
 
 function GamesTab() {
+  const [part, setPart] = useState<'plays' | 'players'>('plays');
+  return (
+    <>
+      <div className="market-tabs" role="tablist" aria-label="Game analysis sections">
+        <button type="button" role="tab" aria-selected={part === 'plays'} className={`market-tab ${part === 'plays' ? 'market-tab--on' : ''}`} onClick={() => setPart('plays')}>
+          Plays
+        </button>
+        <button type="button" role="tab" aria-selected={part === 'players'} className={`market-tab ${part === 'players' ? 'market-tab--on' : ''}`} onClick={() => setPart('players')}>
+          Player analysis
+        </button>
+      </div>
+      {part === 'plays' ? <GamePlays /> : <PlayerAnalysis />}
+    </>
+  );
+}
+
+function GamePlays() {
   const [days, setDays] = useState('30');
   const stats = useLoad<GameStat[]>(() => getGameStats(Number(days)), [days]);
   const top = useLoad<TopPlayer[]>(() => getTopPlayers(Number(days)), [days]);

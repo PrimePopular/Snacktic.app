@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useAuth } from '../../features/authentication';
 import { listLiveAds } from '../../features/ads';
-import { listGameItems, spendGameItem } from '../../features/points';
+import { listGameItems, logLevelPass, spendGameItem } from '../../features/points';
 import type { GameProps } from '../game.types';
 import { GameFrame } from '../shared/GameFrame';
 import type { GameMessage, SendToGame } from '../shared/GameFrame';
@@ -105,6 +105,7 @@ export default function Fuse({ start, onFinish, onExit }: GameProps) {
           if (message.type === 'exit') return bankRun() ? undefined : onExit();
           if (message.type === 'progress') {
             run.current = { score: Math.max(0, Math.round(Number(message.score) || 0)), seconds: Math.max(0, Number(message.seconds) || 0) };
+            if (signedIn && typeof message.level === 'number') void logLevelPass(GAME_ID, message.level, String(message.help ?? 'none'), Number(message.fails) || 0);
             return;
           }
           if (message.type === 'request-reward') return onRequest(message, send);

@@ -259,3 +259,17 @@
 .stat-tiles > span:nth-child(1) { background: var(--color-orange-soft); }
 .stat-tiles > span:nth-child(3) { background: var(--color-rose-soft); }
 .stat-tiles > span:nth-child(5) { background: var(--color-pistachio-soft); }
+
+/* Player analysis: a player row holds the summary line, a Details button and the opened details, stacked so it fits a phone. */
+.activity-row--stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.activity-row--stack > .activity-row { padding: 0; border: 0; background: none; box-shadow: none; }
+.player-detail { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); }
+.player-detail h4 { margin: var(--space-2) 0 0; }
+
+/* Tab rows with many tabs (Analysis has seven) scroll sideways inside their own box instead of widening the whole page on a phone. */
+.admin-main { min-width: 0; }
+.admin-main .market-tabs { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.admin-main .market-tabs::-webkit-scrollbar { display: none; }
+.admin-main .market-tab { flex: 1 0 auto; white-space: nowrap; }
+.admin-page > * { min-width: 0; }
+.activity-row--stack > .btn { align-self: flex-start; }

@@ -39,4 +39,5 @@ select
   to_regclass('public.news_likes') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'news_items' and column_name = 'like_count') as "046 News likes",
   exists (select 1 from pg_trigger where tgname = 'alert_redemption') and exists (select 1 from pg_trigger where tgname = 'alert_digital') and exists (select 1 from pg_trigger where tgname = 'alert_fp_order') as "047 Order alerts",
   exists (select 1 from public.game_rules where game_id = 'fuse' and mode = 'daily') and exists (select 1 from public.game_items where game_id = 'fuse' and item = 'moves') as "048 Fuse game",
-  exists (select 1 from public.game_rules where game_id = 'fuse' and mode = 'classic' and max_score >= 2000000) as "049 Fuse total";
+  exists (select 1 from public.game_rules where game_id = 'fuse' and mode = 'classic' and max_score >= 2000000) as "049 Fuse total",
+  to_regclass('public.game_level_log') is not null and to_regprocedure('public.admin_player_levels(text,text)') is not null as "050 Level log";

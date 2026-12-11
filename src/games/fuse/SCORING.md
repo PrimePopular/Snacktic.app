@@ -4,7 +4,7 @@
 
 **Modes.** `classic` (levels, hearts, boosters; a run's score adds up across levels) and `daily` (the same boards for everyone, 50 moves and 90 seconds of thinking time for the whole run; this is the Daily Challenge).
 
-**Believable limits.** Daily: a perfect robot player using all 50 moves scored about 19,600 in roughly 70 seconds, so the highest believable score is set at 25,000 and the shortest believable round at 8 seconds. Classic: a long run, set at 300,000 and up to 2 hours.
+**Believable limits.** Daily: a perfect robot player using all 50 moves scored about 19,600 on the first boards and about 16,000 on the version 11 boards, in roughly 70 seconds, so the highest believable score stays at 25,000 and the shortest believable round at 8 seconds. Classic: a long run, set at 300,000 and up to 2 hours.
 
 **Points (set in Admin, Game points).** Daily pays 0.003 per score point from a target of 3,000, up to 60 a day. Classic pays once-ever milestones at 3,000 / 8,000 / 20,000 / 50,000 (5 / 10 / 20 / 30).
 

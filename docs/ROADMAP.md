@@ -471,3 +471,7 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - SQL: `supabase/048_fuse_game.sql` (run once; `check_migrations.sql` should show "048 Fuse game" as true). **Latest SQL is now 048.** It adds the points rules, milestones and extra prices. All numbers can be changed in Admin.
 - Point system: Daily Challenge pays 0.003 points per score point from a target score of 3,000 (3,000 pays 9, 10,000 pays 30), at most 60 a day. Classic pays once-ever milestones: 3,000 pays 5, 8,000 pays 10, 20,000 pays 20, 50,000 pays 30.
 - Still needed from the owner: a cover picture for Fuse (Admin, Game pictures).
+
+## Update 070 (Fuse version 11)
+- `public/games/fuse.html` replaced by the owner's version 11 (levels, boards, layout). The messages to the app are unchanged. A perfect-play test scored about 16,000 on the daily boards, so the points rules from 048 still fit. No SQL.
+- Open design item: the game entry screen. Today a plain "Play / Play (free today)" chooser sits in front of every game, and the game's own menu comes after it. Proposal (mock sent to the owner): one game page with the cover, Classic and Daily side by side, levels, daily status, and retries.

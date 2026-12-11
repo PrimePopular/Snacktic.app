@@ -464,3 +464,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - SQL: `supabase/047_order_alerts.sql` (run once; `check_migrations.sql` should show "047 Order alerts" as true). **Latest SQL is now 047.**
 - When a student orders, every owner and admin (not editors) gets a notification: in the app bell, and on their phone through the existing "push-messages" webhook. Physical orders (Rewards store, Page X, Friend Points store) each send their own alert. Digital purchases group: within 30 minutes they raise the count on one alert instead of sending more.
 - Roles are set in Admin, Team (owner only): admin, editor or student, by email.
+
+## Update 069 (Fuse, slot 4)
+- New game **Fuse** in slot 4 (`public/games/fuse.html`, wrapper `src/games/fuse/index.tsx`, notes `src/games/fuse/SCORING.md`). Modes: Classic and Daily Challenge.
+- The game can ask the app for extras (+3 moves, Bomb, heart) with a `request-reward` message. The app answers with `reward-result` after an ad (15 seconds, `src/games/shared/RewardAdGate.tsx`) or after taking Crumb Points (`spend_game_item`). The game also receives a `hello` message saying which extras are on offer and their prices. Points are only offered to signed-in students, ads only while a live ad exists. Fuse never touches points itself.
+- SQL: `supabase/048_fuse_game.sql` (run once; `check_migrations.sql` should show "048 Fuse game" as true). **Latest SQL is now 048.** It adds the points rules, milestones and extra prices. All numbers can be changed in Admin.
+- Point system: Daily Challenge pays 0.003 points per score point from a target score of 3,000 (3,000 pays 9, 10,000 pays 30), at most 60 a day. Classic pays once-ever milestones: 3,000 pays 5, 8,000 pays 10, 20,000 pays 20, 50,000 pays 30.
+- Still needed from the owner: a cover picture for Fuse (Admin, Game pictures).

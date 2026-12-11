@@ -8,7 +8,7 @@ export const classicSlots: { slot: ClassicSlot; plannedName: string }[] = [
   { slot: 1, plannedName: 'Crumbly' },
   { slot: 2, plannedName: 'Crumb Quest' },
   { slot: 3, plannedName: 'Cookie Wall Race' },
-  { slot: 4, plannedName: 'Coming soon' },
+  { slot: 4, plannedName: 'Fuse' },
 ];
 
 /**
@@ -67,6 +67,19 @@ export const classicGames: GameDefinition[] = [
       { id: 'level-5', label: 'Level 5 (daily)', dailyChallenge: true },
     ],
     load: () => import('./cookie-wall'),
+  },
+  {
+    id: 'fuse',
+    slot: 4,
+    title: 'Fuse',
+    summary: 'Light the fuse and watch the chain reaction pop every snack.',
+    instructions: 'Tap a tile to send a spark. Sparks pop matching snacks and set off bombs. Clear every snack with as few taps as you can. In the Daily Challenge you have 50 moves and 90 seconds of thinking time for the whole run.',
+    estimatedSeconds: 150,
+    modes: [
+      { id: 'classic', label: 'Classic' },
+      { id: 'daily', label: 'Daily Challenge', dailyChallenge: true },
+    ],
+    load: () => import('./fuse'),
   },
 ];
 

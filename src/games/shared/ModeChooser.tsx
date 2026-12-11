@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../features/authentication';
 import { previewAttempt, startAttempt } from '../../features/points';
 import { playTap } from '../../services/sound';
-import { Button, Card } from '../../shared/components';
+import { Button } from '../../shared/components';
+import { useGameArt } from '../../features/gameart';
+import { pictureUrl } from '../../services/pictures';
 import { AdSlot } from '../../features/ads';
 import { RetryPicker } from './RetryPicker';
 import './games-embed.css';
@@ -61,32 +63,40 @@ export function ModeChooser({ gameId, modes, onStart }: ModeChooserProps) {
     }
   }
 
+  const art = useGameArt();
+  const cover = art[gameId];
+  const twoUp = modes.length === 2;
+
   return (
     <div className="mode-chooser">
-      {modes.map((mode) => {
-        const preview = previews[mode.id];
-        return (
-          <Card key={mode.id} className="mode-chooser__card">
-            <h3>{mode.label}</h3>
-            <p className="text-secondary">{mode.description}</p>
-            {mode.daily && !signedIn ? (
-              <Button to="/profile">Sign in to play</Button>
-            ) : mode.daily && preview && preview.tries > 0 ? (
-              <RetryPicker gameId={gameId} mode={mode.id} onStart={(attemptId) => onStart(mode.id, attemptId)} />
-            ) : (
-              <Button disabled={busy !== null} onClick={() => void start(mode)}>
-                {busy === mode.id
-                  ? 'Starting…'
-                  : mode.daily && preview
-                    ? preview.tries === 0
-                      ? 'Play (free today)'
-                      : `Try again for ${preview.cost} Crumb Points`
-                    : 'Play'}
-              </Button>
-            )}
-          </Card>
-        );
-      })}
+      {cover && (
+        <div className="game-hub">
+          <img className="game-hub__cover" src={pictureUrl(cover)} alt="" loading="lazy" decoding="async" />
+        </div>
+      )}
+      <div className={`mode-grid${twoUp ? ' mode-grid--two' : ''}`}>
+        {modes.map((mode) => {
+          const preview = previews[mode.id];
+          const needsPicker = !!(mode.daily && signedIn && preview && preview.tries > 0);
+          return (
+            <section key={mode.id} className={`mode-card ${mode.daily ? 'mode-card--daily' : 'mode-card--classic'}${needsPicker ? ' mode-card--wide' : ''}`}>
+              <span className="mode-card__tag">{mode.daily ? 'Daily challenge' : 'Play anytime'}</span>
+              <h3>{mode.label}</h3>
+              {mode.daily && signedIn && preview && <strong className="mode-card__status">{preview.tries === 0 ? 'Free try today' : 'Tried today'}</strong>}
+              <p>{mode.description}</p>
+              {mode.daily && !signedIn ? (
+                <Button to="/profile">Sign in to play</Button>
+              ) : needsPicker ? (
+                <RetryPicker gameId={gameId} mode={mode.id} onStart={(attemptId) => onStart(mode.id, attemptId)} />
+              ) : (
+                <Button disabled={busy !== null} onClick={() => void start(mode)}>
+                  {busy === mode.id ? 'Starting…' : mode.daily ? 'Play today' : 'Play'}
+                </Button>
+              )}
+            </section>
+          );
+        })}
+      </div>
       {error && (
         <p className="form-error" role="alert">
           {error}

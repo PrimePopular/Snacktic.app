@@ -36,6 +36,8 @@ export default function Fuse({ start, onFinish, onExit }: GameProps) {
   const [session, setSession] = useState<{ mode: string; attemptId?: string } | null>(start ? { mode: start.mode, attemptId: start.attemptId } : null);
   const [ad, setAd] = useState<AdRequest | null>(null);
   const done = useRef(false);
+  /** The run's score so far in Classic, sent by the game after each cleared level. Leaving mid-run banks it instead of losing it. */
+  const run = useRef<{ score: number; seconds: number } | null>(null);
 
   if (!session) return <ModeChooser gameId={GAME_ID} modes={MODES} onStart={(mode, attemptId) => setSession({ mode, attemptId })} />;
 
@@ -56,6 +58,21 @@ export default function Fuse({ start, onFinish, onExit }: GameProps) {
       rewards[extra] = via;
     }
     send({ type: 'hello', rewards, prices });
+  }
+
+  /** Leaving a Classic run: pay what the run reached, once. Returns true when a result was sent (the result screen takes over). */
+  function bankRun(): boolean {
+    const progress = run.current;
+    if (done.current || !session || session.mode !== 'classic' || !progress || progress.score <= 0) return false;
+    done.current = true;
+    onFinish({
+      gameId: GAME_ID,
+      mode: session.mode,
+      score: progress.score,
+      durationMs: Math.max(0, Math.round(progress.seconds * 1000)),
+      finishedAt: new Date().toISOString(),
+    });
+    return true;
   }
 
   function answer(send: SendToGame, reward: string, via: string, granted: boolean) {
@@ -83,12 +100,17 @@ export default function Fuse({ start, onFinish, onExit }: GameProps) {
         title="Fuse"
         progress={PROGRESS}
         onLoad={(send) => void sendHello(send)}
-        onLeave={onExit}
+        onLeave={() => { if (!bankRun()) onExit(); }}
         onMessage={(message, send) => {
-          if (message.type === 'exit') return onExit();
+          if (message.type === 'exit') return bankRun() ? undefined : onExit();
+          if (message.type === 'progress') {
+            run.current = { score: Math.max(0, Math.round(Number(message.score) || 0)), seconds: Math.max(0, Number(message.seconds) || 0) };
+            return;
+          }
           if (message.type === 'request-reward') return onRequest(message, send);
           if (message.type !== 'finish' || done.current) return;
           done.current = true;
+          run.current = null;
           onFinish({
             gameId: GAME_ID,
             mode: session.mode,

@@ -64,3 +64,10 @@ window.parent.postMessage({ source:'snacktic-game', game:'GAME_ID', type:'exit' 
 > sign-in or leaderboard inside the game. Include a short how-to-play screen. The score must be a whole number that rewards skill.
 > Also write `SCORING.md` (how the score works, shortest and longest believable round in seconds, highest believable score, modes) and
 > a one-line summary. The game idea is: <describe your game here>.
+
+
+## Additions from Fuse (update 071)
+
+- **Progress message.** For a game whose score builds up over several levels, send `{source:'snacktic-game', game, type:'progress', score, seconds}` after each cleared level. If the student leaves mid-run, the app submits the last progress score as the result, so points are not lost. A game that has already sent `finish` does not need it.
+- **Sound.** Inside the app, obey the app's own sound switch: sound is on only when `localStorage.getItem('snacktic.sound') === 'on'` (the switch is in Profile). If the game has its own sound button, write the same key.
+- **Extras.** `request-reward` and `reward-result` messages, and the `hello` message that says which extras are on offer, are described in `src/games/fuse/SCORING.md`.

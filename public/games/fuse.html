@@ -180,6 +180,11 @@
   var EMBED = params.get('embed') === '1';
   var MODE = params.get('mode') || 'classic';       // 'classic' (casual levels) or 'daily'
   var reported = false;
+  /* SNACKTIC-PATCH 2: after every cleared level of a Classic run, tell the app the run's score so far, so leaving mid-run does not lose it. */
+  function progress() {
+    if (!EMBED || kind !== 'run') return;
+    window.parent.postMessage({ source: 'snacktic-game', game: GAME_ID, type: 'progress', score: Math.round(score), seconds: Math.round((Date.now() - runStart) / 1000) }, location.origin);
+  }
   function finish(score, seconds) {
     if (reported) return;
     reported = true;
@@ -527,7 +532,7 @@
     if (kind === 'run') { if (perfect) { save.pstreak.n++; save.pstreak.best = Math.max(save.pstreak.best, save.pstreak.n); save.perf[L] = 1; if (save.pstreak.n % 5 === 0) { save.extra = (save.extra || 0) + 1; texts.push({ x: W / 2, y: oy - 6, t: '5 perfect! +1 move saved', life: 2 }); } } else save.pstreak.n = 0; }
     var earned = [];
     if (L <= 2) save.seen.tut = 1;
-    persist(); skillsUi();
+    persist(); skillsUi(); progress();
     state = 'between'; betweenT = 0.9; betweenFn = function () { showResult(stars, bonus, earned, perfect); }; hud();
   }
   function showResult(stars, bonus, earned, perfect) {
@@ -697,7 +702,9 @@
   function loop(ts) { var dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts; update(dt); draw(ts / 1000); requestAnimationFrame(loop); }
 
   // ---- sound (off until the player turns it on) ----
-  var ac = null, soundOn = true;
+  /* SNACKTIC-PATCH 1: inside the app, obey the app's own sound switch (Profile). Standalone it stays on. */
+  var ac = null, soundOn = EMBED ? (function () { try { return localStorage.getItem('snacktic.sound') === 'on'; } catch (e) { return false; } })() : true;
+  try { $('pSound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); } catch (e) {}
   function note(f, to, dur, delay, type, vol) { if (!soundOn || !ac) return; try { var t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} }
   function wake() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
   document.addEventListener('pointerdown', wake, true);
@@ -706,7 +713,7 @@
   var need = 0, beat = 0, TUNE = [466, 494, 466, 494, 698, 659, 466, 440];
   setInterval(function () { var on = state !== 'menu' && state !== 'over' && kind !== 'daily' && isDevil(L); $('aura').style.display = on ? 'block' : 'none'; if (!on || document.hidden || $('pause').classList.contains('on')) return; var k = beat % 16; if (k === 0 || k === 2 || k === 8 || k === 10) note(95, 38, .22, 0, 'sine', .3); if (k % 8 === 0) { note(55, 52, 1.6, 0, 'sawtooth', .045); note(58.3, 55, 1.6, 0, 'sawtooth', .045); } if (k === 13) note(1245, 1175, 1.1, 0, 'sine', .035); if (k === 5) note(311, 220, .9, 0, 'triangle', .05); beat++; }, 190);
   function warnTip() { if (kind !== 'run') return null; for (var i = 0; i < DEVILS.length; i++) { var d = DEVILS[i], at = d - 10 - (d * 7 % 6); if (L >= at && L < d && !save.seen['w' + d]) return { key: 'w' + d, icon: 30, title: '\uD83D\uDE08 Devil level ahead', text: 'Start saving. 5 perfect levels in a row bank a +1 move.' }; } return null; }
-  function toggleSound() { soundOn = !soundOn; if (soundOn && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } $('pSound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); beep(660, .08); }
+  function toggleSound() { soundOn = !soundOn; if (EMBED) { try { localStorage.setItem('snacktic.sound', soundOn ? 'on' : 'off'); } catch (e) {} } /* SNACKTIC-PATCH 1 */ if (soundOn && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } $('pSound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); beep(660, .08); }
 
   // ---- menu, levels, buttons ----
   var lvPage = 0;

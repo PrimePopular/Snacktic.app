@@ -475,3 +475,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 ## Update 070 (Fuse version 11)
 - `public/games/fuse.html` replaced by the owner's version 11 (levels, boards, layout). The messages to the app are unchanged. A perfect-play test scored about 16,000 on the daily boards, so the points rules from 048 still fit. No SQL.
 - Open design item: the game entry screen. Today a plain "Play / Play (free today)" chooser sits in front of every game, and the game's own menu comes after it. Proposal (mock sent to the owner): one game page with the cover, Classic and Daily side by side, levels, daily status, and retries.
+
+## Update 071 (game page, Fuse fixes, points safety notes)
+- New game page for Crumbly, Crumb Quest and Fuse (`ModeChooser`): the game's cover picture (if one is uploaded), then Classic and Daily Challenge side by side with a status line for the daily try. Cookie Wall Race has its own flow and is unchanged.
+- Fuse, Classic: leaving a run now pays what the run reached. The game sends a `progress` message after each cleared level and the app submits it when the student leaves. Before, only a finished run was sent, so leaving lost the score.
+- Fuse sound now follows the Profile sound switch. Both game changes are marked `SNACKTIC-PATCH` inside `public/games/fuse.html` and listed in `docs/GAME_BRIEF.md`; a new version of the game from the owner must keep them.
+- `docs/POINTS_SOURCES.md`: every source of points, what the server checks, and the honest gap (the score a game reports can be changed on the phone).

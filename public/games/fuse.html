@@ -183,7 +183,7 @@
   /* SNACKTIC-PATCH 2: after every cleared level of a Classic run, tell the app the run's score so far, so leaving mid-run does not lose it. */
   function progress() {
     if (!EMBED || kind !== 'run') return;
-    window.parent.postMessage({ source: 'snacktic-game', game: GAME_ID, type: 'progress', score: Math.round(score), seconds: Math.round((Date.now() - runStart) / 1000) }, location.origin);
+    window.parent.postMessage({ source: 'snacktic-game', game: GAME_ID, type: 'progress', score: Math.round(shownScore()), seconds: Math.round((Date.now() - runStart) / 1000) }, location.origin);
   }
   function finish(score, seconds) {
     if (reported) return;
@@ -342,7 +342,7 @@
 
   // ================= saved progress (keys start with "fuse", as the platform requires) =================
   var SAVEKEY = 'fuse-save', MAXH = 5, REGEN_MS = 12 * 60 * 1000, mem = null, save = null;
-  function defSave() { return { level: 1, stars: {}, perf: {}, items: { moves: 0, bombs: 0 }, hearts: { n: MAXH, t: Date.now() }, streak: { last: '', n: 0 }, pstreak: { n: 0, best: 0 }, vr: {}, lock: {}, att: {}, seen: {}, best: { casual: 0, daily: 0 } }; }
+  function defSave() { return { level: 1, stars: {}, perf: {}, items: { moves: 0, bombs: 0 }, hearts: { n: MAXH, t: Date.now() }, streak: { last: '', n: 0 }, pstreak: { n: 0, best: 0 }, vr: {}, lock: {}, att: {}, seen: {}, best: { casual: 0, daily: 0 }, total: 0 }; }
   function loadSave() { var o = null; try { o = JSON.parse(localStorage.getItem(SAVEKEY)); } catch (e) {} o = o || mem || defSave(); var d = defSave(); for (var k in d) if (!(k in o)) o[k] = d[k]; return o; }
   function persist() { mem = save; try { localStorage.setItem(SAVEKEY, JSON.stringify(save)); } catch (e) {} }
   function heartInfo() { var h = save.hearts, now = Date.now(), n = h.n, rem = 0; if (n < MAXH) { n = Math.min(MAXH, n + Math.floor((now - h.t) / REGEN_MS)); if (n < MAXH) rem = REGEN_MS - ((now - h.t) % REGEN_MS); } return { n: n, rem: rem }; }
@@ -383,6 +383,9 @@
 
   var state = 'menu';   // menu | idle | chain | between | over
   var kind = 'run';     // run (levels in a row) | replay (one level) | daily
+  /* SNACKTIC-PATCH 3: Classic keeps a running total that stacks up across sessions (save.total). runBase is the total when this round began, so the total shown and reported is runBase + score. Only levels played as 'run' count. */
+  var runBase = 0;
+  function shownScore() { return kind === 'run' ? runBase + score : score; }
   var L = 1, variant = 0, disp = null, startB = null, par = 1, taps = 0, tapsMax = 0, tapsUsed = 0, continued = false, usedItem = false, firstAttempt = true, seedV = 100, pads = [], boardT = 0, boardStartScore = 0;
   var score = 0, runStart = 0, over_ = false, waves = null, wi = 0, wt = 0, chainPops = 0, betweenT = 0, betweenFn = null, flashT = 0, comboTxt = null;
   var shownJar = {}, penUsed = 0, tutCell = -1, dBoard = 0, dSeed = 0, timeLeft = 0, started = false, DAILY_TAPS = 50, DAILY_SECONDS = 90;
@@ -404,7 +407,7 @@
   function chooseVariant(lv) { return lv >= 60 ? (save.vr[lv] || 0) : 0; }
 
   function beginRound(k, lv) {
-    kind = k; score = 0; over_ = false; reported = false; runStart = Date.now(); parts = []; texts = []; comboTxt = null;
+    kind = k; score = 0; runBase = k === 'run' ? (save.total || 0) : 0; over_ = false; reported = false; runStart = Date.now(); parts = []; texts = []; comboTxt = null;
     if (k === 'daily') { dSeed = daySeed(); dBoard = 0; taps = DAILY_TAPS; timeLeft = DAILY_SECONDS; started = false; }
     else L = lv;
     loadBoard();
@@ -453,7 +456,7 @@
   // ---- HUD ----
   function pace() { if (kind === 'daily') return 3; return tapsUsed + penUsed <= par ? 3 : (tapsUsed + penUsed === par + 1 ? 2 : 1); }
   function hud() {
-    $('score').textContent = Math.floor(score);
+    $('score').textContent = Math.floor(shownScore());
     var m = $('moves'); $('movesN').textContent = taps; m.classList.toggle('low', taps <= 2 && taps >= 0);
     if (kind === 'daily') { $('hearts').style.display = 'none'; $('bar').style.display = 'block'; $('barFill').style.width = (100 * Math.max(0, timeLeft) / DAILY_SECONDS) + '%'; $('hTitle').innerHTML = 'Daily \u00B7 Board ' + (dBoard + 1) + ' \u00B7 ' + Math.ceil(Math.max(0, timeLeft)) + 's'; $('stars').innerHTML = ''; }
     else { $('hearts').style.display = ''; $('bar').style.display = 'none'; $('hearts').innerHTML = heartsHtml(heartInfo().n); $('hTitle').innerHTML = 'Level ' + L + (isHard(L) ? ' <span class="hard">HARD</span>' : '') + ' <small style="font-weight:600">' + chapterName(L) + '</small>'; $('stars').innerHTML = starsHtml(pace()); }
@@ -486,7 +489,7 @@
     var cx = ox + (i % C + 0.5) * cell, cy = oy + (((i / C) | 0) + 0.5) * cell, n = reduce ? 3 : 9;
     for (var k = 0; k < n; k++) { var a = Math.random() * 6.283, v = 70 + Math.random() * 150; parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: .6, c: k % 2 ? '#ff8a3d' : '#ffe2cc', r: 2 + Math.random() * 3 }); }
     parts.push({ ring: 1, x: cx, y: cy, life: .35, r: cell * .3 });
-    texts.push({ x: cx, y: cy, t: '+' + pts, life: .8 }); $('score').textContent = Math.floor(score);
+    texts.push({ x: cx, y: cy, t: '+' + pts, life: .8 }); $('score').textContent = Math.floor(shownScore());
   }
   function setCombo() { var t = titleFor(chainPops); if (!t) return; if (!comboTxt || comboTxt.t !== t) comboTxt = { t: t, n: chainPops, age: 0, life: 99 }; else comboTxt.n = chainPops; }
   function cellXY(i) { return [ox + (i % C + 0.5) * cell, oy + (((i / C) | 0) + 0.5) * cell]; }
@@ -532,6 +535,7 @@
     if (kind === 'run') { if (perfect) { save.pstreak.n++; save.pstreak.best = Math.max(save.pstreak.best, save.pstreak.n); save.perf[L] = 1; if (save.pstreak.n % 5 === 0) { save.extra = (save.extra || 0) + 1; texts.push({ x: W / 2, y: oy - 6, t: '5 perfect! +1 move saved', life: 2 }); } } else save.pstreak.n = 0; }
     var earned = [];
     if (L <= 2) save.seen.tut = 1;
+    if (kind === 'run') save.total = Math.floor(shownScore());
     persist(); skillsUi(); progress();
     state = 'between'; betweenT = 0.9; betweenFn = function () { showResult(stars, bonus, earned, perfect); }; hud();
   }
@@ -565,10 +569,11 @@
   function grantMoves() { hide('fail'); continued = true; taps += 3; state = 'idle'; hud(); bump(); say('+3 moves. Make them count!'); }
   function endRound(why) {
     if (over_) return; over_ = true; state = 'over'; showOnly(null);
-    finish(score, (Date.now() - runStart) / 1000);
-    var key = kind === 'daily' ? 'daily' : 'casual'; if (score > (save.best[key] || 0)) save.best[key] = Math.floor(score);
+    if (kind === 'run') save.total = Math.floor(shownScore());
+    finish(shownScore(), (Date.now() - runStart) / 1000);
+    var key = kind === 'daily' ? 'daily' : 'casual'; if (shownScore() > (save.best[key] || 0)) save.best[key] = Math.floor(shownScore());
     if (kind === 'daily') updateStreak(); persist();
-    if (!EMBED) { $('endTitle').textContent = why; $('final').textContent = Math.floor(score); $('bestLine').textContent = 'Best: ' + save.best[key]; setTimeout(function () { showOnly('end'); }, 600); }
+    if (!EMBED) { $('endTitle').textContent = why; $('final').textContent = Math.floor(shownScore()); $('bestLine').textContent = 'Best: ' + save.best[key]; setTimeout(function () { showOnly('end'); }, 600); }
   }
   function failBoard() { setHearts(heartInfo().n - 1); save.att[L] = (save.att[L] || 0) + 1; save.pstreak.n = 0; save.vr[L] = (Math.random() * 3) | 0; persist(); }
   function updateStreak() {
@@ -723,7 +728,7 @@
     $('mHearts').style.display = daily ? 'none' : ''; $('mTimer').style.display = daily ? 'none' : ''; $('mLevels').style.display = daily ? 'none' : '';
     $('mPlay').textContent = daily ? 'Start daily' : (h.n > 0 ? 'Play level ' + nxt : 'No hearts yet'); $('mPlay').disabled = !daily && h.n < 1;
     $('mAd').style.display = !daily && h.n < 1 && can('heart', 'ad') ? '' : 'none';
-    $('mItems').textContent = daily ? 'Same boards for everyone. ' + DAILY_TAPS + ' moves and ' + DAILY_SECONDS + ' seconds of thinking time for the whole run.' : 'Best combo x' + (save.combo || 0) + (open_('moves') ? '  \u00B7  Moves boosters ' + save.items.moves : '') + (open_('bombs') ? '  \u00B7  Bombs boosters ' + save.items.bombs : '');
+    $('mItems').textContent = daily ? 'Same boards for everyone. ' + DAILY_TAPS + ' moves and ' + DAILY_SECONDS + ' seconds of thinking time for the whole run.' : 'Total score ' + Math.floor(save.total || 0) + '  \u00B7  Best combo x' + (save.combo || 0) + (open_('moves') ? '  \u00B7  Moves boosters ' + save.items.moves : '') + (open_('bombs') ? '  \u00B7  Bombs boosters ' + save.items.bombs : '');
     $('mPerfect').textContent = daily ? '' : 'Perfect Run streak: ' + save.pstreak.n + '  \u00B7  best ' + save.pstreak.best;
     $('mStreak').textContent = daily ? '' : (save.streak.n > 0 && (save.streak.last === localDay(0) || save.streak.last === localDay(-1)) ? 'Daily streak: ' + save.streak.n + (save.streak.n === 1 ? ' day' : ' days') : 'Play the daily challenge to start a streak');
     $('mCasual').classList.toggle('on', !daily); $('mDaily').classList.toggle('on', daily);

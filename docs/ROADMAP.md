@@ -481,3 +481,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Fuse, Classic: leaving a run now pays what the run reached. The game sends a `progress` message after each cleared level and the app submits it when the student leaves. Before, only a finished run was sent, so leaving lost the score.
 - Fuse sound now follows the Profile sound switch. Both game changes are marked `SNACKTIC-PATCH` inside `public/games/fuse.html` and listed in `docs/GAME_BRIEF.md`; a new version of the game from the owner must keep them.
 - `docs/POINTS_SOURCES.md`: every source of points, what the server checks, and the honest gap (the score a game reports can be changed on the phone).
+
+## Update 072 (Fuse Classic score stacks up)
+- Fuse Classic now keeps a running total (`save.total`, synced with the rest of the game's save). Each cleared level adds to it, the HUD and menu show it, and it is what the app reports and the milestones (3,000 / 8,000 / 20,000 / 50,000) are measured on. It no longer resets when you leave and come back. Replays and the Daily Challenge do not add to it. A level you fail keeps what you scored in it.
+- SQL: `supabase/049_fuse_total.sql` (run once; `check_migrations.sql` should show "049 Fuse total" as true). **Latest SQL is now 049.** It raises the Classic score ceiling to 2,000,000 because the number is now a lifetime total.
+- Marked `SNACKTIC-PATCH 3` in `public/games/fuse.html`; keep it if the game file is replaced.

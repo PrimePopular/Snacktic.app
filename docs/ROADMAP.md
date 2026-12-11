@@ -459,3 +459,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Page X is now a full-screen experience: an opening ("You found Page X. Not everyone does."), a hero filling about half the screen that thanks the student for being loyal, half-price cards that appear one by one, and one pick only (the pick lights up, the rest dim, a bottom dock confirms it). Leaving asks "Leave Page X?" first. The database rule of one purchase per full meter is unchanged.
 - Find a Friend tag: lemon green star on a deep rose badge.
 - Home: the Featured rewards rail now comes after the 5th event card, so events always come first.
+
+## Update 068 (order alerts)
+- SQL: `supabase/047_order_alerts.sql` (run once; `check_migrations.sql` should show "047 Order alerts" as true). **Latest SQL is now 047.**
+- When a student orders, every owner and admin (not editors) gets a notification: in the app bell, and on their phone through the existing "push-messages" webhook. Physical orders (Rewards store, Page X, Friend Points store) each send their own alert. Digital purchases group: within 30 minutes they raise the count on one alert instead of sending more.
+- Roles are set in Admin, Team (owner only): admin, editor or student, by email.

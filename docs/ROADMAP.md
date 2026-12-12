@@ -495,3 +495,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Phone fix: the seven Analysis tabs scroll sideways inside their own row, so the page no longer widens.
 - Levels cleared before update 073 are not in the log. Only Fuse reports levels so far; the game picker lists the others for later.
 - Planned, not built: game gallery after game 4 (completing a whole game pays a one-time bonus by difficulty), vendor accounts.
+
+## Update 074 (Games page, tour, Fuse points)
+- Games page: the four games are always a 2 x 2 grid. The ad no longer sits inside the grid (it used to be woven in after the third game, which pushed Fuse alone onto the next row); it now sits below the games. Cards stay inside their own column on narrow phones.
+- Tour: the Discover step now names News, and a new "Campus News" step follows it (one more step than before; see `tourSteps.ts`).
+- SQL: `supabase/051_fuse_points_and_tour.sql` (run once; `check_migrations.sql` should show "051 Fuse points and tour" as true). **Latest SQL is now 051.** Fuse Daily now pays 0.0015 points per score point, at most 30 a round and a day (was 0.003, 60, 60). Classic bonuses are 3 / 6 / 12 / 20 (was 5 / 10 / 20 / 30), paid once ever. It only changes numbers that are still at the 048 values, so Admin edits are kept. It also lets the new tour part "news" pay its tour points.
+- Planned, not built: game gallery (completing a whole game pays a one-time bonus by difficulty, each level confirmed by the server one at a time, with timing checks and flags) and vendor accounts. The level log from update 073 (`game_level_log`, with `passed_at`) is the base for the per-level confirmation.

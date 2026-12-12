@@ -1,5 +1,5 @@
 import { useLiveFindFriend } from '../../features/find-a-friend';
-import { AdCard, useRotatedAds, weaveAds } from '../../features/ads';
+import { AdCard, useRotatedAds } from '../../features/ads';
 import { CrossEvent } from '../../features/events';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
@@ -33,15 +33,8 @@ export default function GamesPage() {
       <section className="games-section" aria-labelledby="classic-heading">
         <h2 id="classic-heading">Classic games</h2>
         <ul className="slot-grid" data-tour="game-grid">
-          {weaveAds(classicSlots, ads).map((entry) => {
-            if (entry.kind === 'ad') {
-              return (
-                <li key={entry.key} className="ad-slot">
-                  <AdCard ad={entry.ad} />
-                </li>
-              );
-            }
-            const { slot, plannedName } = entry.item;
+          {classicSlots.map((item) => {
+            const { slot, plannedName } = item;
             const game = classicGames.find((g) => g.slot === slot);
             return (
               <li key={slot}>
@@ -62,6 +55,11 @@ export default function GamesPage() {
             );
           })}
         </ul>
+        {ads[0] && (
+          <div className="games-ad">
+            <AdCard ad={ads[0]} />
+          </div>
+        )}
       </section>
 
       <CrossEvent />

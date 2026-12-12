@@ -69,3 +69,10 @@
 .slot-card--compact .slot-card__art { grid-column: 1 / -1; }
 
 .slot-card__art { position: relative; }
+.games-ad { margin-top: var(--space-4); }
+
+/* Keep each card inside its own column on narrow phones, so neighbouring cards never overlap. */
+.slot-grid > li { min-width: 0; }
+.slot-card--compact { grid-template-columns: minmax(0, 1fr) auto; min-width: 0; gap: var(--space-2); padding-inline: var(--space-3); }
+.slot-card--compact h3 { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-base); }
+.slot-card--compact .btn { padding-inline: var(--space-3); min-width: 0; }

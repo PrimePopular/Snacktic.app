@@ -3,6 +3,32 @@ import { notifyPointsChanged } from '../points';
 
 const KEY = 'snacktic.tourDone';
 
+const OWNER_KEY = 'snacktic.tourDoneOwner';
+
+/**
+ * The list of finished tour parts lives on the phone, so it must be tied to whoever finished them. Without this, a new account
+ * signing in on the same phone would collect the previous account's tour points.
+ * - A visitor's list ('guest') waits for the first account that signs in, which may collect it.
+ * - A list that belongs to another account, or that has no owner (saved before update 076), is cleared.
+ * Never throws.
+ */
+export async function syncTourOwner(): Promise<void> {
+  try {
+    const uid = supabase ? ((await supabase.auth.getSession()).data.session?.user.id ?? null) : null;
+    const owner = localStorage.getItem(OWNER_KEY);
+    if (uid) {
+      if (owner === uid) return;
+      if (owner !== 'guest') localStorage.removeItem(KEY);
+      localStorage.setItem(OWNER_KEY, uid);
+    } else {
+      if (owner !== 'guest') localStorage.removeItem(KEY);
+      localStorage.setItem(OWNER_KEY, 'guest');
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 /** The tour parts this phone has finished. Kept so a visitor's points wait for them until they sign up. */
 export function loadDone(): string[] {
   try {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { claimTourSteps, markDone } from './tourPoints';
+import { claimTourSteps, markDone, syncTourOwner } from './tourPoints';
 import { GoogleButton, useAuth, useSignupBonus } from '../authentication';
 import { navigate, useRoutePath } from '../../core/router';
 import { supabase } from '../../services/database';
@@ -276,15 +276,17 @@ export function Onboarding({ ready }: { ready: boolean }) {
   /** A part of the tour is finished: save it, and for signed-in students collect the points now. */
   const finishStep = useCallback(
     (id: string) => {
-      const fresh = markDone(id);
-      if (!fresh) return;
-      if (signedIn) {
-        void claimTourSteps([id]).then((points) => {
+      void (async () => {
+        if (signedIn) await syncTourOwner();
+        const fresh = markDone(id);
+        if (!fresh) return;
+        if (signedIn) {
+          const points = await claimTourSteps([id]);
           if (points > 0) showToast(`+${points} Crumb ${points === 1 ? 'Point' : 'Points'}`);
-        });
-      } else {
-        showToast('+1 Crumb Point saved. Sign up to collect it');
-      }
+        } else {
+          showToast('+1 Crumb Point saved. Sign up to collect it');
+        }
+      })();
     },
     [signedIn, showToast],
   );

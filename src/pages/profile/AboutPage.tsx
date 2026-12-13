@@ -1,9 +1,15 @@
+import { useEffect, useState } from 'react';
+import { listCommunityLinks } from '../../features/community';
+import type { CommunityLink } from '../../features/community';
 import { Button, Card, PageHeader } from '../../shared/components';
-import { COMMUNITY_LINKS } from './community';
 import './profile.css';
 
 /** About the platform, and where the community lives. Plain language, short sections. */
 export default function AboutPage() {
+  const [links, setLinks] = useState<CommunityLink[]>([]);
+  useEffect(() => {
+    void listCommunityLinks().then(setLinks);
+  }, []);
   return (
     <>
       <PageHeader title="About Snacktic" description="What it is, how it works, and where to find us." />
@@ -50,12 +56,12 @@ export default function AboutPage() {
           <p>Points are checked by the Snacktic server, not only by your phone. Please play fair so rewards stay worth winning. Read the Fair play notice for the full rules.</p>
         </section>
 
-        {COMMUNITY_LINKS.length > 0 && (
+        {links.length > 0 && (
           <section>
             <h2>Join the community</h2>
             <div className="community-links">
-              {COMMUNITY_LINKS.map((link) => (
-                <Card key={link.url} tone="warm" className="community-links__item">
+              {links.map((link) => (
+                <Card key={link.id} tone="warm" className="community-links__item">
                   <a href={link.url} target="_blank" rel="noopener noreferrer">
                     <strong>{link.name}</strong>
                     {link.note && <span className="text-small text-secondary"> {link.note}</span>}

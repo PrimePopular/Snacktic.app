@@ -11,6 +11,7 @@ import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BillboardsAdminPage } from './pages/BillboardsAdminPage';
 import { CampusPage } from './pages/CampusPage';
 import { CategoriesPage } from './pages/CategoriesPage';
+import { CommunityAdminPage } from './pages/CommunityAdminPage';
 import { DailyNotificationsPage } from './pages/DailyNotificationsPage';
 import { DeliveryPage } from './pages/DeliveryPage';
 import { EventsPage } from './pages/EventsPage';
@@ -46,7 +47,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -96,6 +97,7 @@ const sections: Section[] = [
   { id: 'treasure', label: 'Treasure Hunt', group: 'Games', ownerOnly: true, hint: 'Hidden codes students can find around campus.' },
   { id: 'ads', label: 'Ads', group: 'Promote', ownerOnly: true, hint: 'Ads shown inside the app and what they earn.' },
   { id: 'dailynotes', label: 'Daily notifications', group: 'Promote', ownerOnly: true, hint: 'Messages sent to students on a schedule.' },
+  { id: 'community', label: 'Community links', group: 'Promote', ownerOnly: true, hint: 'WhatsApp, Instagram, TikTok and other places students can join. Shown on the About page.' },
   { id: 'share', label: 'Share link (QR code)', group: 'Promote', ownerOnly: true, hint: 'The link and QR code for sharing the app.' },
   { id: 'crossmix', label: 'Where content appears', group: 'Promote', ownerOnly: true, hint: 'Which content shows up on which screen.' },
   { id: 'points', label: 'Points and limits', group: 'Control', ownerOnly: true, hint: 'Daily limits and point rules.' },
@@ -207,6 +209,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'security' && owner && <SecurityPage />}
       {tab === 'cleanup' && owner && <StorageCleanupPage />}
       {tab === 'categories' && <CategoriesPage />}
+      {tab === 'community' && owner && <CommunityAdminPage />}
       </div>
     </Shell>
   );

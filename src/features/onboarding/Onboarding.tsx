@@ -425,9 +425,16 @@ export function Onboarding({ ready }: { ready: boolean }) {
             </button>
           )}
           {last ? (
-            <button type="button" ref={nextRef} className="btn btn--secondary" disabled={held} onClick={close}>
-              {guest ? 'Maybe later' : "Let's go"}
-            </button>
+            <>
+              <button type="button" ref={nextRef} className={guest ? 'btn btn--primary' : 'btn btn--secondary'} disabled={held} onClick={guest ? signUp : close}>
+                Let’s go
+              </button>
+              {guest && (
+                <button type="button" className="link-button" disabled={held} onClick={close}>
+                  Maybe later
+                </button>
+              )}
+            </>
           ) : step.tap ? (
             lostTap && (
               <button type="button" className="link-button" onClick={() => go(index + 1)}>

@@ -11,6 +11,7 @@ import { ErrorBoundary } from './core/ErrorBoundary';
 import { AuthProvider } from './features/authentication';
 import { registerPwa } from './pwa/registration';
 import { initTapFeedback } from './shared/tapFeedback';
+import { initTabGlide } from './shared/tabGlide';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -24,3 +25,4 @@ createRoot(document.getElementById('root')!).render(
 
 registerPwa();
 initTapFeedback();
+initTabGlide();

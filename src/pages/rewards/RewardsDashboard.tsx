@@ -33,7 +33,7 @@ const PAGE = 12;
  * change), the list loads as you scroll, and ads appear between the cards. Your activity and orders are in Profile.
  */
 /** Spends at or above this many points need a press-and-hold to confirm. */
-const BIG_SPEND = 500;
+const BIG_SPEND = 10000; // only a large spend needs a press-and-hold; smaller ones are a single tap
 
 export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const auth = useAuth();

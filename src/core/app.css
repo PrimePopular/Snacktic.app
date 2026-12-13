@@ -69,10 +69,7 @@
   font-weight: 700;
 }
 
-.app-nav__link[aria-current='page'] .app-nav__icon {
-  background: var(--accent);
-  color: var(--color-chocolate);
-}
+.app-nav__link[aria-current='page'] .app-nav__icon { color: var(--color-chocolate); }
 
 /* Top bar: logo, points and profile on every screen */
 .top-bar {
@@ -155,10 +152,7 @@
 @keyframes swap-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
 
 /* The tab you tap pops. */
-.app-nav__link[aria-current='page'] .app-nav__icon { animation: nav-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
-.app-nav__link:active .app-nav__icon { transform: scale(0.88); }
 .app-nav__icon { transition: background-color var(--duration) var(--ease), transform 0.18s ease; }
-@keyframes nav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
 
 /* Buttons and cards press in. */
 .btn { transition: transform 0.14s ease, background-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease); }
@@ -180,12 +174,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .route-view > *, .swap-in, .page-header, .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li,
-  .app-nav__link[aria-current='page'] .app-nav__icon, .admin-page, .radial__bubble { animation: none !important; transition: none !important; }
+  .glide-pill, .admin-page, .radial__bubble { animation: none !important; transition: none !important; }
 }
 
 /* Each tab lights up in its own colour when you are on it */
-.app-nav__link--discover[aria-current='page'] .app-nav__icon, .app-nav__link--games[aria-current='page'] .app-nav__icon { background: var(--color-rose); }
-.app-nav__link--billboards[aria-current='page'] .app-nav__icon { background: var(--color-pistachio); }
+.app-nav__link { --glide-color: var(--accent); }
+.app-nav__link--discover, .app-nav__link--games { --glide-color: var(--color-rose); }
+.app-nav__link--billboards { --glide-color: var(--color-pistachio); }
+
+/* The sliding pill behind the chosen tab (see shared/tabGlide.ts). */
+.has-glide { position: relative; }
+.glide-pill {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: var(--radius-pill);
+  background: var(--glide-color, var(--color-chocolate));
+  transition: transform 0.38s cubic-bezier(0.3, 0.9, 0.3, 1), width 0.38s cubic-bezier(0.3, 0.9, 0.3, 1), height 0.38s cubic-bezier(0.3, 0.9, 0.3, 1), background-color 0.38s ease;
+}
+.has-glide > :not(.glide-pill) { position: relative; z-index: 1; }
+.app-nav__list.has-glide .app-nav__icon { position: relative; z-index: 1; }
+.market-tabs.has-glide .market-tab--on, .segmented.has-glide button[aria-pressed='true'] { background: transparent; }
 
 /* The points number counts up when it changes, and pops once when it goes up. */
 .points-chip__num { display: inline-block; font-variant-numeric: tabular-nums; }

@@ -517,6 +517,14 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - The weather tips (hot, warm, cool, rain, sun, calm days) each have three to five wordings. One is chosen per app visit and changes every ten minutes, so the card no longer reads the same every time. Same advice, different words. `src/features/weather/weather.ts`.
 - Also in the zip: `docs/FIND_COPIED_PROGRESS.sql` (find and remove copied game progress).
 
+## Update 079 — tabs glide, tour wording, admin links, refund reason
+- A pill now **glides** behind the chosen tab (bottom bar, Items/Digital, Create account/Sign in, Discover tabs), passing the tabs in between. The square tap-pulse no longer shows on tabs and the menu. (`src/shared/tabGlide.ts`)
+- Tour: wording no longer asks for things you cannot do while the tour is open; intro rewritten; the last button "Let's go" takes guests to sign-up.
+- Hold-to-confirm in Rewards now only for spends of 10,000 points or more.
+- Community links are edited in Admin → Promote → Community links (SQL 052). The About page reads them from there.
+- Cancelling an order asks for a reason and sends it to the student with the refund notification (SQL 052).
+- Not done yet: game-completion points in the admin (comes with the Game gallery), reason message for Friend Points store cancellations.
+
 ## Still to do (as of update 077)
 - Game gallery after game 4: completing a whole game pays a one-time bonus by difficulty; each level confirmed by the server one at a time, with timing checks and flags. Needs the owner's points per game.
 - Vendor accounts: chosen students get a seller account and receive orders without posting.

@@ -324,7 +324,9 @@ export function RewardsAdminPage() {
                         variant="ghost"
                         disabled={busy}
                         onClick={() => {
-                          if (window.confirm(`Cancel and refund ${o.pointsCost} points to ${o.username}?`)) void run(() => adminSetRedemptionStatus(o.id, 'cancelled'), 'Cancelled and refunded.');
+                          // The reason goes to the student in a notification, together with the refund.
+                          const reason = window.prompt(`Cancel and refund ${o.pointsCost} points to ${o.username}?\n\nWhy? This message is sent to the student (you can leave it empty).`, '');
+                          if (reason !== null) void run(() => adminSetRedemptionStatus(o.id, 'cancelled', reason), 'Cancelled, refunded and the student was told.');
                         }}
                       >
                         Cancel and refund

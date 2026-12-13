@@ -316,8 +316,9 @@ export async function adminDeleteRedemption(id: string): Promise<void> {
   if (error) throw failure(error.message);
 }
 
-export async function adminSetRedemptionStatus(id: string, status: 'fulfilled' | 'cancelled'): Promise<void> {
-  const { error } = await client().rpc('admin_set_redemption_status', { p_id: id, p_status: status });
+/** When an order is cancelled, `reason` is sent to the student in a notification along with the refund. */
+export async function adminSetRedemptionStatus(id: string, status: 'fulfilled' | 'cancelled', reason?: string): Promise<void> {
+  const { error } = await client().rpc('admin_set_redemption_status', { p_id: id, p_status: status, p_reason: reason?.trim() || null });
   if (error) throw failure(error.message);
 }
 

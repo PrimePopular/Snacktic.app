@@ -29,7 +29,7 @@ export function RewardDetails({ reward, balance, ownedUrl, suspended, eligible, 
   useRewardView(reward ? reward.id : null);
 
   return (
-    <Modal open={reward !== null} onClose={onClose} labelledBy={titleId}>
+    <Modal open={reward !== null} onClose={onClose} labelledBy={titleId} grow>
       {reward && <Body reward={reward} titleId={titleId} balance={balance} ownedUrl={ownedUrl} suspended={suspended} eligible={eligible} claimed={claimed} onClose={onClose} onGet={onGet} />}
     </Modal>
   );

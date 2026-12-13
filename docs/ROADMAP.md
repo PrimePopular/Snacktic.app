@@ -525,6 +525,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Cancelling an order asks for a reason and sends it to the student with the refund notification (SQL 052).
 - Not done yet: game-completion points in the admin (comes with the Game gallery), reason message for Friend Points store cancellations.
 
+## Update 080 — cards grow into details, calmer tour
+- Event, place, news and reward details now **grow out of the card you tapped**; Profile opens as a circle growing out of the avatar. The bottom tabs are unchanged. (`src/shared/lastTap.ts`, `Modal grow`)
+- Tour: the "+1 Crumb Point" note is small and translucent at the very top, the guide bubble is slightly see-through, and the games and news wording is clearer.
+
 ## Still to do (as of update 077)
 - Game gallery after game 4: completing a whole game pays a one-time bonus by difficulty; each level confirmed by the server one at a time, with timing checks and flags. Needs the owner's points per game.
 - Vendor accounts: chosen students get a seller account and receive orders without posting.

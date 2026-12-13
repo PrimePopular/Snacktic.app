@@ -283,3 +283,10 @@ body:has(dialog[open]) { overflow: hidden; }
 .hold-btn--on .hold-btn__fill { transform: scaleX(1); transition: transform var(--hold, 700ms) linear; }
 .hold-btn__label { position: relative; }
 .hold-btn.btn--busy .hold-btn__label { visibility: hidden; }
+
+/* Details grow out of the card that was tapped. */
+.modal--grow[open] { transform-origin: var(--grow-x, 50%) var(--grow-y, 50%); animation: modal-grow 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.05); }
+.modal--grow[open]::backdrop { animation: backdrop-in 0.3s ease; }
+@keyframes modal-grow { from { transform: scale(0.35); opacity: 0; border-radius: 28px; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .modal--grow[open], .modal--grow[open]::backdrop { animation: none; } }

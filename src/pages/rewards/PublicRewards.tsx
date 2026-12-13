@@ -91,7 +91,7 @@ export function PublicRewards({ focusId }: { focusId?: string }) {
         </ul>
       )}
 
-      <Modal open={open !== null} onClose={() => setOpen(null)} labelledBy={titleId}>
+      <Modal open={open !== null} onClose={() => setOpen(null)} labelledBy={titleId} grow>
         {open && (
           <div className="buy-sheet">
             <div className="reward-card__media feed-card__media--tint0">{open.imagePath ? <img src={pictureUrl(open.imagePath)} alt="" /> : <CardArt />}</div>

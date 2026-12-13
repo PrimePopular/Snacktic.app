@@ -62,7 +62,7 @@ export function DetailSheet({ open, onClose, title, categoryId, imageUrl, catego
   const tint = (categoryId ?? 0) % 3;
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy={titleId} className="modal--sheet">
+    <Modal open={open} onClose={onClose} labelledBy={titleId} className="modal--sheet" grow>
       <div className="detail">
         <div className={`detail__media ${imageUrl ? '' : `feed-card__media--tint${tint}`}`}>
           {imageUrl ? <img src={imageUrl} alt="" decoding="async" /> : <CardArt />}

@@ -7,8 +7,9 @@
  *  - Adds zero dependencies. Replacing it later only touches this file.
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { AnchorHTMLAttributes, ReactElement } from 'react';
+import type { AnchorHTMLAttributes, CSSProperties, ReactElement } from 'react';
 import { isActive, navItems } from './navigation';
+import { recentTap } from '../shared/lastTap';
 
 export type Params = Record<string, string>;
 
@@ -111,8 +112,21 @@ export function Router({ routes, notFound }: RouterProps) {
     prevPath.current = path;
   }, [path]);
 
+  // Opening Profile from the avatar: the page opens out of the avatar, like a circle growing.
+  const growRef = useRef<{ seg: string; tap: { x: number; y: number } | null }>({ seg: '', tap: null });
+  if (growRef.current.seg !== segment(path)) {
+    const tap = segment(path) === 'profile' ? recentTap() : null;
+    growRef.current = { seg: segment(path), tap: tap?.el?.closest?.('.avatar-button, .top-bar__signin') ? { x: tap.x, y: tap.y } : null };
+  }
+  const fromAvatar = growRef.current.tap;
   return (
-    <div className="route-view" data-dir={dir} key={segment(path)}>
+    <div
+      className="route-view"
+      data-dir={fromAvatar ? 'none' : dir}
+      data-grow={fromAvatar ? 'avatar' : undefined}
+      style={fromAvatar ? ({ '--gx': `${Math.round(fromAvatar.x)}px`, '--gy': `${Math.round(fromAvatar.y)}px` } as CSSProperties) : undefined}
+      key={segment(path)}
+    >
       {element}
     </div>
   );

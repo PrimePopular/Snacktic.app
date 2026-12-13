@@ -5,7 +5,7 @@ import { ShareButton } from '../features/share';
 import { getBalance, POINTS_CHANGED_EVENT } from '../features/points';
 import { useCountUp } from '../shared/useCountUp';
 import { Logo } from '../shared/components';
-import { Link } from './router';
+import { Link, navigate, pathBeforeProfile, useRoutePath } from './router';
 
 /**
  * The bar at the top of every screen: the logo, the student's Crumb Points, and their profile.
@@ -15,6 +15,13 @@ export function TopBar() {
   const auth = useAuth();
   const [balance, setBalance] = useState<number | null>(null);
   const counted = useCountUp(balance);
+  const path = useRoutePath();
+  // Tapping the profile button while already in Profile takes you back to where you were.
+  const toggleProfile = (event: { preventDefault: () => void }) => {
+    if (!path.startsWith('/profile')) return;
+    event.preventDefault();
+    navigate(pathBeforeProfile());
+  };
 
   useEffect(() => {
     if (auth.status !== 'signed-in') {
@@ -60,11 +67,11 @@ export function TopBar() {
           </Link>
         )}
         {auth.status === 'signed-in' ? (
-          <Link to="/profile" className="avatar-button" aria-label="Your profile">
+          <Link to="/profile" className="avatar-button" aria-label="Your profile" onClick={toggleProfile}>
             {initial}
           </Link>
         ) : (
-          <Link to="/profile" className="top-bar__signin">
+          <Link to="/profile" className="top-bar__signin" onClick={toggleProfile}>
             Sign in
           </Link>
         )}

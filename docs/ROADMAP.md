@@ -555,3 +555,6 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Button labels never wrap (`white-space: nowrap`). The tour bubble height uses `svh`.
 - Already in the app and left alone: skeleton loading, empty states, hold-to-confirm on rewards, warm tinted shadows, route slide.
 - Not built (decided later or needs a decision): account deletion with a 30-day wait (needs a scheduled job); swipe to dismiss notifications; cards that grow into their details; wipe reveal; theme change spreading from the tap; dark mode at night.
+
+## Update 082
+- Tapping the Profile button while already in Profile takes you back to the page you came from.

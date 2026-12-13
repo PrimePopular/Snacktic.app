@@ -42,6 +42,20 @@ export function useRoutePath(): string {
   return useSyncExternalStore(subscribe, getSnapshot, () => '/');
 }
 
+/** The last page the student was on that was not Profile, so tapping Profile again can take them back there. */
+let lastOutsideProfile = '/';
+if (typeof window !== 'undefined') {
+  const remember = () => {
+    const now = normalize(window.location.hash);
+    if (!now.startsWith('/profile')) lastOutsideProfile = now;
+  };
+  remember();
+  window.addEventListener('hashchange', remember);
+}
+export function pathBeforeProfile(): string {
+  return lastOutsideProfile;
+}
+
 export function navigate(to: string): void {
   window.location.hash = to;
 }

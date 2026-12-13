@@ -512,3 +512,16 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Bug: the list of finished tour parts lives on the phone and was paid to whichever account signed in next, so a brand-new account on a phone where another account had done the tour got those points straight away, and its own tour steps then paid nothing. Fix (`tourPoints.ts` `syncTourOwner`): the list is tagged with its account. A visitor's list ('guest') is adopted by the first account that signs in; a list from another account, or with no owner (saved before this update), is cleared. No SQL.
 - `docs/CHECK_GAME_PROGRESS.sql` (read-only) lists which accounts hold saved game progress and the Fuse level, so a copied save is easy to spot. Clear it with `docs/RESET_GAME_PROGRESS.sql`.
 - If an account still shows a high level after update 075 is live, either the app on that phone is older (Profile shows the update number at the bottom), or the database still holds the copied save.
+
+## Update 077 (weather tips vary)
+- The weather tips (hot, warm, cool, rain, sun, calm days) each have three to five wordings. One is chosen per app visit and changes every ten minutes, so the card no longer reads the same every time. Same advice, different words. `src/features/weather/weather.ts`.
+- Also in the zip: `docs/FIND_COPIED_PROGRESS.sql` (find and remove copied game progress).
+
+## Still to do (as of update 077)
+- Game gallery after game 4: completing a whole game pays a one-time bonus by difficulty; each level confirmed by the server one at a time, with timing checks and flags. Needs the owner's points per game.
+- Vendor accounts: chosen students get a seller account and receive orders without posting.
+- Mascot (waiting for the owner's picture); Find a Friend redesign (parked); bolder event cards; dark mode at night; soft location prompt; hidden events; digital items; billboard text.
+- "Watch an ad for a hint" in Crumb Quest (awaiting his go); Crumbly and Crumb Quest do not obey the Profile sound switch; Cookie Wall Race has its own flow.
+- Find a Friend analysis numbers ("people reached" versus clicks) need explaining.
+- Ads: apply to Google and a second network and domain purchase (his to-do); the ad broker is built only after approval.
+- Admin switch for who gets order alerts; stronger anti-cheat options (per-minute ceiling, replay of the daily tap log).

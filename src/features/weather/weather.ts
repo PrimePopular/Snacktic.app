@@ -160,14 +160,80 @@ export function buildOutlook(day: DayData): { summary: string; emoji: string; ad
   }
 
   const advice: string[] = [];
-  if (day.rainChance >= 60) advice.push('Take an umbrella.');
-  else if (day.rainChance >= 30) advice.push(`Slight chance of rain (${day.rainChance}%), so keep an umbrella handy.`);
-  if (day.high >= 32) advice.push('It will be hot. Wear something light and drink plenty of water.');
-  else if (day.high >= 28) advice.push('Warm day. Light clothes will do.');
-  else if (day.high < 22) advice.push('Cool day. A light jacket is a good idea.');
-  if (day.uv >= 8 && brightness >= 0.45) advice.push('Strong sun: sunglasses or a cap will help.');
-  if (advice.length === 0) advice.push('A comfortable day ahead.');
+  if (day.rainChance >= 60)
+    advice.push(
+      pick('rain-high', [
+        'Take an umbrella.',
+        'Rain is likely today, so do not leave without an umbrella.',
+        'Expect rain. An umbrella will save your outfit.',
+        'It looks wet out there. Pack an umbrella or a raincoat.',
+      ]),
+    );
+  else if (day.rainChance >= 30)
+    advice.push(
+      pick('rain-some', [
+        `Slight chance of rain (${day.rainChance}%), so keep an umbrella handy.`,
+        `A ${day.rainChance}% chance of rain. A small umbrella in your bag is a smart move.`,
+        `Rain is possible (${day.rainChance}%), so do not be caught out.`,
+        `Might drizzle later (${day.rainChance}%). Keep something for the rain close by.`,
+      ]),
+    );
+  if (day.high >= 32)
+    advice.push(
+      pick('hot', [
+        'It will be hot. Wear something light and drink plenty of water.',
+        'Very hot today. Light clothes, shade when you can, and keep a bottle of water with you.',
+        'Heat alert. Stay hydrated and avoid walking in the midday sun if you can.',
+        'Scorching out there. Breathable clothes and plenty of water will help.',
+        'A real hot one. Carry water and take breaks in the shade.',
+      ]),
+    );
+  else if (day.high >= 28)
+    advice.push(
+      pick('warm', [
+        'Warm day. Light clothes will do.',
+        'Nice and warm. Something light and breathable is perfect.',
+        'A warm one, so dress light and sip some water.',
+        'Pleasantly warm today. Light clothes, easy day.',
+      ]),
+    );
+  else if (day.high < 22)
+    advice.push(
+      pick('cool', [
+        'Cool day. A light jacket is a good idea.',
+        'It is on the cool side. Bring a jacket or a hoodie.',
+        'A bit chilly. Layer up before you head out.',
+        'Cooler than usual. A light jacket will keep you comfortable.',
+      ]),
+    );
+  if (day.uv >= 8 && brightness >= 0.45)
+    advice.push(
+      pick('sun', [
+        'Strong sun: sunglasses or a cap will help.',
+        'The sun is strong today. Sunglasses or a cap are a good idea.',
+        'High UV. Shade, a cap or sunglasses will protect you.',
+      ]),
+    );
+  if (advice.length === 0)
+    advice.push(
+      pick('calm', [
+        'A comfortable day ahead.',
+        'Easy weather today. Enjoy it.',
+        'Nothing to worry about. A pleasant day ahead.',
+        'Good weather for getting things done.',
+      ]),
+    );
   return { summary, emoji, advice };
+}
+
+/** Changes every time the app is opened, so the weather tips do not always read the same. */
+const sessionSeed = Math.floor(Math.random() * 1000);
+
+/** Picks one wording of a tip. It changes with each app visit and every ten minutes, so it never feels stuck. */
+function pick(topic: string, options: string[]): string {
+  let hash = sessionSeed + Math.floor(Date.now() / 600000);
+  for (let i = 0; i < topic.length; i++) hash = (hash * 31 + topic.charCodeAt(i)) % 100003;
+  return options[hash % options.length];
 }
 
 interface NowData {

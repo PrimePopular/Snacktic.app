@@ -525,3 +525,18 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Find a Friend analysis numbers ("people reached" versus clicks) need explaining.
 - Ads: apply to Google and a second network and domain purchase (his to-do); the ad broker is built only after approval.
 - Admin switch for who gets order alerts; stronger anti-cheat options (per-minute ceiling, replay of the daily tap log).
+
+## Notes added Dec 13
+- `docs/VENDOR_PROGRAM.md`: the owner's brief for vendor accounts (no payments on the platform, no chat, WhatsApp hand-off, server-side redemption).
+- Claude Docs made for the owner: "Adding a game to Snacktic: developer pack" (keep it in step with `docs/game-starter` and `docs/GAME_BRIEF.md`) and "App feel: ideas from the videos, and what fits Snacktic" (his cross-check list; one combined update to follow once he marks it).
+- Owner preference: bundle several changes in each update instead of shipping small zips.
+
+## Update 078 (feel update: sign-up, taps, numbers, About)
+- Sign-up is now three short steps (You, Contact, Password) with a connected progress line, errors that show while typing, a password rule that ticks off, Back, and the form scrolls back into view on each step. Sign-in and reset are unchanged. `GuestProfile.tsx`, `profile.css`.
+- Every tap gives one short pulse (`src/shared/tapFeedback.ts`, `.tap-pulse`); a tab or switch that was just chosen pops into place; the page header slides in from the left more clearly.
+- The points number in the top bar counts up or down to its new value and pops when it rises (`src/shared/useCountUp.ts`). The first number of a visit shows at once.
+- Share preview: Open Graph and Twitter tags and a picture (`public/images/share.png`, 1200 x 630). The picture needs a full address: set `VITE_SITE_URL` (for example `https://snacktic.pages.dev` or the real domain) in Cloudflare Pages, then redeploy. Previews are the same for every link; a different preview per event needs a small Cloudflare function and is not built.
+- About Snacktic page (`/about`, linked from Profile and the guest screen) with a Community section that stays hidden until links are added to `src/pages/profile/community.ts`.
+- Button labels never wrap (`white-space: nowrap`). The tour bubble height uses `svh`.
+- Already in the app and left alone: skeleton loading, empty states, hold-to-confirm on rewards, warm tinted shadows, route slide.
+- Not built (decided later or needs a decision): account deletion with a 30-day wait (needs a scheduled job); swipe to dismiss notifications; cards that grow into their details; wipe reveal; theme change spreading from the tap; dark mode at night.

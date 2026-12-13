@@ -32,6 +32,7 @@
   font-size: var(--text-md);
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap; /* a button label never breaks onto a second line */
   transition: transform var(--duration-fast) var(--ease),
     background-color var(--duration-fast) var(--ease);
 }

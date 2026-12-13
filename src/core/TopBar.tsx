@@ -3,6 +3,7 @@ import { useAuth } from '../features/authentication';
 import { NotificationsBell } from '../features/notifications';
 import { ShareButton } from '../features/share';
 import { getBalance, POINTS_CHANGED_EVENT } from '../features/points';
+import { useCountUp } from '../shared/useCountUp';
 import { Logo } from '../shared/components';
 import { Link } from './router';
 
@@ -13,6 +14,7 @@ import { Link } from './router';
 export function TopBar() {
   const auth = useAuth();
   const [balance, setBalance] = useState<number | null>(null);
+  const counted = useCountUp(balance);
 
   useEffect(() => {
     if (auth.status !== 'signed-in') {
@@ -54,7 +56,7 @@ export function TopBar() {
         {balance !== null && (
           <Link to="/rewards" className="points-chip" data-tour="points" aria-label={`${balance} Crumb Points. Open Rewards`}>
             <span className="points-chip__coin" aria-hidden="true" />
-            {balance.toLocaleString()}
+            <span className={`points-chip__num ${counted.rose ? 'points-chip__num--rose' : ''}`}>{counted.value.toLocaleString()}</span>
           </Link>
         )}
         {auth.status === 'signed-in' ? (

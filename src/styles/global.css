@@ -62,3 +62,15 @@ a { color: inherit; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Tap feedback: one short pulse whenever something is tapped (see src/shared/tapFeedback.ts). */
+.tap-pulse { animation: tap-pulse 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes tap-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 138 61 / 0.5); }
+  40% { transform: scale(0.95); box-shadow: 0 0 0 6px rgb(255 138 61 / 0.22); }
+  100% { transform: scale(1); box-shadow: 0 0 0 10px rgb(255 138 61 / 0); }
+}
+/* A tab or switch that has just been chosen settles into place with a small pop. */
+[role='tab'][aria-selected='true'], .segmented button[aria-pressed='true'] { animation: chosen-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+@keyframes chosen-pop { 0% { transform: scale(0.94); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tap-pulse, [role='tab'][aria-selected='true'], .segmented button[aria-pressed='true'], .points-chip__num--rose { animation: none !important; } }

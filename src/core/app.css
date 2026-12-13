@@ -165,8 +165,8 @@
 .btn:active:not(:disabled) { transform: scale(0.96); }
 
 /* Headings slide in and lists arrive one after another. */
-.page-header { animation: head-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.05s backwards; }
-@keyframes head-in { from { opacity: 0; transform: translateX(-14px); } }
+.page-header { animation: head-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.12s backwards; }
+@keyframes head-in { from { opacity: 0; transform: translateX(-46px); } }
 .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li, .reward-grid > li, .market-rail > li { animation: item-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
 .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(1), .reward-grid > li:nth-child(1), .market-rail > li:nth-child(1) { animation-delay: 0.05s; }
 .event-grid > li, .home-feed > li, .billboard-feed > li, .news-list > li:nth-child(2), .reward-grid > li:nth-child(2), .market-rail > li:nth-child(2) { animation-delay: 0.1s; }
@@ -186,3 +186,8 @@
 /* Each tab lights up in its own colour when you are on it */
 .app-nav__link--discover[aria-current='page'] .app-nav__icon, .app-nav__link--games[aria-current='page'] .app-nav__icon { background: var(--color-rose); }
 .app-nav__link--billboards[aria-current='page'] .app-nav__icon { background: var(--color-pistachio); }
+
+/* The points number counts up when it changes, and pops once when it goes up. */
+.points-chip__num { display: inline-block; font-variant-numeric: tabular-nums; }
+.points-chip__num--rose { animation: points-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); color: var(--color-chocolate); }
+@keyframes points-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }

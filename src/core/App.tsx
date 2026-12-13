@@ -23,6 +23,7 @@ import GamesPage from '../pages/games/GamesPage';
 import HomePage from '../pages/home/HomePage';
 import NewsPage from '../pages/news/NewsPage';
 import FairPlayPage from '../pages/profile/FairPlayPage';
+import AboutPage from '../pages/profile/AboutPage';
 import PrivacyPage from '../pages/profile/PrivacyPage';
 import ProfilePage from '../pages/profile/ProfilePage';
 import ResetPasswordPage from '../pages/profile/ResetPasswordPage';
@@ -59,6 +60,7 @@ const routes: RouteDef[] = [
   { path: '/profile', title: 'Profile', render: () => <ProfilePage /> },
   { path: '/privacy', title: 'Privacy', render: () => <PrivacyPage /> },
   { path: '/fair-play', title: 'Fair play', render: () => <FairPlayPage /> },
+  { path: '/about', title: 'About Snacktic', render: () => <AboutPage /> },
   { path: '/reset-password', title: 'New password', render: () => <ResetPasswordPage /> },
 ];
 

@@ -10,6 +10,7 @@ import App from './core/App';
 import { ErrorBoundary } from './core/ErrorBoundary';
 import { AuthProvider } from './features/authentication';
 import { registerPwa } from './pwa/registration';
+import { initTapFeedback } from './shared/tapFeedback';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -22,3 +23,4 @@ createRoot(document.getElementById('root')!).render(
 );
 
 registerPwa();
+initTapFeedback();

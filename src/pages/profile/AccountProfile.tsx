@@ -87,6 +87,9 @@ export function AccountProfile() {
           <Button variant="secondary" to="/support">
             Support & Feedback
           </Button>
+          <Link to="/about" className="text-small">
+            About Snacktic and community
+          </Link>
           <Link to="/privacy" className="text-small">
             Privacy notice
           </Link>

@@ -275,7 +275,9 @@ export default function DiscoverPage() {
           )}
           {events.kind === 'ready' &&
             (events.data.items.length === 0 ? (
-              <EmptyState title="No events right now">When something is happening on campus, you'll find it here.</EmptyState>
+              <EmptyState title="No events right now" action={<Button to="/my-events">Add your own event</Button>}>
+                When something is happening on campus, you'll find it here. Know of something? You can add your own event.
+              </EmptyState>
             ) : (
               (() => {
                 const { items, categories } = events.data;

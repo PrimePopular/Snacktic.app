@@ -12,6 +12,7 @@ import { BillboardsAdminPage } from './pages/BillboardsAdminPage';
 import { CampusPage } from './pages/CampusPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CommunityAdminPage } from './pages/CommunityAdminPage';
+import { EventRequestsPage } from './pages/EventRequestsPage';
 import { DailyNotificationsPage } from './pages/DailyNotificationsPage';
 import { DeliveryPage } from './pages/DeliveryPage';
 import { EventsPage } from './pages/EventsPage';
@@ -47,7 +48,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -78,6 +79,7 @@ const sections: Section[] = [
   { id: 'announcements', label: 'Announcements', group: 'Content', hint: 'Short notices every student sees at the top of Discover.' },
   { id: 'billboards', label: 'Billboards', group: 'Content', hint: 'Posts with pictures or video that students can like and comment on.' },
   { id: 'news', label: 'News', group: 'Content', hint: 'News sources the app reads from.' },
+  { id: 'eventrequests', label: 'Event requests', group: 'Content', hint: 'Events students sent in. Approve them to show on Discover, or reject with a reason.' },
   { id: 'events', label: 'Events', group: 'Content', hint: 'Things happening on campus. Ended events are removed for you.' },
   { id: 'places', label: 'Places', group: 'Content', hint: 'Places to visit around campus.' },
   { id: 'shops', label: 'Shops', group: 'Content', hint: 'Shops and their products.' },
@@ -196,6 +198,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'gameart' && <GameArtPage />}
       {tab === 'news' && <NewsAdminPage />}
       {tab === 'events' && <EventsPage />}
+      {tab === 'eventrequests' && <EventRequestsPage />}
       {tab === 'places' && <PlacesPage />}
       {tab === 'shops' && <ShopsPage />}
       {tab === 'feedback' && <FeedbackPage />}

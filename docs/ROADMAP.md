@@ -558,3 +558,6 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 
 ## Update 082
 - Tapping the Profile button while already in Profile takes you back to the page you came from.
+
+## Update 083 — students can add events
+- Profile → Add your own event (also offered on Discover when there are no events). Students cannot edit after sending, only delete; an admin approves in Admin → Content → Event requests; the student is told either way. Needs SQL 053. The public never sees who sent it; admins do. Max 3 waiting per student.

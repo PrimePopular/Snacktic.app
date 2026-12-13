@@ -87,9 +87,11 @@ export function AccountProfile() {
           <Button variant="secondary" to="/support">
             Support & Feedback
           </Button>
-          <Button variant="secondary" to="/my-events">
-            Add your own event
-          </Button>
+          {!isAdminRole(profile.role) && (
+            <Button variant="secondary" to="/my-events">
+              Add your own event
+            </Button>
+          )}
           <Link to="/about" className="text-small">
             About Snacktic and community
           </Link>

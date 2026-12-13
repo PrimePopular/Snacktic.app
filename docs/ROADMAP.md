@@ -561,3 +561,6 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 
 ## Update 083 — students can add events
 - Profile → Add your own event (also offered on Discover when there are no events). Students cannot edit after sending, only delete; an admin approves in Admin → Content → Event requests; the student is told either way. Needs SQL 053. The public never sees who sent it; admins do. Max 3 waiting per student.
+
+## Update 084 — student events rules
+- Picture is required (cropped to 16:10), plus name, description, type, start, end and place. Contact optional. First visit shows a guide (how it works, picture shape). Admins choose the final type and the Crumb Points while approving, and see the picture. The Add your own event button is hidden for admins. SQL 053 was updated: run it again (safe).

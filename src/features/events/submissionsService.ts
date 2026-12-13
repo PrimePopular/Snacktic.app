@@ -19,6 +19,8 @@ export interface EventSubmission {
   contactLink: string;
   status: SubmissionStatus;
   rejectReason: string;
+  imagePath: string | null;
+  points: number;
   createdAt: string;
 }
 
@@ -33,14 +35,15 @@ export interface SubmissionInput {
   contactName: string;
   contactPhone: string;
   contactLink: string;
+  imagePath: string;
 }
 
 interface Row {
   id: string; user_id: string; name: string; description: string; category_id: number | null; starts_at: string; expires_at: string;
-  location_text: string; contact_name: string; contact_phone: string; contact_link: string; status: SubmissionStatus; reject_reason: string; created_at: string;
+  location_text: string; contact_name: string; contact_phone: string; contact_link: string; status: SubmissionStatus; reject_reason: string; image_path: string | null; points: number; created_at: string;
 }
 
-const COLUMNS = 'id, user_id, name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link, status, reject_reason, created_at';
+const COLUMNS = 'id, user_id, name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link, status, reject_reason, image_path, points, created_at';
 
 function client() {
   if (!supabase) throw new Error('The database is not connected yet.');
@@ -50,7 +53,7 @@ function client() {
 function fromRow(r: Row, username = ''): EventSubmission {
   return {
     id: r.id, userId: r.user_id, username, name: r.name, description: r.description, categoryId: r.category_id, startsAt: r.starts_at, expiresAt: r.expires_at,
-    locationText: r.location_text, contactName: r.contact_name, contactPhone: r.contact_phone, contactLink: r.contact_link, status: r.status, rejectReason: r.reject_reason, createdAt: r.created_at,
+    locationText: r.location_text, contactName: r.contact_name, contactPhone: r.contact_phone, contactLink: r.contact_link, status: r.status, rejectReason: r.reject_reason, imagePath: r.image_path, points: r.points ?? 0, createdAt: r.created_at,
   };
 }
 
@@ -64,7 +67,7 @@ export async function listMySubmissions(userId: string): Promise<EventSubmission
 export async function submitEvent(input: SubmissionInput): Promise<void> {
   const { error } = await client().rpc('submit_event', {
     p_name: input.name, p_description: input.description, p_category_id: input.categoryId, p_starts_at: input.startsAt, p_expires_at: input.expiresAt,
-    p_location: input.locationText, p_contact_name: input.contactName, p_contact_phone: input.contactPhone, p_contact_link: input.contactLink,
+    p_location: input.locationText, p_contact_name: input.contactName, p_contact_phone: input.contactPhone, p_contact_link: input.contactLink, p_image_path: input.imagePath,
   });
   if (error) throw new Error(error.message);
 }
@@ -89,7 +92,8 @@ export async function listAllSubmissions(): Promise<EventSubmission[]> {
   return rows.map((r) => fromRow(r, names.get(r.user_id) ?? 'unknown'));
 }
 
-export async function reviewSubmission(id: string, approve: boolean, reason?: string): Promise<void> {
-  const { error } = await client().rpc('admin_review_event', { p_id: id, p_approve: approve, p_reason: reason?.trim() || null });
+/** Approving can set the right type and the Crumb Points for reading; rejecting can carry a reason for the student. */
+export async function reviewSubmission(id: string, approve: boolean, opts: { reason?: string; categoryId?: number | null; points?: number } = {}): Promise<void> {
+  const { error } = await client().rpc('admin_review_event', { p_id: id, p_approve: approve, p_reason: opts.reason?.trim() || null, p_category_id: opts.categoryId ?? null, p_points: opts.points ?? 0 });
   if (error) throw new Error(error.message);
 }

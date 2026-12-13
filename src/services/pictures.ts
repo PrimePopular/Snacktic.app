@@ -34,6 +34,18 @@ export async function uploadFeedbackShot(file: File): Promise<string> {
   return path;
 }
 
+/** The shape event pictures are shown in (16:10), so students' pictures are cropped to it. */
+export const EVENT_PICTURE_ASPECT = 16 / 10;
+
+/** A student's event picture: cropped to the event card shape, shrunk, and stored under submissions/ (students may add only there). */
+export async function uploadSubmissionPicture(file: File): Promise<string> {
+  const { blob, extension } = await resizeImage(file, 1200, 200_000, EVENT_PICTURE_ASPECT);
+  const path = `submissions/${crypto.randomUUID()}.${extension}`;
+  const { error } = await client().storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
 /** Best effort: a leftover file is harmless, so failures are only logged. */
 export async function removePicture(path: string): Promise<void> {
   try {

@@ -15,11 +15,15 @@ create table if not exists public.event_submissions (
   contact_link text not null default '' check (char_length(contact_link) <= 300),
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reject_reason text not null default '',
+  image_path text,                     -- the picture the student chose (kept in the event-images bucket under submissions/)
+  points integer not null default 0 check (points between 0 and 50),  -- set by the admin when approving
   event_id uuid,                       -- the published event, once approved
   created_at timestamptz not null default now(),
   reviewed_at timestamptz,
   check (expires_at > starts_at)
 );
+alter table public.event_submissions add column if not exists image_path text;
+alter table public.event_submissions add column if not exists points integer not null default 0;
 create index if not exists event_submissions_status_idx on public.event_submissions (status, created_at);
 alter table public.event_submissions enable row level security;
 
@@ -30,24 +34,31 @@ create policy event_submissions_read on public.event_submissions for select to a
 revoke insert, update, delete on public.event_submissions from authenticated, anon;
 grant select on public.event_submissions to authenticated;
 
--- Student: send an event for approval. At most 3 waiting at a time, so nobody floods the admins.
+-- Student: send an event for approval. Name, description, picture, type, start, end and place are all required.
+-- At most 3 waiting at a time, so nobody floods the admins.
+drop function if exists public.submit_event(text, text, integer, timestamptz, timestamptz, text, text, text, text);
 create or replace function public.submit_event(
   p_name text, p_description text, p_category_id integer, p_starts_at timestamptz, p_expires_at timestamptz,
-  p_location text, p_contact_name text, p_contact_phone text, p_contact_link text
+  p_location text, p_contact_name text, p_contact_phone text, p_contact_link text, p_image_path text
 ) returns uuid
 language plpgsql security definer set search_path = public
 as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if char_length(btrim(coalesce(p_name, ''))) < 3 then raise exception 'Give your event a name'; end if;
+  if char_length(btrim(coalesce(p_description, ''))) < 10 then raise exception 'Describe your event (at least a sentence)'; end if;
+  if char_length(btrim(coalesce(p_location, ''))) < 2 then raise exception 'Say where it is'; end if;
+  if p_category_id is null then raise exception 'Choose a type for your event'; end if;
+  if p_image_path is null or p_image_path !~ '^submissions/[0-9a-fA-F-]{36}\.(webp|jpg)$' then raise exception 'Add a picture for your event'; end if;
   if (select count(*) from public.event_submissions where user_id = auth.uid() and status = 'pending') >= 3 then
     raise exception 'You already have 3 events waiting for approval. Please wait for them to be reviewed.';
   end if;
   if p_expires_at <= now() then raise exception 'The event must end in the future'; end if;
-  if p_contact_link <> '' and p_contact_link !~* '^https?://' then raise exception 'The link must start with https://'; end if;
-  insert into public.event_submissions (user_id, name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link)
-  values (auth.uid(), btrim(p_name), btrim(coalesce(p_description, '')), p_category_id, p_starts_at, p_expires_at,
-          btrim(coalesce(p_location, '')), btrim(coalesce(p_contact_name, '')), btrim(coalesce(p_contact_phone, '')), btrim(coalesce(p_contact_link, '')))
+  if coalesce(p_contact_link, '') <> '' and p_contact_link !~* '^https?://' then raise exception 'The link must start with https://'; end if;
+  insert into public.event_submissions (user_id, name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link, image_path)
+  values (auth.uid(), btrim(p_name), btrim(p_description), p_category_id, p_starts_at, p_expires_at,
+          btrim(p_location), btrim(coalesce(p_contact_name, '')), btrim(coalesce(p_contact_phone, '')), btrim(coalesce(p_contact_link, '')), p_image_path)
   returning id into v_id;
   return v_id;
 end;
@@ -66,25 +77,30 @@ begin
 end;
 $$;
 
--- Admin: approve (publishes it) or reject (with a reason). The student is told either way.
-create or replace function public.admin_review_event(p_id uuid, p_approve boolean, p_reason text default null) returns void
+-- Admin: approve (publishes it, with the category and points you choose) or reject (with a reason). The student is told either way.
+drop function if exists public.admin_review_event(uuid, boolean, text);
+create or replace function public.admin_review_event(p_id uuid, p_approve boolean, p_reason text default null, p_category_id integer default null, p_points integer default null)
+returns void
 language plpgsql security definer set search_path = public
 as $$
 declare
   v public.event_submissions%rowtype;
   v_event uuid;
   v_reason text := left(btrim(coalesce(p_reason, '')), 250);
+  v_category integer;
+  v_points integer := greatest(0, least(50, coalesce(p_points, 0)));
 begin
   if not coalesce(public.is_admin(), false) then raise exception 'Admins only'; end if;
   select * into v from public.event_submissions where id = p_id for update;
   if not found then raise exception 'Submission not found'; end if;
   if v.status <> 'pending' then raise exception 'This one was already reviewed'; end if;
+  v_category := coalesce(p_category_id, v.category_id);
 
   if p_approve then
-    insert into public.events (name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link, published)
-    values (v.name, v.description, v.category_id, v.starts_at, v.expires_at, v.location_text, v.contact_name, v.contact_phone, v.contact_link, true)
+    insert into public.events (name, description, category_id, starts_at, expires_at, location_text, contact_name, contact_phone, contact_link, image_path, points, published)
+    values (v.name, v.description, v_category, v.starts_at, v.expires_at, v.location_text, v.contact_name, v.contact_phone, v.contact_link, v.image_path, v_points, true)
     returning id into v_event;
-    update public.event_submissions set status = 'approved', event_id = v_event, reviewed_at = now() where id = p_id;
+    update public.event_submissions set status = 'approved', event_id = v_event, category_id = v_category, points = v_points, reviewed_at = now() where id = p_id;
     insert into public.notifications (user_id, title, body, link)
     values (v.user_id, 'Your event is live', left('"' || v.name || '" was approved and is now on Discover.', 400), '/discover');
   else
@@ -96,9 +112,14 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_event(text, text, integer, timestamptz, timestamptz, text, text, text, text) from public, anon;
+-- Students may add one picture each time, only under submissions/ (admins already can add anywhere).
+drop policy if exists "submission pictures insert" on storage.objects;
+create policy "submission pictures insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'event-images' and name ~ '^submissions/[0-9a-fA-F-]{36}\.(webp|jpg)$');
+
+revoke all on function public.submit_event(text, text, integer, timestamptz, timestamptz, text, text, text, text, text) from public, anon;
 revoke all on function public.delete_my_event_submission(uuid) from public, anon;
-revoke all on function public.admin_review_event(uuid, boolean, text) from public, anon;
-grant execute on function public.submit_event(text, text, integer, timestamptz, timestamptz, text, text, text, text) to authenticated;
+revoke all on function public.admin_review_event(uuid, boolean, text, integer, integer) from public, anon;
+grant execute on function public.submit_event(text, text, integer, timestamptz, timestamptz, text, text, text, text, text) to authenticated;
 grant execute on function public.delete_my_event_submission(uuid) to authenticated;
-grant execute on function public.admin_review_event(uuid, boolean, text) to authenticated;
+grant execute on function public.admin_review_event(uuid, boolean, text, integer, integer) to authenticated;

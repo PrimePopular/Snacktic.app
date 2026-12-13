@@ -529,6 +529,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Event, place, news and reward details now **grow out of the card you tapped**; Profile opens as a circle growing out of the avatar. The bottom tabs are unchanged. (`src/shared/lastTap.ts`, `Modal grow`)
 - Tour: the "+1 Crumb Point" note is small and translucent at the very top, the guide bubble is slightly see-through, and the games and news wording is clearer.
 
+## Update 081 — fix Profile open glitch
+- Profile and Sign in no longer flicker when opened from the top: the circle reveal was replaced by a soft grow and fade. Ad pop-ups now open in the middle and grow from the card.
+
 ## Still to do (as of update 077)
 - Game gallery after game 4: completing a whole game pays a one-time bonus by difficulty; each level confirmed by the server one at a time, with timing checks and flags. Needs the owner's points per game.
 - Vendor accounts: chosen students get a seller account and receive orders without posting.

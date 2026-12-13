@@ -199,7 +199,7 @@
 .points-chip__num--rose { animation: points-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); color: var(--color-chocolate); }
 @keyframes points-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
 
-/* Profile opens out of the avatar. */
-.route-view[data-grow='avatar'] > * { animation: grow-reveal 0.55s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
-@keyframes grow-reveal { from { clip-path: circle(0 at var(--gx, 90%) var(--gy, 40px)); opacity: 0.4; } to { clip-path: circle(150vmax at var(--gx, 90%) var(--gy, 40px)); opacity: 1; } }
+/* Profile opens out of the avatar: a soft grow and fade (no clipping, so nothing flickers). */
+.route-view[data-grow='avatar'] > * { transform-origin: var(--gx, 90%) var(--gy, 40px); animation: grow-reveal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes grow-reveal { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .route-view[data-grow='avatar'] > * { animation: none; } }

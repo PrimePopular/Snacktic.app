@@ -119,7 +119,7 @@ function AdDetail({ ad, open, onClose, noReward }: AdDetailProps) {
   }, [open, ad.id, noReward, status]);
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy={titleId}>
+    <Modal open={open} onClose={onClose} labelledBy={titleId} className="modal--center" grow>
       <div className="ad-detail">
         <button type="button" className="detail__close" onClick={onClose} aria-label="Close">
           ×

@@ -564,3 +564,6 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 
 ## Update 084 — student events rules
 - Picture is required (cropped to 16:10), plus name, description, type, start, end and place. Contact optional. First visit shows a guide (how it works, picture shape). Admins choose the final type and the Crumb Points while approving, and see the picture. The Add your own event button is hidden for admins. SQL 053 was updated: run it again (safe).
+
+## Update 085 — event form in four steps
+- Adding an event is now four short steps with a filling progress bar (Picture, About it, When & where, Contact), each checked before Next. Pen names for the anonymous feed come with that feature (a pen name lasts one week).

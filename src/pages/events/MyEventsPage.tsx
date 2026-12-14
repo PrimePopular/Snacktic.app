@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../../features/authentication';
 import { deleteMySubmission, listCategories, listMySubmissions, submitEvent } from '../../features/events';
@@ -9,6 +9,27 @@ import '../profile/profile.css';
 
 interface Form { image: string; name: string; description: string; categoryId: string; starts: string; ends: string; location: string; contactName: string; contactPhone: string; contactLink: string }
 const empty: Form = { image: '', name: '', description: '', categoryId: '', starts: '', ends: '', location: '', contactName: '', contactPhone: '', contactLink: '' };
+const STEP_NAMES = ['Picture', 'About it', 'When & where', 'Contact'] as const;
+
+/** The first thing wrong in steps `from` to `to` (inclusive), or null. Each step is checked before moving on. */
+function firstProblem(f: Form, from: number, to: number): string | null {
+  for (let step = from; step <= to; step += 1) {
+    if (step === 0 && !f.image) return 'Add a picture for your event.';
+    if (step === 1) {
+      if (f.name.trim().length < 3) return 'Give your event a name (at least 3 letters).';
+      if (f.description.trim().length < 10) return 'Tell people what it is about (at least a sentence).';
+      if (!f.categoryId) return 'Choose a type for your event.';
+    }
+    if (step === 2) {
+      if (!f.starts || !f.ends) return 'Choose when it starts and when it ends.';
+      if (new Date(f.ends) <= new Date(f.starts)) return 'It must end after it starts.';
+      if (new Date(f.ends).getTime() <= Date.now()) return 'The event must end in the future.';
+      if (f.location.trim().length < 2) return 'Say where it is.';
+    }
+  }
+  return null;
+}
+
 const GUIDE_KEY = 'snacktic.eventGuideSeen';
 const STATUS_TEXT = { pending: 'Waiting for approval', approved: 'Live on Discover', rejected: 'Not approved' } as const;
 
@@ -20,6 +41,12 @@ export default function MyEventsPage() {
   const [categories, setCategories] = useState<EventCategory[]>([]);
   const [form, setForm] = useState<Form>(empty);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Each new step starts at the top of the form so the progress bar stays in view.
+  useEffect(() => {
+    if (step > 0) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [step]);
   const [uploading, setUploading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTitle = useId();
@@ -81,12 +108,8 @@ export default function MyEventsPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setMessage(null);
-    if (!form.image) return setMessage({ kind: 'error', text: 'Add a picture for your event.' });
-    if (form.name.trim().length < 3) return setMessage({ kind: 'error', text: 'Give your event a name (at least 3 letters).' });
-    if (form.description.trim().length < 10) return setMessage({ kind: 'error', text: 'Tell people what it is about (at least a sentence).' });
-    if (!form.categoryId) return setMessage({ kind: 'error', text: 'Choose a type for your event.' });
-    if (!form.starts || !form.ends) return setMessage({ kind: 'error', text: 'Choose when it starts and when it ends.' });
-    if (form.location.trim().length < 2) return setMessage({ kind: 'error', text: 'Say where it is.' });
+    const problem = firstProblem(form, 0, 3);
+    if (problem) return setMessage({ kind: 'error', text: problem });
     const startsAt = new Date(form.starts);
     const expiresAt = new Date(form.ends);
     if (expiresAt <= startsAt) return setMessage({ kind: 'error', text: 'It must end after it starts.' });
@@ -99,12 +122,24 @@ export default function MyEventsPage() {
         contactName: form.contactName.trim(), contactPhone: form.contactPhone.trim(), contactLink: form.contactLink.trim(), imagePath: form.image,
       });
       setForm(empty);
+      setStep(0);
       setMessage({ kind: 'ok', text: 'Sent! An admin will check it. You can not edit it after sending, but you can delete it below.' });
       await load();
     } catch (error) {
       setMessage({ kind: 'error', text: error instanceof Error ? error.message : 'Something went wrong.' });
     }
     setBusy(false);
+  }
+
+  function next() {
+    const problem = firstProblem(form, step, step);
+    if (problem) return setMessage({ kind: 'error', text: problem });
+    setMessage(null);
+    setStep((n) => Math.min(3, n + 1));
+  }
+  function back() {
+    setMessage(null);
+    setStep((n) => Math.max(0, n - 1));
   }
 
   async function remove(item: EventSubmission) {
@@ -122,31 +157,64 @@ export default function MyEventsPage() {
     <>
       <PageHeader title="Add your event" description="Anyone can send an event. An admin checks it first, then it shows on Discover." />
       <Card>
-        <form className="auth-form" onSubmit={(e) => void submit(e)}>
-          <p className="text-small text-secondary">Check everything before you send. You can not edit an event after sending it, only delete it. <button type="button" className="link-button" onClick={() => setGuideOpen(true)}>How does this work?</button></p>
-          <div className="field">
-            <span className="field__label">Picture (required)</span>
-            {form.image && <img className="picture-preview event-pic" src={pictureUrl(form.image)} alt="Your event picture" />}
-            <label className="btn btn--secondary picture-pick">
-              {uploading ? 'Uploading…' : form.image ? 'Change picture' : 'Choose picture'}
-              <input type="file" accept="image/*" className="visually-hidden" disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pickPicture(f); }} />
-            </label>
-            <p className="field__hint">Landscape (wide) works best. We crop it to 16:10, like 1200 x 750.</p>
+        <form ref={formRef} className="auth-form" onSubmit={(e) => void submit(e)} noValidate>
+          <div className="progress-bar" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={`Step ${step + 1} of 4`}>
+            <span style={{ width: `${((step + 1) / 4) * 100}%` }} />
           </div>
-          <TextField label="Event name" value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <TextAreaField label="What is it about? (required)" value={form.description} maxLength={2000} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <SelectField label="Type (required)" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
-            <option value="">Choose a type</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </SelectField>
-          <TextField label="Starts (required)" type="datetime-local" value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} />
-          <TextField label="Ends (required, it disappears after this)" type="datetime-local" value={form.ends} onChange={(e) => setForm({ ...form, ends: e.target.value })} />
-          <TextField label="Where (required)" value={form.location} maxLength={200} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-          <TextField label="Contact name (optional, but helps people reach you)" value={form.contactName} maxLength={80} onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
-          <TextField label="Contact phone (optional)" inputMode="tel" value={form.contactPhone} maxLength={30} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} />
-          <TextField label="Link (optional, starts with https://)" value={form.contactLink} maxLength={300} onChange={(e) => setForm({ ...form, contactLink: e.target.value })} />
+          <ol className="steps" aria-hidden="true">
+            {STEP_NAMES.map((name, i) => (
+              <li key={name} className={`steps__item ${i < step ? 'steps__item--done' : ''} ${i === step ? 'steps__item--now' : ''}`}>
+                <span className="steps__dot">{i < step ? '✓' : i + 1}</span>
+                <span className="steps__name">{name}</span>
+              </li>
+            ))}
+          </ol>
+
+          {step === 0 && (
+            <div className="auth-step" key="s0">
+              <h2 className="auth-step__title">Add a picture</h2>
+              <p className="text-small text-secondary">This is the first thing people see. Wide pictures look best. We crop it to a 16:10 shape (like 1200 x 750), so keep the important part in the middle. <button type="button" className="link-button" onClick={() => setGuideOpen(true)}>How does this work?</button></p>
+              {form.image ? <img className="picture-preview event-pic" src={pictureUrl(form.image)} alt="Your event picture" /> : <div className="event-pic event-pic--empty" aria-hidden="true">16:10</div>}
+              <label className="btn btn--secondary picture-pick">
+                {uploading ? 'Uploading…' : form.image ? 'Change picture' : 'Choose picture'}
+                <input type="file" accept="image/*" className="visually-hidden" disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pickPicture(f); }} />
+              </label>
+            </div>
+          )}
+          {step === 1 && (
+            <div className="auth-step" key="s1">
+              <h2 className="auth-step__title">What is it about?</h2>
+              <TextField label="Event name" value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <TextAreaField label="Tell people about it" value={form.description} maxLength={2000} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <SelectField label="Type" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
+                <option value="">Choose a type</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </SelectField>
+            </div>
+          )}
+          {step === 2 && (
+            <div className="auth-step" key="s2">
+              <h2 className="auth-step__title">When and where?</h2>
+              <TextField label="Starts" type="datetime-local" value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} />
+              <TextField label="Ends (it disappears after this)" type="datetime-local" value={form.ends} onChange={(e) => setForm({ ...form, ends: e.target.value })} />
+              <TextField label="Where" value={form.location} maxLength={200} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+            </div>
+          )}
+          {step === 3 && (
+            <div className="auth-step" key="s3">
+              <h2 className="auth-step__title">Who can people contact?</h2>
+              <p className="text-small text-secondary">Optional, but it helps people reach you. Then send it: an admin checks it first. You can not edit it after sending, only delete it.</p>
+              <TextField label="Contact name" value={form.contactName} maxLength={80} onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
+              <TextField label="Contact phone" inputMode="tel" value={form.contactPhone} maxLength={30} onChange={(e) => setForm({ ...form, contactPhone: e.target.value })} />
+              <TextField label="Link (starts with https://)" value={form.contactLink} maxLength={300} onChange={(e) => setForm({ ...form, contactLink: e.target.value })} />
+            </div>
+          )}
+
           {message && <p className={message.kind === 'ok' ? 'form-notice' : 'form-error'} role="status">{message.text}</p>}
-          <Button type="submit" disabled={busy || uploading}>Send for approval</Button>
+          <div className="ann__actions">
+            {step > 0 && <Button variant="secondary" onClick={back}>Back</Button>}
+            {step < 3 ? <Button disabled={uploading} onClick={next}>Next</Button> : <Button type="submit" disabled={busy || uploading}>Send for approval</Button>}
+          </div>
         </form>
       </Card>
 

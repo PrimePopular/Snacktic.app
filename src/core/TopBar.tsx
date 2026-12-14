@@ -5,6 +5,7 @@ import { ShareButton } from '../features/share';
 import { getBalance, POINTS_CHANGED_EVENT } from '../features/points';
 import { useCountUp } from '../shared/useCountUp';
 import { Logo } from '../shared/components';
+import { useAnonStatus } from '../features/anonymous';
 import { Link, navigate, pathBeforeProfile, useRoutePath } from './router';
 
 /**
@@ -16,6 +17,8 @@ export function TopBar() {
   const [balance, setBalance] = useState<number | null>(null);
   const counted = useCountUp(balance);
   const path = useRoutePath();
+  // On anonymous night a soft ring pulses around the profile button, so people who know can find it.
+  const anonOpen = useAnonStatus(auth.status === 'signed-in').open && auth.status === 'signed-in';
   // Tapping the profile button while already in Profile takes you back to where you were.
   const toggleProfile = (event: { preventDefault: () => void }) => {
     if (!path.startsWith('/profile')) return;
@@ -67,7 +70,7 @@ export function TopBar() {
           </Link>
         )}
         {auth.status === 'signed-in' ? (
-          <Link to="/profile" className="avatar-button" aria-label="Your profile" onClick={toggleProfile}>
+          <Link to="/profile" className={`avatar-button${anonOpen ? ' avatar-button--ring' : ''}`} aria-label="Your profile" onClick={toggleProfile}>
             {initial}
           </Link>
         ) : (

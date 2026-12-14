@@ -203,3 +203,9 @@
 .route-view[data-grow='avatar'] > * { transform-origin: var(--gx, 90%) var(--gy, 40px); animation: grow-reveal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 @keyframes grow-reveal { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .route-view[data-grow='avatar'] > * { animation: none; } }
+
+/* Anonymous night: a pulsing ring around the profile button. */
+.avatar-button--ring { position: relative; }
+.avatar-button--ring::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--color-rose, #e8618c); animation: anon-ring 1.8s ease-out infinite; pointer-events: none; }
+@keyframes anon-ring { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .avatar-button--ring::after { animation: none; opacity: 0.8; } }

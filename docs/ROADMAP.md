@@ -567,3 +567,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 
 ## Update 085 — event form in four steps
 - Adding an event is now four short steps with a filling progress bar (Picture, About it, When & where, Contact), each checked before Next. Pen names for the anonymous feed come with that feature (a pen name lasts one week).
+
+## Update 086 — Anonymous nights (part A: the feed and the privacy)
+- Profile → Anonymous nights (`/anonymous`): moody feed of posts with a view count only. Posting opens Friday 9pm to Sunday night (Lagos), 3 posts a day, 10 to 1000 characters, two short steps with a progress bar. Posts vanish after 7 days. A pulsing ring appears around the profile button while it is open.
+- Privacy: a post stores a random secret ID, not the account. The owner-only link (secret ID to account) is erased 3 days after someone's last post; the owner can download it first. Other admins never see secret IDs. SQL 054.
+- Reports: 5 different reports hide a post; admins can hide, show or delete. Admin → Control → Anonymous nights (owner also has: feed on/off, open now for testing, notify everyone, lookup and CSV download).
+- Ads are mixed in after every 3rd post. Part B (later): slowly rising view counts on chosen posts, nicer design, a "show on my Home" option, events mixed in.

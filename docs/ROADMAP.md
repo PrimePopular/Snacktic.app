@@ -573,3 +573,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Privacy: a post stores a random secret ID, not the account. The owner-only link (secret ID to account) is erased 3 days after someone's last post; the owner can download it first. Other admins never see secret IDs. SQL 054.
 - Reports: 5 different reports hide a post; admins can hide, show or delete. Admin → Control → Anonymous nights (owner also has: feed on/off, open now for testing, notify everyone, lookup and CSV download).
 - Ads are mixed in after every 3rd post. Part B (later): slowly rising view counts on chosen posts, nicer design, a "show on my Home" option, events mixed in.
+
+## Update 087 — Anonymous nights round two, Terms of Service
+- Pen names are back: optional, 3 to 24 characters, owned for good by one account, nobody else can take one. Secret IDs are now permanent (one per account, never erased); only the owner can see them. SQL 055.
+- Posts up to 2000 characters. New posting steps (write, who are you tonight, review). Night-sky design with colour-varied cards. Ads come after every 3rd to 5th post at random.
+- Owner can boost a post's views (extra views appear slowly over N days). Admin → Control → Anonymous nights. Owner also sees accounts that share one phone (random device code noted at sign-in; best effort).
+- Profile ring fixed (a pulsing shadow; status rechecked every minute).
+- New Terms of Service page (`/terms`), required tick box when creating an account, Terms link in Profile. Privacy notice updated for anonymous posts and device codes. Have both reviewed by a lawyer before public launch.
+- Not yet: existing students have not accepted the terms (a one-time prompt could come later), Google sign-in skips the tick box, events mixed into the anonymous feed, "show on my Home".

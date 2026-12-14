@@ -1,15 +1,28 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { AdCard, useRotatedAds } from '../../features/ads';
-import { listAnonFeed, postAnon, recordAnonViews, reportAnon, useAnonStatus } from '../../features/anonymous';
+import { getMyPenName, listAnonFeed, postAnon, recordAnonViews, reportAnon, useAnonStatus } from '../../features/anonymous';
 import type { AnonPost } from '../../features/anonymous';
 import { useAuth } from '../../features/authentication';
-import { Button, EmptyState, Loading, Modal, PageHeader, TextAreaField } from '../../shared/components';
+import { Link } from '../../core/router';
+import { Button, EmptyState, Loading, Modal, PageHeader, TextAreaField, TextField } from '../../shared/components';
 import '../profile/profile.css';
 import './anonymous.css';
 
 const GUIDE_KEY = 'snacktic.anonGuideSeen';
-const MAX = 1000;
+const MAX = 2000;
 const MIN = 10;
+
+/** A few night-sky colour pairs. A post always gets the same one, picked from its id. */
+const TONES = [
+  ['#2b1d3a', '#5a3a6b'], ['#1d2b3a', '#2f5d7c'], ['#3a1d2b', '#7c3a5d'], ['#1d3a30', '#2f7c63'], ['#3a2f1d', '#7c5d2f'], ['#2a1c19', '#6b4a3a'],
+] as const;
+function tone(id: string): { '--tone-a': string; '--tone-b': string } {
+  let n = 0;
+  for (let i = 0; i < id.length; i += 1) n = (n * 31 + id.charCodeAt(i)) >>> 0;
+  const t = TONES[n % TONES.length];
+  return { '--tone-a': t[0], '--tone-b': t[1] };
+}
 
 function ago(iso: string): string {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -31,10 +44,15 @@ export default function AnonymousPage() {
   const [composing, setComposing] = useState(false);
   const [step, setStep] = useState(0);
   const [text, setText] = useState('');
+  const [ownedPen, setOwnedPen] = useState<string | null>(null);
+  const [usePen, setUsePen] = useState(false);
+  const [penInput, setPenInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTitle = useId();
+  // Ads come after every 3rd, 4th or 5th post, in an order that changes each visit, so it never feels like a pattern.
+  const gaps = useRef<number[]>(Array.from({ length: 30 }, () => 3 + Math.floor(Math.random() * 3)));
   const seen = useRef(new Set<string>());
   const pending = useRef<string[]>([]);
 
@@ -48,7 +66,12 @@ export default function AnonymousPage() {
   }, []);
 
   useEffect(() => {
-    if (signedIn) void load();
+    if (!signedIn) return;
+    void load();
+    void getMyPenName().then((n) => {
+      setOwnedPen(n);
+      if (n) setUsePen(true);
+    });
   }, [signedIn, load]);
 
   useEffect(() => {
@@ -106,13 +129,18 @@ export default function AnonymousPage() {
   async function send() {
     setBusy(true);
     setMessage(null);
+    const body = text.trim();
+    const pen = usePen ? (ownedPen ?? penInput.trim()) : null;
     try {
-      await postAnon(text.trim());
+      const id = await postAnon(body, pen || null);
+      if (pen && !ownedPen) setOwnedPen(pen);
+      // Show it straight away at the top.
+      setPosts((list) => [{ id, body, views: 0, createdAt: new Date().toISOString(), reported: false, penName: pen || null }, ...(list ?? [])]);
       setText('');
       setStep(0);
       setComposing(false);
-      setMessage({ kind: 'ok', text: 'Shared. Nobody can see who you are.' });
-      await load();
+      setMessage({ kind: 'ok', text: 'Shared! It is the first one below.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Something went wrong.' });
     }
@@ -129,25 +157,38 @@ export default function AnonymousPage() {
     }
   }
 
-  const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number] }[] = [];
+  const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number]; i: number }[] = [];
+  let sinceAd = 0;
+  let gapIndex = 0;
   (posts ?? []).forEach((post, i) => {
-    rows.push({ key: post.id, post });
-    if (ads.length > 0 && (i + 1) % 3 === 0) rows.push({ key: `ad-${i}`, ad: ads[Math.floor(i / 3) % ads.length] });
+    rows.push({ key: post.id, post, i });
+    sinceAd += 1;
+    if (ads.length > 0 && sinceAd >= gaps.current[gapIndex % gaps.current.length]) {
+      rows.push({ key: `ad-${i}`, ad: ads[gapIndex % ads.length], i });
+      sinceAd = 0;
+      gapIndex += 1;
+    }
   });
+
+  const penProblem = usePen && !ownedPen && !/^[A-Za-z0-9][A-Za-z0-9 _-]{2,23}$/.test(penInput.trim());
 
   return (
     <div className="anon">
-      <PageHeader title="Anonymous nights" description="Confessions, experiences, things you deeply want to share. No names. No likes. No comments." />
+      <header className="anon__hero">
+        <span className="anon__moon" aria-hidden="true" />
+        <h1>Anonymous nights</h1>
+        <p>Confessions, experiences, things you deeply want to share. Your name is never shown. No likes, no comments.</p>
+      </header>
 
       {!status.enabled ? (
         <p className="anon__note">Anonymous nights are taking a break. Check back soon.</p>
       ) : status.open ? (
         composing ? (
           <section className="anon__composer" aria-label="Write an anonymous post">
-            <div className="progress-bar" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step + 1} aria-label={`Step ${step + 1} of 2`}>
-              <span style={{ width: `${((step + 1) / 2) * 100}%` }} />
+            <div className="progress-bar" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-label={`Step ${step + 1} of 3`}>
+              <span style={{ width: `${((step + 1) / 3) * 100}%` }} />
             </div>
-            {step === 0 ? (
+            {step === 0 && (
               <div className="auth-step" key="w">
                 <h2 className="auth-step__title">What do you want to share?</h2>
                 <TextAreaField label="Your story" value={text} maxLength={MAX} onChange={(e) => setText(e.target.value)} />
@@ -157,14 +198,40 @@ export default function AnonymousPage() {
                   <Button disabled={tooShort} onClick={() => setStep(1)}>Next</Button>
                 </div>
               </div>
-            ) : (
-              <div className="auth-step" key="c">
-                <h2 className="auth-step__title">Ready to post?</h2>
-                <blockquote className="anon__preview">{text.trim()}</blockquote>
-                <p className="text-small text-secondary">It shows no name and no account. People only see the words and a view count. You can not edit it after posting. It disappears after a week. Please be kind: no hate, no names of real people, nothing that hurts.</p>
+            )}
+            {step === 1 && (
+              <div className="auth-step" key="n">
+                <h2 className="auth-step__title">Who are you tonight?</h2>
+                <div className="anon__choices" role="radiogroup" aria-label="Post as">
+                  <button type="button" role="radio" aria-checked={!usePen} className={`anon__choice ${!usePen ? 'anon__choice--on' : ''}`} onClick={() => setUsePen(false)}>
+                    <strong>Just anonymous</strong><span>No name at all</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked={usePen} className={`anon__choice ${usePen ? 'anon__choice--on' : ''}`} onClick={() => setUsePen(true)}>
+                    <strong>{ownedPen ? `Use ${ownedPen}` : 'Use a pen name'}</strong><span>{ownedPen ? 'Your pen name' : 'So people can tell your posts apart'}</span>
+                  </button>
+                </div>
+                {usePen && !ownedPen && (
+                  <>
+                    <TextField label="Pick your pen name" value={penInput} maxLength={24} onChange={(e) => setPenInput(e.target.value)} placeholder="Night Owl" />
+                    <p className="text-small text-secondary">3 to 24 letters or numbers. It becomes yours for good and nobody else can use it. Pick one that does not give you away.</p>
+                  </>
+                )}
+                {message && message.kind === 'error' && <p className="form-error" role="status">{message.text}</p>}
                 <div className="ann__actions">
                   <Button variant="secondary" onClick={() => setStep(0)}>Back</Button>
-                  <Button disabled={busy} onClick={() => void send()}>Post anonymously</Button>
+                  <Button disabled={penProblem} onClick={() => setStep(2)}>Next</Button>
+                </div>
+              </div>
+            )}
+            {step === 2 && (
+              <div className="auth-step" key="c">
+                <h2 className="auth-step__title">Ready to post?</h2>
+                <p className="anon__as">Posting as <strong>{usePen ? (ownedPen ?? penInput.trim()) : 'Anonymous'}</strong></p>
+                <blockquote className="anon__preview">{text.trim()}</blockquote>
+                <p className="text-small text-secondary">Your name is never shown to other students, only the words and a view count. You can not edit it after posting, and it disappears after a week. Please be kind: no hate, and if you must mention someone, use an alias. <Link to="/privacy">How we protect you</Link></p>
+                <div className="ann__actions">
+                  <Button variant="secondary" onClick={() => setStep(1)}>Back</Button>
+                  <Button disabled={busy} onClick={() => void send()}>Post</Button>
                 </div>
               </div>
             )}
@@ -180,7 +247,7 @@ export default function AnonymousPage() {
         <p className="anon__note">Posting opens Friday at 9pm and closes Sunday night. You can read what people shared any time.</p>
       )}
 
-      {message && <p className={message.kind === 'ok' ? 'form-notice' : 'form-error'} role="status">{message.text}</p>}
+      {message && !(composing && step === 1) && <p className={message.kind === 'ok' ? 'form-notice' : 'form-error'} role="status">{message.text}</p>}
       <p className="text-small"><button type="button" className="link-button" onClick={() => setGuideOpen(true)}>How does this work?</button></p>
 
       {error ? (
@@ -195,10 +262,15 @@ export default function AnonymousPage() {
             row.ad ? (
               <li key={row.key} className="anon__ad"><AdCard ad={row.ad} /></li>
             ) : row.post ? (
-              <li key={row.key} className="anon__post" ref={(n) => watch(n, row.post!.id)}>
+              <li key={row.key} className="anon__post" style={{ ...tone(row.post.id), '--i': Math.min(row.i, 8) } as CSSProperties} ref={(n) => watch(n, row.post!.id)}>
+                <span className="anon__quote" aria-hidden="true">“</span>
                 <p>{row.post.body}</p>
+                <div className="anon__by">
+                  <span className="anon__avatar" aria-hidden="true">{row.post.penName ? row.post.penName.charAt(0).toUpperCase() : '?'}</span>
+                  <strong>{row.post.penName ?? 'Anonymous'}</strong>
+                </div>
                 <div className="anon__meta">
-                  <span>{row.post.views.toLocaleString()} views · {ago(row.post.createdAt)}</span>
+                  <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()} · {ago(row.post.createdAt)}</span>
                   {row.post.reported ? <span>Reported</span> : <button type="button" className="link-button" onClick={() => void report(row.post!)}>Report</button>}
                 </div>
               </li>
@@ -212,9 +284,9 @@ export default function AnonymousPage() {
           <h2 id={guideTitle}>Anonymous nights</h2>
           <ol className="event-guide__steps">
             <li><strong>Posting opens Friday at 9pm</strong> and closes Sunday night. You can read any time.</li>
-            <li><strong>No names.</strong> Posts show no account. Nobody reads your name, and there are no likes or comments, only a view count.</li>
-            <li><strong>Up to 3 posts a day</strong>, up to 1000 characters. Posts vanish after a week.</li>
-            <li><strong>Be kind.</strong> Hurtful posts can be reported and removed.</li>
+            <li><strong>Your name is never shown.</strong> Posts show no account. There are no likes or comments, only a view count. Want to be recognised? Pick a pen name that is yours for good.</li>
+            <li><strong>Up to 3 posts a day</strong>, up to 2000 characters. Posts vanish after a week.</li>
+            <li><strong>Be kind.</strong> If you must mention someone, use an alias. Hurtful posts can be reported and removed. <Link to="/privacy">Read how we protect your identity</Link>.</li>
           </ol>
           <Button onClick={closeGuide}>Got it</Button>
         </div>

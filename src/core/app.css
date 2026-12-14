@@ -204,8 +204,7 @@
 @keyframes grow-reveal { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .route-view[data-grow='avatar'] > * { animation: none; } }
 
-/* Anonymous night: a pulsing ring around the profile button. */
-.avatar-button--ring { position: relative; }
-.avatar-button--ring::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--color-rose, #e8618c); animation: anon-ring 1.8s ease-out infinite; pointer-events: none; }
-@keyframes anon-ring { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .avatar-button--ring::after { animation: none; opacity: 0.8; } }
+/* Anonymous night: a pulsing ring around the profile button (a shadow, so the round button cannot clip it). */
+.avatar-button--ring { animation: anon-ring 1.8s ease-out infinite; }
+@keyframes anon-ring { 0% { box-shadow: 0 0 0 0 rgba(232, 97, 140, 0.85); } 100% { box-shadow: 0 0 0 12px rgba(232, 97, 140, 0); } }
+@media (prefers-reduced-motion: reduce) { .avatar-button--ring { animation: none; box-shadow: 0 0 0 3px rgba(232, 97, 140, 0.7); } }

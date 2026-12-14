@@ -5,7 +5,7 @@ import { ShareButton } from '../features/share';
 import { getBalance, POINTS_CHANGED_EVENT } from '../features/points';
 import { useCountUp } from '../shared/useCountUp';
 import { Logo } from '../shared/components';
-import { useAnonStatus } from '../features/anonymous';
+import { touchDevice, useAnonStatus } from '../features/anonymous';
 import { Link, navigate, pathBeforeProfile, useRoutePath } from './router';
 
 /**
@@ -17,6 +17,9 @@ export function TopBar() {
   const [balance, setBalance] = useState<number | null>(null);
   const counted = useCountUp(balance);
   const path = useRoutePath();
+  useEffect(() => {
+    if (auth.status === 'signed-in') void touchDevice();
+  }, [auth.status]);
   // On anonymous night a soft ring pulses around the profile button, so people who know can find it.
   const anonOpen = useAnonStatus(auth.status === 'signed-in').open && auth.status === 'signed-in';
   // Tapping the profile button while already in Profile takes you back to where you were.

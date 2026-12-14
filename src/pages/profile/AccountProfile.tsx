@@ -101,6 +101,9 @@ export function AccountProfile() {
           <Link to="/privacy" className="text-small">
             Privacy notice
           </Link>
+          <Link to="/terms" className="text-small">
+            Terms of Service
+          </Link>
           <Link to="/fair-play" className="text-small">
             Fair play notice
           </Link>

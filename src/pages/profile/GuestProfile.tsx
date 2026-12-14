@@ -75,6 +75,7 @@ export function GuestProfile() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<{ fullName?: string; username?: string; phone?: string; email?: string; password?: string }>({});
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -147,6 +148,11 @@ export function GuestProfile() {
     if (nextErrors.fullName || nextErrors.username || nextErrors.phone || nextErrors.email || nextErrors.password) {
       // A mistake on an earlier step: go back to it.
       if (mode === 'signup') setStep(nextErrors.fullName || nextErrors.username ? 0 : nextErrors.email || nextErrors.phone ? 1 : 2);
+      return;
+    }
+
+    if (mode === 'signup' && !acceptedTerms) {
+      setFormMessage('Please tick the box to accept the Terms of Service and Privacy notice.');
       return;
     }
 
@@ -293,6 +299,12 @@ export function GuestProfile() {
         )}
 
         {mode === 'signup' && step === 2 && (
+          <CheckboxField checked={acceptedTerms} onChange={(e) => { setAcceptedTerms(e.target.checked); setFormMessage(null); }}>
+            I have read and accept the <Link to="/terms">Terms of Service</Link> and the <Link to="/privacy">Privacy notice</Link>. Required.
+          </CheckboxField>
+        )}
+
+        {mode === 'signup' && step === 2 && (
           <CheckboxField checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)}>
             Send me news and offers by email. Optional, and you can change this any time in your profile.
           </CheckboxField>
@@ -334,6 +346,8 @@ export function GuestProfile() {
         <Link to="/about">About</Link>
         <span aria-hidden="true"> · </span>
         <Link to="/privacy">Privacy</Link>
+        <span aria-hidden="true"> · </span>
+        <Link to="/terms">Terms</Link>
         <span aria-hidden="true"> · </span>
         <Link to="/fair-play">Fair play</Link>
       </p>

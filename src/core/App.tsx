@@ -24,6 +24,7 @@ import HomePage from '../pages/home/HomePage';
 import NewsPage from '../pages/news/NewsPage';
 import FairPlayPage from '../pages/profile/FairPlayPage';
 import AboutPage from '../pages/profile/AboutPage';
+import TermsPage from '../pages/profile/TermsPage';
 import MyEventsPage from '../pages/events/MyEventsPage';
 import AnonymousPage from '../pages/anonymous/AnonymousPage';
 import PrivacyPage from '../pages/profile/PrivacyPage';
@@ -60,6 +61,7 @@ const routes: RouteDef[] = [
   { path: '/rewards', title: 'Rewards', render: () => <RewardsPage /> },
   { path: '/rewards/:id', title: 'Rewards', render: (p) => <RewardsPage focusId={p.id} /> },
   { path: '/profile', title: 'Profile', render: () => <ProfilePage /> },
+  { path: '/terms', title: 'Terms of Service', render: () => <TermsPage /> },
   { path: '/privacy', title: 'Privacy', render: () => <PrivacyPage /> },
   { path: '/fair-play', title: 'Fair play', render: () => <FairPlayPage /> },
   { path: '/anonymous', title: 'Anonymous nights', render: () => <AnonymousPage /> },

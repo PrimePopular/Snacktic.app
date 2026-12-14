@@ -51,6 +51,13 @@ export default function AnonymousPage() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const guideTitle = useId();
+  // The whole screen goes dark while you are here (see anonymous.css, html[data-night]).
+  useEffect(() => {
+    document.documentElement.dataset.night = '1';
+    return () => {
+      delete document.documentElement.dataset.night;
+    };
+  }, []);
   // Ads come after every 3rd, 4th or 5th post, in an order that changes each visit, so it never feels like a pattern.
   const gaps = useRef<number[]>(Array.from({ length: 30 }, () => 3 + Math.floor(Math.random() * 3)));
   const seen = useRef(new Set<string>());

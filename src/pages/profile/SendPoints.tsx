@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { getBalance, getGiftLimits, giftPoints } from '../../features/points';
 import type { GiftLimits } from '../../features/points';
 import { playCoin } from '../../services/sound';
-import { Button, Card, TextField } from '../../shared/components';
+import { Button, TextField } from '../../shared/components';
 
 /** Send Crumb Points to a friend by nickname. Each student can only receive a limited amount per day. */
 export function SendPoints() {
@@ -51,8 +51,8 @@ export function SendPoints() {
   }
 
   return (
-    <Card className="account-section">
-      <h3>Send points to a friend</h3>
+    <div>
+      
       <p className="text-secondary text-small">
         You have <strong>{balance === null ? '…' : balance.toLocaleString()}</strong> Crumb Points.
         {limits && ` Each person can receive up to ${limits.maxCount} gifts and ${limits.maxPoints} points a day.`}
@@ -74,6 +74,6 @@ export function SendPoints() {
           Send points
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }

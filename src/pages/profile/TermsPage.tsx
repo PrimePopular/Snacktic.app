@@ -53,7 +53,7 @@ export default function TermsPage() {
           <ul>
             <li>Events you send and anonymous posts must be true to the best of your knowledge, legal, and kind. No hate, threats, harassment, nudity, scams or private details about other people.</li>
             <li>Admins check events before they show, and can remove any event or post at any time.</li>
-            <li>Anonymous posts do not show your name to other students. For safety and legal reasons, the Snacktic owner can link a post to its account, and may share that with the authorities when the law requires it. See the Privacy notice.</li>
+            <li>Anonymous posts do not show your name to other students. See the Privacy notice.</li>
             <li>You keep ownership of what you write, and you let Snacktic show it in the app.</li>
           </ul>
         </section>

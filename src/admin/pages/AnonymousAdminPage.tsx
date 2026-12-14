@@ -63,9 +63,24 @@ export function AnonymousAdminPage({ owner }: { owner: boolean }) {
   const needle = find.trim().toLowerCase();
   const shown = posts.filter((p) => !needle || p.body.toLowerCase().includes(needle) || (p.secretId ?? '').includes(needle) || (p.penName ?? '').toLowerCase().includes(needle) || (who.get(p.secretId ?? '') ?? '').toLowerCase().includes(needle));
 
+  const realTotal = posts.reduce((n, p) => n + p.views, 0);
+  const shownTotal = posts.reduce((n, p) => n + Math.max(p.shownViews, p.views), 0);
+  const fakeTotal = shownTotal - realTotal;
+  const fakePct = shownTotal > 0 ? Math.round((fakeTotal / shownTotal) * 100) : 0;
+
   return (
     <div className="admin-page">
       {note && <p className="form-notice" role="status">{note}</p>}
+
+      {owner && (
+        <Card>
+          <h2>Real views vs boosted views</h2>
+          <p><strong>{realTotal}</strong> real views · <strong>{fakeTotal}</strong> added by boosts · <strong>{shownTotal}</strong> shown to students ({fakePct}% boosted).</p>
+          <p className="text-small text-secondary">
+            Posts are kept for 7 days, so this covers the posts you can see below. When the real number is growing by itself, you can stop boosting. To boost a post, scroll to it and tap "Boost views".
+          </p>
+        </Card>
+      )}
 
       {owner && (
         <Card>

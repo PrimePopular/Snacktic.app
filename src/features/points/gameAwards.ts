@@ -196,7 +196,7 @@ export async function previewAttempt(gameId: string, mode: string): Promise<Atte
   return { daily: Boolean(row?.is_daily), cost: row?.cost ?? 0, tries: row?.tries_today ?? 0, retriesLeft: row?.retries_left ?? 0, adsAvailable: Boolean(row?.ads_available), ownerFree: Boolean(row?.owner_free) };
 }
 
-/** Step 1 of retrying by watching an ad: the server picks the ad. Show it for 15 seconds, then pass gateId to startAttempt. */
+/** Step 1 of retrying by watching an ad: the server picks the ad. Show it for 40 seconds, then pass gateId to startAttempt. */
 export async function beginAdRetry(gameId: string, mode: string): Promise<{ gateId: string; adId: string }> {
   if (!supabase) throw new Error('The database is not connected yet.');
   const { data, error } = await supabase.rpc('begin_ad_retry', { p_game_id: gameId, p_mode: mode });

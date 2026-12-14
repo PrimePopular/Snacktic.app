@@ -581,3 +581,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Profile ring fixed (a pulsing shadow; status rechecked every minute).
 - New Terms of Service page (`/terms`), required tick box when creating an account, Terms link in Profile. Privacy notice updated for anonymous posts and device codes. Have both reviewed by a lawyer before public launch.
 - Not yet: existing students have not accepted the terms (a one-time prompt could come later), Google sign-in skips the tick box, events mixed into the anonymous feed, "show on my Home".
+
+## Update 088 — Game fixes, Anonymous night look, Profile tidy-up
+- Ads before game retries last 40 seconds, and only count while the app is on screen (leaving pauses the timer). SQL 056 makes the server insist on 39 seconds.
+- Hearts: the saved-progress time now uses the server clock, so a wrong phone clock can no longer bring back a lost heart. Pull-to-refresh is blocked while a game is open. Note: a determined person using browser developer tools can still tamper with a page; fully server-side hearts is a later step.
+- Anonymous nights: whole screen goes dark, readable title. Admin tab moved to Content, with a card comparing real views to boosted views.
+- Profile: Anonymous nights sits right under your name with a "Show on my Home" switch (a card on Home shows one recent anonymous post). Add your own event is next to it, Send points is folded, Account links moved into Settings and account.
+- Terms and Privacy no longer say the owner can link a post to an account or share it with authorities (owner's decision for now; discuss with a lawyer).

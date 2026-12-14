@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <section>
           <h2>Anonymous nights and events you add</h2>
           <ul>
-            <li>Anonymous posts never show your name or account to other students. Each account has a private secret ID that is attached to its anonymous posts instead. Only the Snacktic owner can link a secret ID back to an account, and only to deal with abuse, safety problems or legal requests. Posts disappear after 7 days.</li>
+            <li>Anonymous posts never show your name or account to other students. Each account has a private secret ID that is attached to its anonymous posts instead. Posts disappear after 7 days.</li>
             <li>If you choose a pen name, it belongs to your secret ID, so people can tell your posts apart. It does not show who you are.</li>
             <li>When you sign in, we note a random code kept on your phone. It helps us spot one person running many accounts, for example to cheat. It is not your phone number or any hardware identifier.</li>
             <li>Events you send are shown to students without your name. The admins who approve them can see who sent each one.</li>

@@ -1,3 +1,4 @@
+import { AnonHomeCard } from '../../features/anonymous/AnonHome';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdCard, listLiveAds, NudgeCard, nudges, orderAds } from '../../features/ads';
 import { SignupBanner } from '../../features/authentication';
@@ -262,6 +263,8 @@ export default function HomePage() {
       <OfflineNotice />
 
       <WeatherCard />
+
+      <AnonHomeCard />
 
       {state.kind === 'loading' && <SkeletonCards label="Loading your feed" />}
 

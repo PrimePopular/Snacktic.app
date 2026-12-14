@@ -106,7 +106,11 @@ export async function saveProgress(spec: ProgressSpec): Promise<void> {
     if (Object.keys(values).length === 0) return;
     const { error } = await supabase.rpc('save_game_progress', { p_game_id: spec.gameId, p_data: values });
     if (error) throw new Error(error.message);
-    localStorage.setItem(markerKey(spec.gameId), String(Date.now() + 2000));
+    // Remember the SERVER's save time, not this phone's clock. A phone clock that runs a little slow used to make the older
+    // saved copy look newer on the next visit, and it would put back hearts the player had just lost.
+    const { data: row } = await supabase.from('game_progress').select('updated_at').eq('game_id', spec.gameId).maybeSingle();
+    const stamp = row ? Date.parse((row as { updated_at: string }).updated_at) : NaN;
+    localStorage.setItem(markerKey(spec.gameId), String(Number.isFinite(stamp) ? stamp : Date.now() + 120_000));
   } catch (error) {
     console.error('[games] save progress', error);
   }

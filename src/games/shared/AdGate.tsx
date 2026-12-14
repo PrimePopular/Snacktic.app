@@ -3,8 +3,7 @@ import { AdFull, listLiveAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
 import { beginAdRetry } from '../../features/points';
 import { Button, Card } from '../../shared/components';
-
-const SECONDS = 15;
+import { useWatchTimer } from './useWatchTimer';
 
 interface AdGateProps {
   gameId: string;
@@ -15,14 +14,13 @@ interface AdGateProps {
 }
 
 /**
- * Retry by watching an ad. The server picks the ad and notes the time; this shows it for 15 seconds. The student can
+ * Retry by watching an ad. The server picks the ad and notes the time; this shows it for 40 seconds (the clock stops while the student is away from the screen). The student can
  * open the advertiser's link and come back: the clock keeps running. The server checks the time again before the retry starts.
  */
 export function AdGate({ gameId, mode, onReady, onCancel }: AdGateProps) {
   const [ad, setAd] = useState<Ad | null>(null);
   const [gate, setGate] = useState<string | null>(null);
   const [started, setStarted] = useState(0);
-  const [left, setLeft] = useState(SECONDS);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,13 +42,7 @@ export function AdGate({ gameId, mode, onReady, onCancel }: AdGateProps) {
     };
   }, [gameId, mode]);
 
-  useEffect(() => {
-    if (!started) return;
-    const tick = () => setLeft(Math.max(0, Math.ceil(SECONDS - (Date.now() - started) / 1000)));
-    tick();
-    const timer = window.setInterval(tick, 250);
-    return () => window.clearInterval(timer);
-  }, [started]);
+  const left = useWatchTimer(started);
 
   return (
     <div className="game-overlay game-overlay--top" role="dialog" aria-modal="true" aria-label="Watch an ad to retry">

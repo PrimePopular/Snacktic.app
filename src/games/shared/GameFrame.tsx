@@ -49,6 +49,19 @@ export function GameFrame({ src, title, onMessage, onLeave, onLoad, progress, no
     return () => document.body.classList.remove('game-open');
   }, []);
 
+  // While a game is open, a downward swipe must not pull-to-refresh the page (that was a way to undo a lost heart).
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const before = [html.style.overscrollBehaviorY, body.style.overscrollBehaviorY];
+    html.style.overscrollBehaviorY = 'none';
+    body.style.overscrollBehaviorY = 'none';
+    return () => {
+      html.style.overscrollBehaviorY = before[0];
+      body.style.overscrollBehaviorY = before[1];
+    };
+  }, []);
+
   // Bring saved progress back before the game opens, then keep it saved.
   useEffect(() => {
     if (!progress) return;

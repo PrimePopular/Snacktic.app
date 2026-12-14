@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdFull, listLiveAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
 import { Button, Card } from '../../shared/components';
-
-const SECONDS = 15;
+import { useWatchTimer } from './useWatchTimer';
 
 interface RewardAdGateProps {
   title: string;
@@ -17,7 +16,6 @@ export function RewardAdGate({ title, onDone, onCancel }: RewardAdGateProps) {
   const [ad, setAd] = useState<Ad | null>(null);
   const [missing, setMissing] = useState(false);
   const [started, setStarted] = useState(0);
-  const [left, setLeft] = useState(SECONDS);
 
   useEffect(() => {
     let active = true;
@@ -35,13 +33,7 @@ export function RewardAdGate({ title, onDone, onCancel }: RewardAdGateProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!started) return;
-    const tick = () => setLeft(Math.max(0, Math.ceil(SECONDS - (Date.now() - started) / 1000)));
-    tick();
-    const timer = window.setInterval(tick, 250);
-    return () => window.clearInterval(timer);
-  }, [started]);
+  const left = useWatchTimer(started);
 
   return (
     <div className="game-overlay game-overlay--top" role="dialog" aria-modal="true" aria-label={title}>

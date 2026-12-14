@@ -100,7 +100,7 @@ const sections: Section[] = [
   { id: 'treasure', label: 'Treasure Hunt', group: 'Games', ownerOnly: true, hint: 'Hidden codes students can find around campus.' },
   { id: 'ads', label: 'Ads', group: 'Promote', ownerOnly: true, hint: 'Ads shown inside the app and what they earn.' },
   { id: 'dailynotes', label: 'Daily notifications', group: 'Promote', ownerOnly: true, hint: 'Messages sent to students on a schedule.' },
-  { id: 'anonymous', label: 'Anonymous nights', group: 'Control', hint: 'Remove or hide anonymous posts. The owner also controls the feed and can look up secret IDs.' },
+  { id: 'anonymous', label: 'Anonymous nights', group: 'Content', hint: 'Remove or hide anonymous posts. The owner also boosts views, controls the feed and can look up secret IDs.' },
   { id: 'community', label: 'Community links', group: 'Promote', ownerOnly: true, hint: 'WhatsApp, Instagram, TikTok and other places students can join. Shown on the About page.' },
   { id: 'share', label: 'Share link (QR code)', group: 'Promote', ownerOnly: true, hint: 'The link and QR code for sharing the app.' },
   { id: 'crossmix', label: 'Where content appears', group: 'Promote', ownerOnly: true, hint: 'Which content shows up on which screen.' },

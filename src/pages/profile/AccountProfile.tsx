@@ -10,6 +10,7 @@ import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
+import { AnonProfileRow } from '../../features/anonymous/AnonHome';
 
 /** What a signed-in student sees. Points, gifts and history are added in the Rewards slice. */
 export function AccountProfile() {
@@ -49,7 +50,21 @@ export function AccountProfile() {
         </p>
       )}
 
-      <SendPoints />
+      <AnonProfileRow />
+      {!isAdminRole(profile.role) && (
+        <Button variant="secondary" to="/my-events">
+          Add your own event
+        </Button>
+      )}
+
+      <Card className="account-section">
+        <details className="settings-fold">
+          <summary>Send points to a friend</summary>
+          <div className="settings-fold__body">
+            <SendPoints />
+          </div>
+        </details>
+      </Card>
       <InviteCard />
       <MyActivity />
       <DetailsForm />
@@ -58,7 +73,7 @@ export function AccountProfile() {
 
       <Card className="account-section">
         <details className="settings-fold">
-          <summary>Settings</summary>
+          <summary>Settings and account</summary>
           <div className="settings-fold__body">
             <CheckboxField
               checked={profile.marketingOptIn}
@@ -74,41 +89,29 @@ export function AccountProfile() {
             )}
             <SoundToggle />
             <PushSettings />
+            <div className="account-links">
+              <Button variant="secondary" to="/reset-password">
+                Change password
+              </Button>
+              <Button variant="secondary" to="/support">
+                Support & Feedback
+              </Button>
+              <Link to="/about" className="text-small">
+                About Snacktic and community
+              </Link>
+              <Link to="/privacy" className="text-small">
+                Privacy notice
+              </Link>
+              <Link to="/terms" className="text-small">
+                Terms of Service
+              </Link>
+              <Link to="/fair-play" className="text-small">
+                Fair play notice
+              </Link>
+              <p className="text-xs text-secondary">{appVersionLabel()}</p>
+            </div>
           </div>
         </details>
-      </Card>
-
-      <Card className="account-section">
-        <h3>Account</h3>
-        <div className="account-links">
-          <Button variant="secondary" to="/reset-password">
-            Change password
-          </Button>
-          <Button variant="secondary" to="/support">
-            Support & Feedback
-          </Button>
-          <Button variant="secondary" to="/anonymous">
-            Anonymous nights
-          </Button>
-          {!isAdminRole(profile.role) && (
-            <Button variant="secondary" to="/my-events">
-              Add your own event
-            </Button>
-          )}
-          <Link to="/about" className="text-small">
-            About Snacktic and community
-          </Link>
-          <Link to="/privacy" className="text-small">
-            Privacy notice
-          </Link>
-          <Link to="/terms" className="text-small">
-            Terms of Service
-          </Link>
-          <Link to="/fair-play" className="text-small">
-            Fair play notice
-          </Link>
-          <p className="text-xs text-secondary">{appVersionLabel()}</p>
-        </div>
       </Card>
 
       <div className="account-actions">

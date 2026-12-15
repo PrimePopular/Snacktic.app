@@ -595,3 +595,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Discover: Filter has "Pick a date"; search now matches every word typed, ignores accents, and also looks at the category and weekday.
 - Messages panel redesigned (padding fixed so the header is no longer clipped, a close button, a dot for new items, tap a row to open it).
 - Anonymous nights: twinkling stars; views now count once per student per post (SQL 057); a Boost views card at the top of the admin page.
+
+## Update 090 — Dark mode, anonymous feed look, events in the feed
+- Dark mode for the whole app: Profile → Settings and account → Appearance (Light, Dark, Automatic). Saved on the device. Done by swapping the brand palette, so a few small spots may still look odd; tell us which.
+- Anonymous nights: timeline-style feed (avatar on the left, name and time, text, views), a "Most viewed this week" post pinned on top (once a post has 10 real views), and an upcoming event mixed in every 6 posts (never games).
+- Not done: server-side hearts for games, a list of who viewed a post (would reveal who read what; only counts exist).

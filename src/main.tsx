@@ -13,6 +13,7 @@ import { registerPwa } from './pwa/registration';
 import { initTapFeedback } from './shared/tapFeedback';
 import { initTabGlide } from './shared/tabGlide';
 import { initLastTap } from './shared/lastTap';
+import { initTheme } from './shared/theme';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
+initTheme();
 registerPwa();
 initTapFeedback();
 initTabGlide();

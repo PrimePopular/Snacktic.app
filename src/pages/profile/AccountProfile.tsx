@@ -10,6 +10,7 @@ import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
+import { ThemePicker } from './ThemeChoice';
 import { AnonProfileRow } from '../../features/anonymous/AnonHome';
 
 /** What a signed-in student sees. Points, gifts and history are added in the Rewards slice. */
@@ -86,6 +87,7 @@ export function AccountProfile() {
                 {message}
               </p>
             )}
+            <ThemePicker />
             <SoundToggle />
             <PushSettings />
             <div className="account-links">

@@ -77,3 +77,31 @@
   --duration-fast: 140ms;
   --duration: 240ms;
 }
+
+/* Dark mode: the brand palette is swapped, so every pair that was "dark on light" becomes "light on dark". */
+html[data-theme='dark'] {
+  --color-chocolate: #f1e4d4;
+  --color-cream: #14101c;
+  --color-cream-deep: #251d38;
+  --color-cream-line: #3a2f5c;
+  --color-chocolate-soft: #c9bde0;
+  --color-orange-soft: #4a2e1c;
+  --color-rose-soft: #4a2330;
+  --color-pistachio-soft: #27341f;
+  --bg-page: #14101c;
+  --bg-surface: #1d1633;
+  --bg-sunken: #2a2145;
+  --text-on-accent: #35231f;
+  --border: #3a2f5c;
+  color-scheme: dark;
+}
+html[data-theme='dark'] img:not([src$='.svg']) { filter: brightness(0.92); }
+html[data-theme='dark'] .top-bar { background: var(--bg-page); }
+html[data-theme='dark'] { --surface: #1d1633; }
+html[data-theme='dark'] .app-nav { background: #1d1633; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
+html[data-theme='dark'] .app-nav__link { color: rgb(255 243 226 / 0.7); }
+html[data-theme='dark'] .app-nav__link[aria-current='page'] { color: #fff3e2; }
+html[data-theme='dark'] .app-nav__link[aria-current='page'] .app-nav__icon { color: #35231f; }
+html[data-theme='dark'] .daily, html[data-theme='dark'] .treasure-card--win { background: #3a2f12; }
+html[data-theme='dark'] .cross-teaser__media, html[data-theme='dark'] .slot-card__art, html[data-theme='dark'] .admin-row__pic, html[data-theme='dark'] .fps-card__img { background: #2a2145; }
+html[data-theme='dark'] .fps { background: #14101c; color: #f1e4d4; }

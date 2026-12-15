@@ -129,3 +129,6 @@
 .progress-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--color-orange); transition: width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
 .event-pic--empty { display: grid; place-items: center; background: var(--bg-sunken); color: var(--text-secondary); font-weight: 800; border-radius: var(--radius-md); }
 @media (prefers-reduced-motion: reduce) { .progress-bar > span { transition: none; } }
+
+.theme-picker { display: grid; gap: var(--space-2); }
+.theme-picker__label { font-weight: 700; font-size: var(--text-sm); }

@@ -4,6 +4,8 @@ import { AdCard, useRotatedAds } from '../../features/ads';
 import { getMyPenName, listAnonFeed, postAnon, recordAnonViews, reportAnon, useAnonStatus } from '../../features/anonymous';
 import type { AnonPost } from '../../features/anonymous';
 import { useAuth } from '../../features/authentication';
+import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
+import type { EventCategory, EventItem } from '../../features/events';
 import { Link } from '../../core/router';
 import { Button, EmptyState, Loading, Modal, PageHeader, TextAreaField, TextField } from '../../shared/components';
 import '../profile/profile.css';
@@ -164,11 +166,28 @@ export default function AnonymousPage() {
     }
   }
 
-  const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number]; i: number }[] = [];
+  // Upcoming events are mixed in now and then (never games), and the most viewed post of the week is pinned on top.
+  const [eventPool, setEventPool] = useState<{ items: EventItem[]; categories: EventCategory[] }>({ items: [], categories: [] });
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([listUpcomingEvents(), listCategories('event')])
+      .then(([items, categories]) => alive && setEventPool({ items: items.slice(0, 12).sort(() => Math.random() - 0.5), categories }))
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  const top = (posts ?? []).reduce<AnonPost | null>((best, p) => (p.views >= 10 && (!best || p.views > best.views) ? p : best), null);
+  const ordered = top ? [top, ...(posts ?? []).filter((p) => p.id !== top.id)] : (posts ?? []);
+
+  const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number]; event?: EventItem; i: number; pinned?: boolean }[] = [];
   let sinceAd = 0;
   let gapIndex = 0;
-  (posts ?? []).forEach((post, i) => {
-    rows.push({ key: post.id, post, i });
+  let eventIndex = 0;
+  ordered.forEach((post, i) => {
+    rows.push({ key: post.id, post, i, pinned: top !== null && i === 0 });
+    if ((i + 1) % 6 === 0 && eventIndex < eventPool.items.length) {
+      rows.push({ key: `ev-${eventPool.items[eventIndex].id}`, event: eventPool.items[eventIndex], i });
+      eventIndex += 1;
+    }
     sinceAd += 1;
     if (ads.length > 0 && sinceAd >= gaps.current[gapIndex % gaps.current.length]) {
       rows.push({ key: `ad-${i}`, ad: ads[gapIndex % ads.length], i });
@@ -268,16 +287,23 @@ export default function AnonymousPage() {
           {rows.map((row) =>
             row.ad ? (
               <li key={row.key} className="anon__ad"><AdCard ad={row.ad} /></li>
+            ) : row.event ? (
+              <li key={row.key} className="anon__event">
+                <span className="anon__event-tag">On campus soon</span>
+                <EventCard event={row.event} category={eventPool.categories.find((c) => c.id === row.event!.categoryId)} />
+              </li>
             ) : row.post ? (
-              <li key={row.key} className="anon__post" style={{ ...tone(row.post.id), '--i': Math.min(row.i, 8) } as CSSProperties} ref={(n) => watch(n, row.post!.id)}>
+              <li key={row.key} className={`anon__post${row.pinned ? ' anon__post--top' : ''}`} style={{ ...tone(row.post.id), '--i': Math.min(row.i, 8) } as CSSProperties} ref={(n) => watch(n, row.post!.id)}>
                 <span className="anon__quote" aria-hidden="true">“</span>
-                <p>{row.post.body}</p>
-                <div className="anon__by">
-                  <span className="anon__avatar" aria-hidden="true">{row.post.penName ? row.post.penName.charAt(0).toUpperCase() : '?'}</span>
+                <span className="anon__avatar" aria-hidden="true">{row.post.penName ? row.post.penName.charAt(0).toUpperCase() : '?'}</span>
+                <div className="anon__head">
                   <strong>{row.post.penName ?? 'Anonymous'}</strong>
+                  <span>· {ago(row.post.createdAt)}</span>
                 </div>
+                {row.pinned && <span className="anon__pin">Most viewed this week</span>}
+                <p>{row.post.body}</p>
                 <div className="anon__meta">
-                  <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()} · {ago(row.post.createdAt)}</span>
+                  <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()}</span>
                   {row.post.reported ? <span>Reported</span> : <button type="button" className="link-button" onClick={() => void report(row.post!)}>Report</button>}
                 </div>
               </li>

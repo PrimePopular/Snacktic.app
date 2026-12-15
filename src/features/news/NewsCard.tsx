@@ -5,6 +5,7 @@ import { shareContent } from '../feed/share';
 import { isSaved, recordTopic, toggleSaved } from '../recommendations';
 import { navigate } from '../../core/router';
 import { playTap } from '../../services/sound';
+import { heartPop } from '../feed/heartPop';
 import { safeLink } from '../../shared/url';
 import type { NewsItem } from './news.types';
 import { sourceLabels } from './news.types';
@@ -43,6 +44,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
     playTap();
     const now = toggleSaved('news', item.id);
     setLiked(now);
+    heartPop(now);
     if (now) recordTopic(topic, 4);
     if (profile?.id) void syncNewsLike(item.id, profile.id, now);
   }
@@ -123,6 +125,7 @@ function NewsRow({ item }: { item: NewsItem }) {
     playTap();
     const now = toggleSaved('news', item.id);
     setLiked(now);
+    heartPop(now);
     if (now) recordTopic(topic, 4);
     if (profile?.id) void syncNewsLike(item.id, profile.id, now);
   }

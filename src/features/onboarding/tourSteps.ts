@@ -29,6 +29,6 @@ export const tourSteps: TourStep[] = [
   { id: 'discover', path: '/discover', target: 'discover-tabs', title: 'What is on around you', text: 'Events, places to visit and campus News. After the tour, open an event and read it. Some will even pay you points.' },
   { id: 'news', path: '/discover', title: 'Campus News', text: 'The News tab brings the big stories from Nigeria and around the world. For gist closer to home, check Billboards.' },
   { id: 'events', path: '/discover', title: 'Challenges you can join', text: 'Watch out for challenges like Find a Friend and Treasure Hunt. Scan a QR code, invite a friend, and win Crumb Points.' },
-  { id: 'extras', path: '/discover', extras: true, title: 'Two last things', text: 'Put Snacktic on your home screen so it opens like an app. And tell us what you think in Profile, under Support & Feedback.' },
+  { id: 'extras', path: '/discover', extras: true, title: 'Two last things', text: 'Put Snacktic on your home screen so it opens like an app. For more features, saved events, dark mode and more, open your Profile.' },
   { id: 'join', path: '/', last: true, title: "That's the tour!", text: 'Sign up free and get {bonus} Crumb Points, plus the ones you just earned.' },
 ];

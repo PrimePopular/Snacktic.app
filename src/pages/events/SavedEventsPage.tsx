@@ -2,7 +2,11 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
 import { savedKeys } from '../../features/recommendations';
+import { listNews, NewsCard } from '../../features/news';
+import type { NewsItem } from '../../features/news';
 import { Button, EmptyState, Loading, Modal, PageHeader, TextField } from '../../shared/components';
+
+import './saved.css';
 
 type When = 'all' | 'week' | 'month' | 'pick';
 
@@ -20,6 +24,8 @@ export default function SavedEventsPage() {
   const [when, setWhen] = useState<When>('all');
   const [day, setDay] = useState('');
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<'events' | 'news'>('events');
+  const [news, setNews] = useState<NewsItem[]>([]);
   const titleId = useId();
 
   useEffect(() => {
@@ -35,6 +41,15 @@ export default function SavedEventsPage() {
     return () => {
       alive = false;
     };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void listNews(100).then((all) => {
+      const saved = savedKeys();
+      if (alive) setNews(all.filter((n) => saved.has(`news:${n.id}`)));
+    });
+    return () => { alive = false; };
   }, []);
 
   const shown = useMemo(() => {
@@ -59,8 +74,22 @@ export default function SavedEventsPage() {
 
   return (
     <>
-      <PageHeader title="Saved events" description="Events you tapped the heart on, in the order they happen. You get a reminder a day or two before." />
-      {events.length === 0 ? (
+      <PageHeader title="Saved events" description="Events and stories you saved. Events show in the order they happen, and you get a reminder a day or two before." />
+      <div className="saved-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'events'} onClick={() => setTab('events')}>Events ({events.length})</button>
+        <button type="button" role="tab" aria-selected={tab === 'news'} onClick={() => setTab('news')}>News ({news.length})</button>
+      </div>
+      {tab === 'news' ? (
+        news.length === 0 ? (
+          <EmptyState title="No saved news" action={<Button to="/discover">Browse news</Button>}>Tap the heart on a story and it waits for you here.</EmptyState>
+        ) : (
+          <ul className="event-grid">
+            {news.map((n) => (
+              <li key={n.id}><NewsCard item={n} /></li>
+            ))}
+          </ul>
+        )
+      ) : events.length === 0 ? (
         <EmptyState title="Nothing saved yet" action={<Button to="/discover">Browse events</Button>}>
           Tap the heart on an event in Discover and it will wait for you here.
         </EmptyState>

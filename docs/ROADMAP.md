@@ -608,3 +608,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Dark mode: text on orange buttons (daily reward and others) stays dark and readable.
 - Anonymous nights: posts are separate cards with space between; long posts (over 320 characters) are cut short with "Read the full post", which opens the whole text; the "Share something" box text is readable again.
 - Planned later: an ADVANCED tour (where to add events, saving events, anonymous nights, dark mode and other extras). The basic tour stays short and is not extended.
+
+## Update 092 — Crash fix, saved news, share
+- Fixed: refreshing the Anonymous nights page crashed (a hook sat below the signed-out early return). 
+- Saved page has Events and News tabs; the heart on a news story also pops "Saved". The pop-up says just "Saved". Saved news only shows stories still in the news feed.
+- Tour text readable in dark mode; last tour step points to Profile for more features.
+- Anonymous posts have a Share button: shares a picture card (phones that allow it) or text with the link.
+- Later ideas (cosmetic): Automatic dark mode that slowly shifts colour through the day; "anonymous threads" (a private link you share, replies hidden until at least 3 people answer); a reminder when you open the app about saved events and news; the advanced tour.

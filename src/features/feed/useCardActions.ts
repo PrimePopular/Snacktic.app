@@ -34,7 +34,7 @@ export function useCardActions({ kind, id, categoryId, title, shareText }: Optio
     playTap();
     const now = toggleSaved(kind, id);
     setSaved(now);
-    heartPop(now, kind === 'event' ? 'Find it in Profile, Saved events' : 'Added to your saved list');
+    heartPop(now);
     if (now) recordInterest(categoryId, 4);
   }
 

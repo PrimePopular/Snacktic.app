@@ -148,3 +148,6 @@ html[data-theme='dark'] /* Used in the tour: a bold Sign up bar that stays on ev
 .tour-signup { color: #35231f; }
 html[data-theme='dark'] .daily__day--done { background: #2c3a20; }
 html[data-theme='dark'] .daily__day--today .daily__label { color: #35231f; }
+
+/* The tour bubble stays light in dark mode, so it keeps the light palette inside. */
+html[data-theme='dark'] .tour-bubble { --color-chocolate: #35231f; --color-cream: #fff8ef; --text-primary: #35231f; --text-secondary: #6b524a; --border: #ead9c2; --bg-surface: #fdf0de; --bg-sunken: #f3e2c9; color: #35231f; }

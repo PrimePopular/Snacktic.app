@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { AdCard, useRotatedAds } from '../../features/ads';
-import { getMyPenName, listAnonFeed, postAnon, recordAnonViews, reportAnon, useAnonStatus } from '../../features/anonymous';
+import { getMyPenName, listAnonFeed, postAnon, recordAnonViews, reportAnon, shareAnonPost, useAnonStatus } from '../../features/anonymous';
 import type { AnonPost } from '../../features/anonymous';
 import { useAuth } from '../../features/authentication';
 import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
@@ -121,6 +121,17 @@ export default function AnonymousPage() {
     io.observe(node);
   }, []);
 
+  // All hooks stay above this early return, or a refresh (signed out for a moment) crashes the page.
+  const [eventPool, setEventPool] = useState<{ items: EventItem[]; categories: EventCategory[] }>({ items: [], categories: [] });
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([listUpcomingEvents(), listCategories('event')])
+      .then(([items, categories]) => alive && setEventPool({ items: items.slice(0, 12).sort(() => Math.random() - 0.5), categories }))
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  const [reading, setReading] = useState<AnonPost | null>(null);
+
   if (!signedIn) {
     return (
       <>
@@ -156,6 +167,12 @@ export default function AnonymousPage() {
     setBusy(false);
   }
 
+  async function sharePost(post: AnonPost) {
+    const result = await shareAnonPost(post);
+    if (result === 'copied') setMessage({ kind: 'ok', text: 'Copied. Paste it in a chat.' });
+    if (result === 'failed') setMessage({ kind: 'error', text: "Couldn't share that one." });
+  }
+
   async function report(post: AnonPost) {
     if (!window.confirm('Report this post? If enough people report it, it is hidden until an admin looks.')) return;
     try {
@@ -167,18 +184,9 @@ export default function AnonymousPage() {
   }
 
   // Upcoming events are mixed in now and then (never games), and the most viewed post of the week is pinned on top.
-  const [eventPool, setEventPool] = useState<{ items: EventItem[]; categories: EventCategory[] }>({ items: [], categories: [] });
-  useEffect(() => {
-    let alive = true;
-    void Promise.all([listUpcomingEvents(), listCategories('event')])
-      .then(([items, categories]) => alive && setEventPool({ items: items.slice(0, 12).sort(() => Math.random() - 0.5), categories }))
-      .catch(() => undefined);
-    return () => { alive = false; };
-  }, []);
   const top = (posts ?? []).reduce<AnonPost | null>((best, p) => (p.views >= 10 && (!best || p.views > best.views) ? p : best), null);
   const ordered = top ? [top, ...(posts ?? []).filter((p) => p.id !== top.id)] : (posts ?? []);
 
-  const [reading, setReading] = useState<AnonPost | null>(null);
   const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number]; event?: EventItem; i: number; pinned?: boolean }[] = [];
   let sinceAd = 0;
   let gapIndex = 0;
@@ -306,6 +314,7 @@ export default function AnonymousPage() {
                 {row.post.body.length > 320 && <button type="button" className="anon__more" onClick={() => setReading(row.post!)}>Read the full post</button>}
                 <div className="anon__meta">
                   <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()}</span>
+                  <button type="button" className="link-button" onClick={() => void sharePost(row.post!)}>Share</button>
                   {row.post.reported ? <span>Reported</span> : <button type="button" className="link-button" onClick={() => void report(row.post!)}>Report</button>}
                 </div>
               </li>

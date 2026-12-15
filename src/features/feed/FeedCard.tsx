@@ -88,7 +88,7 @@ export function FeedCard({ title, categoryId, imageUrl, categoryName, tag, pill,
         </span>
         <span className="feed-card__status" role="status">{status}</span>
         <span className="feed-card__actions">
-          <button type="button" className="icon-button" aria-pressed={saved} aria-label={saved ? `Unlike ${title}` : `Like ${title}`} onClick={onToggleSaved}>
+          <button type="button" className="icon-button" aria-pressed={saved} aria-label={saved ? `Remove ${title} from saved` : `Save ${title}`} onClick={onToggleSaved}>
             <HeartIcon filled={saved} />
           </button>
           <button type="button" className="icon-button" aria-label={`Share ${title}`} onClick={onShare}>

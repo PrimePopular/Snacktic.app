@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
 import { savedKeys } from '../../features/recommendations';
-import { Button, EmptyState, Loading, PageHeader, TextField } from '../../shared/components';
+import { Button, EmptyState, Loading, Modal, PageHeader, TextField } from '../../shared/components';
 
 type When = 'all' | 'week' | 'month' | 'pick';
 
@@ -19,6 +19,8 @@ export default function SavedEventsPage() {
   const [failed, setFailed] = useState(false);
   const [when, setWhen] = useState<When>('all');
   const [day, setDay] = useState('');
+  const [open, setOpen] = useState(false);
+  const titleId = useId();
 
   useEffect(() => {
     let alive = true;
@@ -64,12 +66,25 @@ export default function SavedEventsPage() {
         </EmptyState>
       ) : (
         <>
-          <div className="filter-sheet__options" role="group" aria-label="When it happens">
-            {([['all', 'All'], ['week', 'Next 7 days'], ['month', 'Next 30 days'], ['pick', 'Pick a date']] as [When, string][]).map(([w, label]) => (
-              <button key={w} type="button" aria-pressed={when === w} onClick={() => setWhen(w)}>{label}</button>
-            ))}
+          <div className="filter-bar">
+            <button type="button" className={`filter-button ${when !== 'all' ? 'filter-button--active' : ''}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              {when === 'all' ? 'Filter' : `Filter: ${when === 'week' ? 'Next 7 days' : when === 'month' ? 'Next 30 days' : day ? new Date(`${day}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'Pick a date'}`}
+            </button>
+            {when !== 'all' && <button type="button" className="link-button" onClick={() => { setWhen('all'); setDay(''); }}>Clear</button>}
           </div>
-          {when === 'pick' && <TextField label="Event day" type="date" value={day} onChange={(e) => setDay(e.target.value)} />}
+          <Modal open={open} onClose={() => setOpen(false)} labelledBy={titleId}>
+            <div className="filter-sheet">
+              <h2 id={titleId}>When does it happen?</h2>
+              <div className="filter-sheet__options" role="group" aria-label="When it happens">
+                {([['all', 'All my saved events'], ['week', 'Next 7 days'], ['month', 'Next 30 days'], ['pick', 'Pick a date']] as [When, string][]).map(([w, label]) => (
+                  <button key={w} type="button" aria-pressed={when === w} onClick={() => setWhen(w)}>{label}</button>
+                ))}
+              </div>
+              {when === 'pick' && <TextField label="Event day" type="date" value={day} onChange={(e) => setDay(e.target.value)} />}
+              <Button onClick={() => setOpen(false)}>Done</Button>
+            </div>
+          </Modal>
           {shown.length === 0 ? (
             <p className="events-none text-secondary">None of your saved events happen then.</p>
           ) : (

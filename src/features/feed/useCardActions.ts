@@ -3,6 +3,7 @@ import { playTap } from '../../services/sound';
 import { isSaved, recordInterest, toggleSaved } from '../recommendations';
 import type { SavedKind } from '../recommendations';
 import { shareContent } from './share';
+import { heartPop } from './heartPop';
 
 interface Options {
   kind: SavedKind;
@@ -33,6 +34,7 @@ export function useCardActions({ kind, id, categoryId, title, shareText }: Optio
     playTap();
     const now = toggleSaved(kind, id);
     setSaved(now);
+    heartPop(now, kind === 'event' ? 'Find it in Profile, Saved events' : 'Added to your saved list');
     if (now) recordInterest(categoryId, 4);
   }
 

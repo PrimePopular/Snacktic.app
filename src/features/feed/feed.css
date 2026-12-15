@@ -166,3 +166,11 @@
 .detail-sheet .content-tag, .modal .content-tag { position: static; }
 
 .feed-card__pill { max-width: calc(100% - var(--space-6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.heart-pop { position: fixed; left: 50%; top: 42%; z-index: 3000; display: grid; justify-items: center; gap: 4px; padding: 18px 26px; border-radius: 24px; background: rgb(20 16 28 / 0.88); color: #fff3e2; pointer-events: none; transform: translate(-50%, -50%); animation: heart-pop 1.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards; text-align: center; }
+.heart-pop strong { font-size: 1.1rem; }
+.heart-pop span { font-size: 0.8rem; opacity: 0.8; }
+.heart-pop svg { animation: heart-beat 0.5s ease 0.05s both; }
+@keyframes heart-pop { 0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -58%) scale(1); } }
+@keyframes heart-beat { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .heart-pop, .heart-pop svg { animation-duration: 1.6s; } .heart-pop svg { animation: none; } }

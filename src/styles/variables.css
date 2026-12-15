@@ -105,3 +105,46 @@ html[data-theme='dark'] .app-nav__link[aria-current='page'] .app-nav__icon { col
 html[data-theme='dark'] .daily, html[data-theme='dark'] .treasure-card--win { background: #3a2f12; }
 html[data-theme='dark'] .cross-teaser__media, html[data-theme='dark'] .slot-card__art, html[data-theme='dark'] .admin-row__pic, html[data-theme='dark'] .fps-card__img { background: #2a2145; }
 html[data-theme='dark'] .fps { background: #14101c; color: #f1e4d4; }
+
+/* Dark mode: text that sits on orange or rose stays dark brown. */
+html[data-theme='dark'] .bell-button__badge,
+html[data-theme='dark'] .cross-teaser__cta,
+html[data-theme='dark'] .daily-bar__btn,
+html[data-theme='dark'] .daily__claim,
+html[data-theme='dark'] .daily__day--today,
+html[data-theme='dark'] .detail__like--on,
+html[data-theme='dark'] .featured__tag,
+html[data-theme='dark'] .ff-steps__icon,
+html[data-theme='dark'] .ff-tag::after,
+html[data-theme='dark'] .install-arrow,
+html[data-theme='dark'] .mode-card__tag,
+html[data-theme='dark'] .news-card__sticker,
+html[data-theme='dark'] .points-chip,
+html[data-theme='dark'] .px-icon,
+html[data-theme='dark'] .pxs-done__link,
+html[data-theme='dark'] .pxs-intro__orb,
+html[data-theme='dark'] .reward-card__cost,
+html[data-theme='dark'] .rule-line--ok .rule-line__tick,
+html[data-theme='dark'] .signup-strip,
+html[data-theme='dark'] .steps__item--now .steps__dot,
+html[data-theme='dark'] .tap-test__button,
+html[data-theme='dark'] .tour-signup-pill,
+html[data-theme='dark'] .treasure-cta,
+html[data-theme='dark'] /* Find a Friend: a big,
+html[data-theme='dark'] playful activity,
+html[data-theme='dark'] not a plain card. */
+.ff-hero,
+html[data-theme='dark'] /* Rewards page styles. Use tokens from styles/variables.css. */
+
+.balance-hero,
+html[data-theme='dark'] /* Sign up: the Snacktic colours (orange,
+html[data-theme='dark'] chocolate,
+html[data-theme='dark'] cream),
+html[data-theme='dark'] never a foreign blue. */
+.signup-banner,
+html[data-theme='dark'] /* The "live" tag shown on every screen while Find a Friend is on. */
+.ff-tag,
+html[data-theme='dark'] /* Used in the tour: a bold Sign up bar that stays on every slide. */
+.tour-signup { color: #35231f; }
+html[data-theme='dark'] .daily__day--done { background: #2c3a20; }
+html[data-theme='dark'] .daily__day--today .daily__label { color: #35231f; }

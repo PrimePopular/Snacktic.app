@@ -178,6 +178,7 @@ export default function AnonymousPage() {
   const top = (posts ?? []).reduce<AnonPost | null>((best, p) => (p.views >= 10 && (!best || p.views > best.views) ? p : best), null);
   const ordered = top ? [top, ...(posts ?? []).filter((p) => p.id !== top.id)] : (posts ?? []);
 
+  const [reading, setReading] = useState<AnonPost | null>(null);
   const rows: { key: string; post?: AnonPost; ad?: (typeof ads)[number]; event?: EventItem; i: number; pinned?: boolean }[] = [];
   let sinceAd = 0;
   let gapIndex = 0;
@@ -301,7 +302,8 @@ export default function AnonymousPage() {
                   <span>· {ago(row.post.createdAt)}</span>
                 </div>
                 {row.pinned && <span className="anon__pin">Most viewed this week</span>}
-                <p>{row.post.body}</p>
+                <p className={row.post.body.length > 320 ? 'anon__clamp' : undefined}>{row.post.body}</p>
+                {row.post.body.length > 320 && <button type="button" className="anon__more" onClick={() => setReading(row.post!)}>Read the full post</button>}
                 <div className="anon__meta">
                   <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()}</span>
                   {row.post.reported ? <span>Reported</span> : <button type="button" className="link-button" onClick={() => void report(row.post!)}>Report</button>}
@@ -311,6 +313,16 @@ export default function AnonymousPage() {
           )}
         </ul>
       )}
+
+      <Modal open={reading !== null} onClose={() => setReading(null)} labelledBy={guideTitle}>
+        {reading && (
+          <div className="anon__full">
+            <h2 id={guideTitle}>{reading.penName ?? 'Anonymous'}</h2>
+            <p>{reading.body}</p>
+            <Button onClick={() => setReading(null)}>Close</Button>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={guideOpen} onClose={closeGuide} labelledBy={guideTitle}>
         <div className="buy-sheet event-guide">

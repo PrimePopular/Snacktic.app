@@ -95,7 +95,7 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
   if (options.length < 2 && !hasSaved && !onDateChange) return null;
 
   const categoryLabel =
-    value === 'all' ? null : value === 'saved' ? 'Liked' : (categories.find((c) => c.id === value)?.name ?? null);
+    value === 'all' ? null : value === 'saved' ? 'Saved' : (categories.find((c) => c.id === value)?.name ?? null);
   const dayLabel = dateValue === 'any' ? null : dateValue === 'pick' && pickDay ? new Date(`${pickDay}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : dateLabels[dateValue];
   const currentLabel = [categoryLabel, dayLabel].filter(Boolean).join(' · ') || null;
 
@@ -126,6 +126,7 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
       <Modal open={open} onClose={() => setOpen(false)} labelledBy={titleId}>
         <div className="filter-sheet">
           <h2 id={titleId}>Show me</h2>
+          {onDateChange && <h3 className="filter-sheet__heading">When</h3>}
           {onDateChange && (
             <div className="filter-sheet__options" role="group" aria-label="When">
               {(Object.keys(dateLabels) as DateFilter[]).map((d) => (
@@ -141,13 +142,14 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
               <input className="field__input" type="date" value={pickDay} onChange={(e) => onPickDay(e.target.value)} />
             </label>
           )}
+          <h3 className="filter-sheet__heading">Show</h3>
           <div className="filter-sheet__options" role="group" aria-label="Filter options">
             <button type="button" aria-pressed={value === 'all'} onClick={() => choose('all')}>
-              Everything
+              All types
             </button>
             {hasSaved && (
               <button type="button" aria-pressed={value === 'saved'} onClick={() => choose('saved')}>
-                Liked by me
+                Saved by me
               </button>
             )}
             {options.map((c) => (

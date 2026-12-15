@@ -90,7 +90,7 @@ export function DetailSheet({ open, onClose, title, categoryId, imageUrl, catego
           <div className="detail__actions">
             <button type="button" className={`detail__like ${saved ? 'detail__like--on' : ''}`} aria-pressed={saved} onClick={onToggleSaved}>
               <HeartIcon filled={saved} />
-              {saved ? 'Liked' : 'Like'}
+              {saved ? 'Saved' : 'Save'}
             </button>
             <button type="button" className="detail__share" onClick={onShare}>
               <ShareIcon />

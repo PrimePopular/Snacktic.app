@@ -600,3 +600,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Dark mode for the whole app: Profile → Settings and account → Appearance (Light, Dark, Automatic). Saved on the device. Done by swapping the brand palette, so a few small spots may still look odd; tell us which.
 - Anonymous nights: timeline-style feed (avatar on the left, name and time, text, views), a "Most viewed this week" post pinned on top (once a post has 10 real views), and an upcoming event mixed in every 6 posts (never games).
 - Not done: server-side hearts for games, a list of who viewed a post (would reveal who read what; only counts exist).
+
+## Update 091 — Clean-up round
+- Tapping the heart on an event (or place, shop) now pops up a heart with "Saved" and where to find it; buttons say Save/Saved instead of Like. Discover's filter has headings (When / Show), "All types" and "Saved by me".
+- Saved events page uses a Filter button (all, next 7 days, next 30 days, pick a date).
+- Appearance picker uses icons: sun, moon, "Same as phone".
+- Dark mode: text on orange buttons (daily reward and others) stays dark and readable.
+- Anonymous nights: posts are separate cards with space between; long posts (over 320 characters) are cut short with "Read the full post", which opens the whole text; the "Share something" box text is readable again.
+- Planned later: an ADVANCED tour (where to add events, saving events, anonymous nights, dark mode and other extras). The basic tour stays short and is not extended.

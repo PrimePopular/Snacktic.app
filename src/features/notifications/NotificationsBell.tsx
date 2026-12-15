@@ -2,9 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { navigate } from '../../core/router';
 import { POINTS_CHANGED_EVENT } from '../points';
 import { playChime } from '../../services/sound';
-import { Button, Modal } from '../../shared/components';
+import { Modal } from '../../shared/components';
 import { useAuth } from '../authentication';
-import { listNotifications, markAllRead } from './notificationsService';
+import { listNotifications, markAllRead, remindSavedEvents } from './notificationsService';
 import type { AppNotification } from './notificationsService';
 import './notifications.css';
 
@@ -45,15 +45,18 @@ export function NotificationsBell() {
       known.current = null;
       return;
     }
-    void load();
+    void remindSavedEvents().then(load);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void load();
     }, 60_000);
     const onOnline = () => void load();
+    const onShow = () => { if (document.visibilityState === 'visible') void remindSavedEvents(); };
+    document.addEventListener('visibilitychange', onShow);
     window.addEventListener('online', onOnline);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onShow);
     };
   }, [signedIn, load]);
 
@@ -81,37 +84,39 @@ export function NotificationsBell() {
         {unread > 0 && <span className="bell-button__badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} labelledBy={titleId}>
+      <Modal open={open} onClose={() => setOpen(false)} labelledBy={titleId} className="notes-modal">
         <div className="notes">
-          <h2 id={titleId}>Messages</h2>
+          <div className="notes__head">
+            <h2 id={titleId}>Messages</h2>
+            <button type="button" className="notes__close" onClick={() => setOpen(false)} aria-label="Close">×</button>
+          </div>
           {items.length === 0 ? (
-            <p className="text-secondary">Nothing here yet.</p>
+            <p className="notes__empty">Nothing here yet. News about your points, events and orders will show up here.</p>
           ) : (
             <ul className="notes__list">
-              {items.map((n) => (
-                <li key={n.id} className={fresh.has(n.id) ? 'notes__item notes__item--new' : 'notes__item'}>
-                  <strong>{n.title}</strong>
-                  {n.body && <p>{n.body}</p>}
-                  <span className="text-xs text-secondary">{timeFormat.format(new Date(n.createdAt))}</span>
-                  {n.link && (
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => {
-                        setOpen(false);
-                        navigate(n.link);
-                      }}
-                    >
-                      Open
-                    </button>
-                  )}
-                </li>
-              ))}
+              {items.map((n) => {
+                const inner = (
+                  <>
+                    <span className="notes__dot" aria-hidden="true" />
+                    <span className="notes__text">
+                      <strong>{n.title}</strong>
+                      {n.body && <span className="notes__body">{n.body}</span>}
+                      <span className="notes__time">{timeFormat.format(new Date(n.createdAt))}</span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={n.id} className={fresh.has(n.id) ? 'notes__item notes__item--new' : 'notes__item'}>
+                    {n.link ? (
+                      <button type="button" className="notes__row" onClick={() => { setOpen(false); navigate(n.link); }}>{inner}</button>
+                    ) : (
+                      <div className="notes__row">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
-          <Button variant="ghost" onClick={() => setOpen(false)}>
-            Close
-          </Button>
         </div>
       </Modal>
     </>

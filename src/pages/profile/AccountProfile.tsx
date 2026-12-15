@@ -51,11 +51,10 @@ export function AccountProfile() {
       )}
 
       <AnonProfileRow />
-      {!isAdminRole(profile.role) && (
-        <Button variant="secondary" to="/my-events">
-          Add your own event
-        </Button>
-      )}
+      <Link to="/saved" className="anon-row anon-row--plain">
+        <span className="anon-row__title">Saved events</span>
+        <span className="anon-row__sub">Events you hearted, with reminders before they start.</span>
+      </Link>
 
       <Card className="account-section">
         <details className="settings-fold">
@@ -90,6 +89,11 @@ export function AccountProfile() {
             <SoundToggle />
             <PushSettings />
             <div className="account-links">
+              {!isAdminRole(profile.role) && (
+                <Button variant="secondary" to="/my-events">
+                  Add your own event
+                </Button>
+              )}
               <Button variant="secondary" to="/reset-password">
                 Change password
               </Button>

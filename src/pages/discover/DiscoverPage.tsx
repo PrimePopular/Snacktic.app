@@ -22,18 +22,24 @@ import './discover.css';
 
 type Section = 'events' | 'places' | 'shops' | 'announcements' | 'news';
 type Filter = number | 'all' | 'saved';
-type DateFilter = 'any' | 'today' | 'tomorrow' | 'weekend';
+type DateFilter = 'any' | 'today' | 'tomorrow' | 'weekend' | 'pick';
 
 const DAY = 86_400_000;
-const dateLabels: Record<DateFilter, string> = { any: 'Any time', today: 'Today', tomorrow: 'Tomorrow', weekend: 'This weekend' };
+const dateLabels: Record<DateFilter, string> = { any: 'Any time', today: 'Today', tomorrow: 'Tomorrow', weekend: 'This weekend', pick: 'Pick a date' };
 
 function overlaps(event: EventItem, from: number, to: number): boolean {
   return Date.parse(event.startsAt) < to && Date.parse(event.expiresAt) > from;
 }
 
 /** Does the event happen (at least partly) on the chosen day or weekend? */
-function matchesDate(event: EventItem, filter: DateFilter, now: Date = new Date()): boolean {
+function matchesDate(event: EventItem, filter: DateFilter, pickDay = '', now: Date = new Date()): boolean {
   if (filter === 'any') return true;
+  if (filter === 'pick') {
+    if (!pickDay) return true;
+    const [y, m, d] = pickDay.split('-').map(Number);
+    const from = new Date(y, m - 1, d).getTime();
+    return overlaps(event, from, from + DAY);
+  }
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (filter === 'today') return overlaps(event, today, today + DAY);
   if (filter === 'tomorrow') return overlaps(event, today + DAY, today + 2 * DAY);
@@ -43,9 +49,15 @@ function matchesDate(event: EventItem, filter: DateFilter, now: Date = new Date(
   return overlaps(event, saturday, saturday + 2 * DAY);
 }
 
+/** Every word typed must appear somewhere (so "party friday" finds a Friday party), ignoring capitals and accents. */
+function plain(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
 function matchesSearch(text: string, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  return needle === '' || text.toLowerCase().includes(needle);
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = plain(text);
+  return words.every((w) => hay.includes(w));
 }
 type LoadState<T> = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: T };
 
@@ -60,6 +72,8 @@ interface FilterProps {
   /** Events only: also filter by day. */
   dateValue?: DateFilter;
   onDateChange?: (value: DateFilter) => void;
+  pickDay?: string;
+  onPickDay?: (value: string) => void;
 }
 
 function FilterIcon() {
@@ -74,7 +88,7 @@ function FilterIcon() {
  * One Filter button instead of a row of tags. It opens a sheet with everything, saved items and each
  * category. Choosing a category also teaches the Home feed what the student likes.
  */
-function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValue = 'any', onDateChange }: FilterProps) {
+function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValue = 'any', onDateChange, pickDay = '', onPickDay }: FilterProps) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const options = categories.filter((c) => usedIds.has(c.id));
@@ -82,7 +96,7 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
 
   const categoryLabel =
     value === 'all' ? null : value === 'saved' ? 'Liked' : (categories.find((c) => c.id === value)?.name ?? null);
-  const dayLabel = dateValue === 'any' ? null : dateLabels[dateValue];
+  const dayLabel = dateValue === 'any' ? null : dateValue === 'pick' && pickDay ? new Date(`${pickDay}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : dateLabels[dateValue];
   const currentLabel = [categoryLabel, dayLabel].filter(Boolean).join(' · ') || null;
 
   function choose(next: Filter) {
@@ -120,6 +134,12 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
                 </button>
               ))}
             </div>
+          )}
+          {onDateChange && dateValue === 'pick' && onPickDay && (
+            <label className="field">
+              <span className="field__label">Which day?</span>
+              <input className="field__input" type="date" value={pickDay} onChange={(e) => onPickDay(e.target.value)} />
+            </label>
           )}
           <div className="filter-sheet__options" role="group" aria-label="Filter options">
             <button type="button" aria-pressed={value === 'all'} onClick={() => choose('all')}>
@@ -160,6 +180,7 @@ export default function DiscoverPage() {
   const [eventFilter, setEventFilter] = useState<Filter>('all');
   const [placeFilter, setPlaceFilter] = useState<Filter>('all');
   const [dateFilter, setDateFilter] = useState<DateFilter>('any');
+  const [pickDay, setPickDay] = useState('');
   const [query, setQuery] = useState('');
 
   const loadEvents = useCallback(async () => {
@@ -283,8 +304,8 @@ export default function DiscoverPage() {
                 const { items, categories } = events.data;
                 const shown = items
                   .filter((e) => (eventFilter === 'all' ? true : eventFilter === 'saved' ? isSaved('event', e.id) : e.categoryId === eventFilter))
-                  .filter((e) => matchesDate(e, dateFilter))
-                  .filter((e) => matchesSearch(`${e.name} ${e.description} ${e.locationText}`, query));
+                  .filter((e) => matchesDate(e, dateFilter, pickDay))
+                  .filter((e) => matchesSearch(`${e.name} ${e.description} ${e.locationText} ${categories.find((c) => c.id === e.categoryId)?.name ?? ''} ${new Date(e.startsAt).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}`, query));
                 return (
                   <>
                     <FilterButton
@@ -295,6 +316,8 @@ export default function DiscoverPage() {
                       onChange={setEventFilter}
                       dateValue={dateFilter}
                       onDateChange={setDateFilter}
+                      pickDay={pickDay}
+                      onPickDay={setPickDay}
                     />
                     {shown.length === 0 && <p className="events-none text-secondary">Nothing matches. Try a different search or filter.</p>}
                     <ul className="event-grid">

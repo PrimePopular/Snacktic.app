@@ -588,3 +588,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Anonymous nights: whole screen goes dark, readable title. Admin tab moved to Content, with a card comparing real views to boosted views.
 - Profile: Anonymous nights sits right under your name with a "Show on my Home" switch (a card on Home shows one recent anonymous post). Add your own event is next to it, Send points is folded, Account links moved into Settings and account.
 - Terms and Privacy no longer say the owner can link a post to an account or share it with authorities (owner's decision for now; discuss with a lawyer).
+
+## Update 089 — Saved events, reminders, dates, messages panel
+- Profile: Add your own event now lives in Settings and account; "Show on my Home" is a normal tick box; a Saved events page (`/saved`) lists hearted events soonest first, with filters by the day the event happens (next 7 days, next 30 days, pick a date). No limit on how many.
+- Reminders: when the app is opened, hearted events starting within 2 days get one message each (SQL 057). They arrive when the student opens the app; reminders while the app is closed need a scheduler and push (later).
+- Discover: Filter has "Pick a date"; search now matches every word typed, ignores accents, and also looks at the category and weekday.
+- Messages panel redesigned (padding fixed so the header is no longer clipped, a close button, a dot for new items, tap a row to open it).
+- Anonymous nights: twinkling stars; views now count once per student per post (SQL 057); a Boost views card at the top of the admin page.

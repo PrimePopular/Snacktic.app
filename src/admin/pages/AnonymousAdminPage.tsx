@@ -75,11 +75,15 @@ export function AnonymousAdminPage({ owner }: { owner: boolean }) {
       {owner && (
         <Card>
           <h2>Real views vs boosted views</h2>
-          <p><strong>{realTotal}</strong> real views · <strong>{fakeTotal}</strong> added by boosts · <strong>{shownTotal}</strong> shown to students ({fakePct}% boosted).</p>
+          <p><strong>{realTotal}</strong> real views (each student counted once per post) · <strong>{fakeTotal}</strong> added by boosts · <strong>{shownTotal}</strong> shown to students ({fakePct}% boosted).</p>
           <p className="text-small text-secondary">
             Posts are kept for 7 days, so this covers the posts you can see below. When the real number is growing by itself, you can stop boosting. To boost a post, scroll to it and tap "Boost views".
           </p>
         </Card>
+      )}
+
+      {owner && posts.length > 0 && (
+        <BoostCard posts={posts} busy={busy} onBoost={(id, total, days) => void run(() => ownerAnonBoost(id, total, days), 'Boost saved. The number rises slowly by itself.')} />
       )}
 
       {owner && (
@@ -158,5 +162,30 @@ export function AnonymousAdminPage({ owner }: { owner: boolean }) {
         ))
       )}
     </div>
+  );
+}
+
+function BoostCard({ posts, busy, onBoost }: { posts: AdminAnonPost[]; busy: boolean; onBoost: (id: string, total: number, days: number) => void }) {
+  const [id, setId] = useState(posts[0]?.id ?? '');
+  const [total, setTotal] = useState('300');
+  const [days, setDays] = useState('3');
+  const chosen = posts.find((p) => p.id === id) ?? posts[0];
+  return (
+    <Card>
+      <h2>Boost views</h2>
+      <p className="text-small text-secondary">Pick a post, say how many extra views it should slowly gain and over how many days. Students see the bigger number; the real number stays visible only here. Use 0 to remove a boost.</p>
+      <label className="field">
+        <span className="field__label">Post</span>
+        <select className="field__input" value={chosen?.id ?? ''} onChange={(e) => setId(e.target.value)}>
+          {posts.map((p) => <option key={p.id} value={p.id}>{p.body.slice(0, 50)} · {p.views} real{p.boostTotal ? ` · +${p.boostTotal} boost` : ''}</option>)}
+        </select>
+      </label>
+      <div className="ann__actions">
+        <input className="field__input" type="number" min="0" inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value)} aria-label="Extra views" />
+        <input className="field__input" type="number" min="0.1" step="0.5" inputMode="decimal" value={days} onChange={(e) => setDays(e.target.value)} aria-label="Over how many days" />
+      </div>
+      <p className="text-small text-secondary">extra views, over days</p>
+      <Button disabled={busy || !chosen} onClick={() => chosen && onBoost(chosen.id, Math.max(0, Math.round(Number(total) || 0)), Math.max(0.1, Number(days) || 3))}>Apply boost</Button>
+    </Card>
   );
 }

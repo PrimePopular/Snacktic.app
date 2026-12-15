@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import '../../pages/anonymous/anonymous.css';
+import { CheckboxField } from '../../shared/components';
 import { Link } from '../../core/router';
 import { listAnonFeed, useAnonStatus } from './anonymousService';
 import type { AnonPost } from './anonymousService';
@@ -23,10 +24,11 @@ export function AnonProfileRow() {
         <span className="anon-row__title">Anonymous nights</span>
         <span className="anon-row__sub">{status.open ? 'Open now. Say it, nobody sees your name.' : 'Opens Friday 9pm. Read what students shared.'}</span>
       </Link>
-      <label className="anon-row__toggle">
-        <input type="checkbox" checked={onHome} onChange={(e) => { setOnHome(e.target.checked); setAnonHome(e.target.checked); }} />
-        <span>Show on my Home</span>
-      </label>
+      <div className="anon-row__toggle">
+        <CheckboxField checked={onHome} onChange={(e) => { setOnHome(e.target.checked); setAnonHome(e.target.checked); }}>
+          Show on my Home
+        </CheckboxField>
+      </div>
     </div>
   );
 }

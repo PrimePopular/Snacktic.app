@@ -71,3 +71,34 @@ html[data-night='1'] .top-bar { background: #120d22; }
 .anon-home p{margin:6px 0;font-size:.95rem}
 .anon-home__tag{font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffb347}
 .anon-home__more{font-size:.8rem;opacity:.8}
+
+/* Twinkling stars behind the whole night screen */
+.anon { position: relative; isolation: isolate; }
+.anon::before, .anon::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-repeat: repeat;
+}
+.anon::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 120px, #ffe9a8, transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 230px 180px, #cfe0ff, transparent),
+    radial-gradient(2px 2px at 300px 90px, #fff, transparent),
+    radial-gradient(1px 1px at 50px 210px, #fff, transparent);
+  background-size: 340px 260px;
+  animation: anon-twinkle 3.5s ease-in-out infinite alternate;
+}
+.anon::after {
+  background-image:
+    radial-gradient(1px 1px at 60px 70px, #fff, transparent),
+    radial-gradient(2px 2px at 140px 160px, #ffd9f0, transparent),
+    radial-gradient(1px 1px at 210px 30px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 270px 220px, #fff, transparent);
+  background-size: 310px 280px;
+  animation: anon-twinkle 5s ease-in-out 1.2s infinite alternate;
+}
+@keyframes anon-twinkle { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .anon::before, .anon::after { animation: none; opacity: .7; } }
+
+.anon-row--plain{background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-sm,0 1px 4px rgba(0,0,0,.12));text-decoration:none}

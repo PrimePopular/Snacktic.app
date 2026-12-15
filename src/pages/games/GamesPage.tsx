@@ -7,7 +7,9 @@ import { useGameArt } from '../../features/gameart';
 import { CardArt } from '../../features/feed';
 import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
-import { Button, Card, PageHeader } from '../../shared/components';
+import { useEffect, useId, useState } from 'react';
+import { listGalleryGames } from '../../features/gallery';
+import { Button, Card, Modal, PageHeader } from '../../shared/components';
 import './games.css';
 
 function formatDate(iso: string): string {
@@ -25,6 +27,14 @@ export default function GamesPage() {
   const findFriend = useLiveFindFriend();
   const ads = useRotatedAds('games');
   const art = useGameArt();
+  const [introOpen, setIntroOpen] = useState(false);
+  const [galleryCount, setGalleryCount] = useState(0);
+  const introId = useId();
+  useEffect(() => {
+    let alive = true;
+    void listGalleryGames().then((g) => alive && setGalleryCount(g.length));
+    return () => { alive = false; };
+  }, []);
 
   return (
     <>
@@ -61,6 +71,26 @@ export default function GamesPage() {
           </div>
         )}
       </section>
+
+      {galleryCount > 0 && (
+        <section className="games-section" aria-label="Game gallery">
+          <button type="button" className="gallery-entry" onClick={() => setIntroOpen(true)}>
+            <span>
+              <strong>Game gallery</strong>
+              <span>Finish games, earn points and badges</span>
+            </span>
+            <span aria-hidden="true">🏅</span>
+          </button>
+          <Modal open={introOpen} onClose={() => setIntroOpen(false)} labelledBy={introId}>
+            <div className="gallery-intro">
+              <h2 id={introId}>Game gallery</h2>
+              <p>Complete games here. Finish every level to earn Crumb Points and a badge. Your levels are saved, so you can stop and carry on any time.</p>
+              <Button to="/gallery">Open the gallery</Button>
+              <Button variant="secondary" onClick={() => setIntroOpen(false)}>Not now</Button>
+            </div>
+          </Modal>
+        </section>
+      )}
 
       <CrossEvent />
       <CrossFeature section="games" />

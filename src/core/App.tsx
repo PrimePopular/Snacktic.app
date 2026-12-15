@@ -19,6 +19,8 @@ import BillboardsPage from '../pages/billboards/BillboardsPage';
 import DiscoverPage from '../pages/discover/DiscoverPage';
 import { GameHost } from '../pages/games/GameHost';
 import { SpecialEventHost } from '../pages/games/SpecialEventHost';
+import GalleryPage from '../pages/games/GalleryPage';
+import GalleryPlayPage from '../pages/games/GalleryPlayPage';
 import GamesPage from '../pages/games/GamesPage';
 import HomePage from '../pages/home/HomePage';
 import NewsPage from '../pages/news/NewsPage';
@@ -51,6 +53,8 @@ const routes: RouteDef[] = [
   { path: '/news', title: 'News', render: () => <NewsPage /> },
   { path: '/billboards', title: 'Billboards', render: () => <BillboardsPage /> },
   { path: '/games', title: 'Games', render: () => <GamesPage /> },
+  { path: '/gallery', title: 'Game gallery', render: () => <GalleryPage /> },
+  { path: '/gallery/:id', title: 'Game gallery', render: (p) => <GalleryPlayPage id={p.id} /> },
   { path: '/games/:id', title: 'Games', render: (p) => <GameHost id={p.id} /> },
   { path: '/games/events/:id', title: 'Special event', render: (p) => <SpecialEventHost id={p.id} /> },
   { path: '/find-a-friend', title: 'Find a Friend', render: () => <FindFriendPage /> },

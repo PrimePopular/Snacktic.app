@@ -314,9 +314,18 @@ export default function AnonymousPage() {
                 {row.post.body.length > 320 && <button type="button" className="anon__more" onClick={() => setReading(row.post!)}>Read the full post</button>}
                 <div className="anon__meta">
                   <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" /></svg> {row.post.views.toLocaleString()}</span>
-                  <button type="button" className="link-button" onClick={() => void sharePost(row.post!)}>Share</button>
-                  {row.post.reported ? <span>Reported</span> : <button type="button" className="link-button" onClick={() => void report(row.post!)}>Report</button>}
+                  <button type="button" className="anon__share" onClick={() => void sharePost(row.post!)} aria-label="Share this post">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" /></svg>
+                    Share
+                  </button>
                 </div>
+                {row.post.reported ? (
+                  <span className="anon__flag anon__flag--done" aria-label="You reported this">Reported</span>
+                ) : (
+                  <button type="button" className="anon__flag" onClick={() => void report(row.post!)} aria-label="Report this post" title="Report">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>
+                  </button>
+                )}
               </li>
             ) : null,
           )}

@@ -11,6 +11,7 @@ import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BillboardsAdminPage } from './pages/BillboardsAdminPage';
 import { CampusPage } from './pages/CampusPage';
 import { CategoriesPage } from './pages/CategoriesPage';
+import { GalleryAdminPage } from './pages/GalleryAdminPage';
 import { CommunityAdminPage } from './pages/CommunityAdminPage';
 import { EventRequestsPage } from './pages/EventRequestsPage';
 import { AnonymousAdminPage } from './pages/AnonymousAdminPage';
@@ -49,7 +50,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -96,6 +97,7 @@ const sections: Section[] = [
   { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
   { id: 'findfriend', label: 'Find a Friend', group: 'Games', ownerOnly: true, hint: 'Challenges where students scan each other to earn Friend Points.' },
   { id: 'gamechallenges', label: 'Game challenges', group: 'Games', ownerOnly: true, hint: 'Special game events and their prizes.' },
+  { id: 'gallery', label: 'Game gallery', group: 'Games', ownerOnly: true, hint: 'Add, switch off or remove gallery games. Includes a 10-level test game.' },
   { id: 'games', label: 'Game points', group: 'Games', ownerOnly: true, hint: 'How many points each game gives.' },
   { id: 'treasure', label: 'Treasure Hunt', group: 'Games', ownerOnly: true, hint: 'Hidden codes students can find around campus.' },
   { id: 'ads', label: 'Ads', group: 'Promote', ownerOnly: true, hint: 'Ads shown inside the app and what they earn.' },
@@ -195,6 +197,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'treasure' && owner && <TreasureAdminPage />}
       {tab === 'crossmix' && owner && <CrossMixPage />}
       {tab === 'games' && owner && <GamesAdminPage />}
+      {tab === 'gallery' && owner && <GalleryAdminPage />}
       {tab === 'announcements' && <AnnouncementsPage />}
       {tab === 'billboards' && <BillboardsAdminPage />}
       {tab === 'gameart' && <GameArtPage />}

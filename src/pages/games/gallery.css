@@ -1,0 +1,11 @@
+.gallery-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.gallery-card { display: grid; gap: var(--space-2); }
+.gallery-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.gallery-card__top h3 { margin: 0; }
+.gallery-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.gallery-badge { padding: 6px 12px; border-radius: 999px; background: var(--color-orange-soft); font-weight: 700; font-size: var(--text-sm); }
+.gallery-intro { padding: var(--space-4) var(--space-4) var(--space-5, 24px); display: grid; gap: var(--space-3); }
+.gallery-intro h2 { margin: 0; }
+.gallery-entry { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; padding: var(--space-4); border: 0; border-radius: var(--radius-lg); background: linear-gradient(135deg, #6a4fd8, #b04fd8); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.gallery-entry strong { display: block; font-size: 1.1rem; }
+.gallery-entry span { font-size: var(--text-sm); opacity: .9; }

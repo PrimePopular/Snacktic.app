@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Cookie Taps</title>
+<style>
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#fff8ef;color:#35231f;font-family:system-ui,sans-serif;touch-action:manipulation;user-select:none}
+.wrap{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:16px;box-sizing:border-box;gap:12px;text-align:center}
+h1{margin:0;font-size:1.3rem}.bar{height:12px;border-radius:99px;background:#f3e2c9;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f28c28;transition:width .15s}
+.field{position:relative;border-radius:20px;background:#fdf0de;overflow:hidden}
+.cookie{position:absolute;width:84px;height:84px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9985a,#8a5530);box-shadow:0 6px 14px rgba(0,0,0,.25);font-size:36px;cursor:pointer;transition:transform .08s}
+.cookie:active{transform:scale(.9)}
+p{margin:0;font-weight:700}.msg{min-height:1.4em;color:#b45f06}
+.done{display:none;place-items:center;font-size:1.4rem}
+</style></head><body>
+<div class="wrap" id="app">
+  <div><h1>Cookie Taps</h1><p id="lvl">Level 1 of 10</p><div class="bar"><i id="bar"></i></div></div>
+  <div class="field" id="field"><button class="cookie" id="cookie" aria-label="Tap the cookie">🍪</button></div>
+  <p class="msg" id="msg"></p>
+</div>
+<script>
+(function(){
+  var TOTAL=10, level=Math.max(1,Math.min(TOTAL,(parseInt(new URLSearchParams(location.search).get('start'),10)||0)+1));
+  var need, taps, locked=false;
+  var cookie=document.getElementById('cookie'), field=document.getElementById('field'), msg=document.getElementById('msg');
+  function post(m){m.source='snacktic-game';parent.postMessage(m,location.origin)}
+  function place(){var w=field.clientWidth-96,h=field.clientHeight-96;cookie.style.left=(6+Math.random()*Math.max(0,w))+'px';cookie.style.top=(6+Math.random()*Math.max(0,h))+'px'}
+  function start(){need=level+2;taps=0;locked=false;msg.textContent='Tap the cookie '+need+' times';document.getElementById('lvl').textContent='Level '+level+' of '+TOTAL;document.getElementById('bar').style.width=((level-1)/TOTAL*100)+'%';place()}
+  function finish(){document.getElementById('app').innerHTML='<div class="done" style="display:grid"><div><div style="font-size:64px">🏆</div><p>You finished all '+TOTAL+' levels!</p></div></div>'}
+  function report(l){post({type:'level',level:l})}
+  cookie.addEventListener('click',function(){
+    if(locked)return;taps++;msg.textContent=(need-taps)+' to go';
+    if(taps<need){place();return}
+    locked=true;msg.textContent='Nice!';
+    // Wait a little, so the server never sees two levels in under 2 seconds.
+    setTimeout(function(){report(level)},2100);
+  });
+  window.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type==='level-saved'){
+      if(d.level>=TOTAL){finish();return}
+      level=d.level+1;start();
+    }else if(d.type==='level-error'){
+      msg.textContent='One moment…';setTimeout(function(){report(level)},2200);
+    }
+  });
+  start();
+})();
+</script></body></html>

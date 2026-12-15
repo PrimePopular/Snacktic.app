@@ -130,3 +130,9 @@ html[data-night='1'] .top-bar { background: #120d22; }
 .anon__full p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 1.05rem; max-height: 60vh; overflow-y: auto; }
 .anon__open strong { color: #fff3e2; font-size: 1.1rem; }
 .anon__open span { color: #efe3ff; opacity: 1; }
+
+.anon__post { position: relative; }
+.anon__post .anon__meta { justify-content: space-between; width: 100%; }
+.anon__share { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--text-xs); font-weight: 700; cursor: pointer; }
+.anon__flag { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); opacity: .6; cursor: pointer; }
+.anon__flag--done { width: auto; padding: 0 8px; font-size: var(--text-xs); border-radius: 999px; }

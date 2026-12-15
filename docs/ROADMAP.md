@@ -615,3 +615,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Tour text readable in dark mode; last tour step points to Profile for more features.
 - Anonymous posts have a Share button: shares a picture card (phones that allow it) or text with the link.
 - Later ideas (cosmetic): Automatic dark mode that slowly shifts colour through the day; "anonymous threads" (a private link you share, replies hidden until at least 3 people answer); a reminder when you open the app about saved events and news; the advanced tour.
+
+## Update 093 — Game gallery
+- Games page has a "Game gallery" card (shown once the gallery has a game). A small message explains it, then opens `/gallery`: each game shows level progress, points and badge; badges you earned are listed on top.
+- Server confirms levels in order, not faster than one every 2 seconds. Finishing the last level gives the completion points once (SQL 058, kind `gallery`) and the badge. Replays give nothing more.
+- Admin → Games → Game gallery (owner): add the built-in 10-level test game in one tap (`public/games/gallery-test.html`), switch a game off/on, change it, remove it, and clear your own progress to test the badge again.
+- A gallery game is a page in `public/games/` that sends `{source:'snacktic-game', type:'level', level:N}` and listens for `level-saved` / `level-error`.
+- Anonymous posts: Report is now a small flag in the top-right corner, and Share sits on the right of the row.
+- docs/LATER.md: reminders (password reset check, advanced tour, anonymous threads, etc.).

@@ -25,3 +25,12 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 
 ## Interface overhaul, next rounds
 - Round 1 shipped in Update 043 (CSS only). Still to do once the owner's design research is in: Profile as grouped settings rows, lighter top bar, bottom bar style, Home layout, full-bleed feed cards, motion, real icon set, dark mode.
+
+## Reminders from the owner
+- **Passwords.** Check the Forgot password flow end to end (the email actually arrives, the link opens the app and lets the student choose a new password, Supabase email settings/SMTP). Also decide how the team helps a student who lost access to their email.
+- **Advanced tour** (where to add events, saving events and news, anonymous nights, dark mode and other extras). The basic tour stays short.
+- **Anonymous threads** (private link people share; replies only shown once at least 3 people answered).
+- **Slow day/night colour change** for the dark mode "automatic" option (cosmetic).
+- **Open-the-app reminder** about saved events and news.
+- **Server-side hearts** for games (so tampering cannot restore a lost heart).
+- **Viewer names** for anonymous posts (owner only; discuss privacy first).

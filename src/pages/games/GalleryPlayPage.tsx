@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
-import { listGalleryGames, reportGalleryLevel } from '../../features/gallery';
+import { listGalleryGames, Medal, reportGalleryLevel } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
 import { notifyPointsChanged } from '../../features/points';
 import { GameFrame } from '../../games/shared/GameFrame';
-import { Button, EmptyState, Loading } from '../../shared/components';
+import { Button, EmptyState, Loading, Modal } from '../../shared/components';
 
 /** Plays one gallery game. The game says "level N done"; the server checks it and remembers it. */
 export default function GalleryPlayPage({ id }: { id: string }) {
@@ -13,6 +13,7 @@ export default function GalleryPlayPage({ id }: { id: string }) {
   const user = profile;
   const [game, setGame] = useState<GalleryGame | null | undefined>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
+  const [earned, setEarned] = useState<{ name: string; points: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -26,7 +27,19 @@ export default function GalleryPlayPage({ id }: { id: string }) {
 
   const start = game.completed ? 0 : game.levelReached;
   return (
-    <GameFrame
+    <>
+      <Modal open={earned !== null} onClose={() => setEarned(null)} labelledBy="badge-earned-title">
+        {earned && (
+          <div className="badge-earned">
+            {earned.name && <Medal emoji={game.badgeEmoji} color={game.badgeColor} size={96} />}
+            <h2 id="badge-earned-title">You finished {game.title}!</h2>
+            <p>{earned.name ? `You earned the "${earned.name}" badge` : 'Well done'}{earned.points > 0 ? ` and ${earned.points} Crumb Points.` : '.'}</p>
+            <Button to="/profile">See my badges</Button>
+            <Button variant="secondary" onClick={() => setEarned(null)}>Keep playing</Button>
+          </div>
+        )}
+      </Modal>
+      <GameFrame
       src={`/games/${game.file}?start=${start}`}
       title={game.title}
       notice={notice}
@@ -37,10 +50,10 @@ export default function GalleryPlayPage({ id }: { id: string }) {
         reportGalleryLevel(game.id, level)
           .then((r) => {
             send({ type: 'level-saved', level: r.levelReached });
-            if (r.completed && r.points > 0) {
-              setNotice(`You did it! +${r.points} Crumb Points${r.badge ? ` and the "${r.badge}" badge` : ''}`);
-              notifyPointsChanged();
-            } else if (r.completed && r.badge) setNotice(`Finished! Badge: ${r.badge}`);
+            if (r.completed && (r.points > 0 || r.badge)) {
+              setEarned({ name: r.badge, points: r.points });
+              if (r.points > 0) notifyPointsChanged();
+            }
           })
           .catch((e: unknown) => {
             const text = e instanceof Error ? e.message : '';
@@ -48,6 +61,7 @@ export default function GalleryPlayPage({ id }: { id: string }) {
             else setNotice(text || "Couldn't save that level.");
           });
       }}
-    />
+      />
+    </>
   );
 }

@@ -1,0 +1,12 @@
+.medal { position: relative; display: inline-grid; justify-items: center; }
+.medal__ribbon { position: absolute; bottom: 0; width: 38%; height: 40%; background: linear-gradient(var(--medal), color-mix(in srgb, var(--medal) 60%, #000)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.medal__disc { position: relative; z-index: 1; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--medal) 55%, #fff), var(--medal) 62%, color-mix(in srgb, var(--medal) 70%, #000)); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.55) inset, 0 4px 10px rgb(0 0 0 / 0.3); }
+.badges-row { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border); }
+.badges-row__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.badges-row__empty { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.badges-row__list { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: var(--space-4); overflow-x: auto; }
+.badges-row__list li { display: grid; justify-items: center; gap: 4px; min-width: 72px; font-size: var(--text-xs); font-weight: 700; text-align: center; }
+.badge-earned { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5, 24px) var(--space-4); text-align: center; }
+.badge-earned h2 { margin: 0; }
+.badge-earned .medal { animation: badge-drop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes badge-drop { from { transform: translateY(-40px) scale(0.3) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }

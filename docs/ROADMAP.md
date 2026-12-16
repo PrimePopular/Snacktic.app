@@ -632,3 +632,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 ## Update 095 — Build fix
 - Update 094 failed to build on Cloudflare because of an unused import in GamesPage (TS6133). Fixed. Lesson: the type check for unused imports must be part of the gate (done below).
 
+
+## Update 096 — Badges
+- Each gallery game has its own badge: name, symbol and colour (SQL 059). Earned badges are shown as medals under "My badges" on the Profile. Finishing a game pops up the medal and the points.
+- Gallery page uses the same square poster cards as Games, with ads between rows and at the bottom.
+- Anonymous Share button uses the classic three-dots share icon.
+- Keep the test badge ("Test Champion") for the first two weeks of launch, then remove the test game.
+- 2-player games stay outside the Game gallery (their own section).

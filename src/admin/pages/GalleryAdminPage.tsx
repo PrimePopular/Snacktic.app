@@ -3,8 +3,8 @@ import { addGalleryTestGame, deleteGalleryGame, listGalleryGames, resetMyGallery
 import type { GalleryGame } from '../../features/gallery';
 import { Button, Card, EmptyState, Loading, TextField } from '../../shared/components';
 
-interface FormState { id: string; title: string; summary: string; file: string; levels: string; difficulty: GalleryGame['difficulty']; points: string; badge: string }
-const empty: FormState = { id: '', title: '', summary: '', file: '', levels: '10', difficulty: 'easy', points: '5', badge: '' };
+interface FormState { id: string; title: string; summary: string; file: string; levels: string; difficulty: GalleryGame['difficulty']; points: string; badge: string; emoji: string; color: string }
+const empty: FormState = { id: '', title: '', summary: '', file: '', levels: '10', difficulty: 'easy', points: '5', badge: '', emoji: '🏅', color: '#f28c28' };
 
 /** Game gallery admin: add a game, switch it off (disconnect), remove it, or try the built-in 10-level test game. */
 export function GalleryAdminPage() {
@@ -32,7 +32,7 @@ export function GalleryAdminPage() {
   }
 
   function edit(g: GalleryGame) {
-    setForm({ id: g.id, title: g.title, summary: g.summary, file: g.file, levels: String(g.levels), difficulty: g.difficulty, points: String(g.completionPoints), badge: g.badgeName });
+    setForm({ id: g.id, title: g.title, summary: g.summary, file: g.file, levels: String(g.levels), difficulty: g.difficulty, points: String(g.completionPoints), badge: g.badgeName, emoji: g.badgeEmoji, color: g.badgeColor });
     setFormOpen(true);
   }
 
@@ -67,11 +67,16 @@ export function GalleryAdminPage() {
             </select>
           </label>
           <TextField label="Points for finishing (0 to 200)" type="number" value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} />
-          <TextField label="Badge name (optional)" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} />
+          <TextField label="Badge name (shown on the profile)" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} />
+          <TextField label="Badge symbol (one emoji)" value={form.emoji} onChange={(e) => setForm({ ...form, emoji: e.target.value })} />
+          <label className="field">
+            <span className="field__label">Badge colour</span>
+            <input className="field__input" type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
+          </label>
           <Button
             disabled={busy || !form.id || !form.title || !form.file}
             onClick={() => void run(async () => {
-              await saveGalleryGame({ id: form.id.trim(), title: form.title, summary: form.summary, file: form.file.trim(), levels: Number(form.levels) || 1, difficulty: form.difficulty, completionPoints: Number(form.points) || 0, badgeName: form.badge, active: games.find((g) => g.id === form.id)?.active ?? true });
+              await saveGalleryGame({ id: form.id.trim(), title: form.title, summary: form.summary, file: form.file.trim(), levels: Number(form.levels) || 1, difficulty: form.difficulty, completionPoints: Number(form.points) || 0, badgeName: form.badge, badgeEmoji: form.emoji || '🏅', badgeColor: form.color, active: games.find((g) => g.id === form.id)?.active ?? true });
               setFormOpen(false);
             }, 'Saved.')}
           >

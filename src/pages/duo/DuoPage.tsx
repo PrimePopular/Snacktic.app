@@ -38,11 +38,11 @@ export default function DuoPage() {
 
   return (
     <>
-      <PageHeader tone="rose" title="Connect 4 with a friend" description="Two phones, one match. Both of you earn points, and the winner earns more." />
+      <PageHeader tone="rose" title="Play Together" description="Crumb Four with a friend on their own phone. Both of you earn points, and the winner earns more." />
       <Card className="duo-card">
         <h2>Start a match</h2>
-        <p className="text-secondary text-small">You get a 6-digit code. Show it to your friend, who types it on their own phone.</p>
-        <Button disabled={busy} onClick={() => void start()}>Get my code</Button>
+        <p className="text-secondary text-small">You get a QR code. Your friend scans it with their camera and the match starts. There is a 6-digit code too, if scanning is not possible.</p>
+        <Button disabled={busy} onClick={() => void start()}>Show my QR code</Button>
       </Card>
       <Card className="duo-card">
         <h2>Join a friend</h2>
@@ -50,7 +50,12 @@ export default function DuoPage() {
         <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
       </Card>
       {error && <p role="alert" className="text-error">{error}</p>}
-      <p className="text-small text-secondary">Rules: you must be on different phones, and you can play the same person up to 3 times a day, so go and find more people to play with.</p>
+      <Card className="duo-card">
+        <h2>Practise on your own</h2>
+        <p className="text-secondary text-small">Play Crumb Four against the computer. No points, just practice.</p>
+        <Button variant="secondary" to="/duo/practice">Play the computer</Button>
+      </Card>
+      <p className="text-small text-secondary">Rules: you must be on different phones. You can play the same person as many times as you like, but only your first 3 matches a day with the same person earn points, so go and find more people to play with. Codes last 10 minutes.</p>
     </>
   );
 }

@@ -28,6 +28,11 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<D
   return data as DuoMatch;
 }
 
+/** The address a phone camera opens: it joins the match straight away. */
+export function duoJoinLink(code: string): string {
+  return `${window.location.origin}${window.location.pathname}#/duo/join/${code}`;
+}
+
 export const createDuoMatch = () => call('duo_create');
 export const joinDuoMatch = (code: string) => call('duo_join', { p_code: code.trim() });
 export const getDuoMatch = (id: string) => call('duo_get', { p_id: id });
@@ -42,7 +47,7 @@ export const DUO_SETTINGS = [
   { key: 'duo_points_play', label: 'Points both players get for a finished match', fallback: 2 },
   { key: 'duo_points_win', label: 'Extra points for the winner', fallback: 5 },
   { key: 'duo_daily_cap', label: 'Most paid matches per student per day', fallback: 6 },
-  { key: 'duo_pair_daily', label: 'Most matches between the same two students per day', fallback: 3 },
+  { key: 'duo_pair_daily', label: 'Matches between the same two students per day that still earn points', fallback: 3 },
 ] as const;
 
 export async function getDuoSettings(): Promise<Record<string, number>> {

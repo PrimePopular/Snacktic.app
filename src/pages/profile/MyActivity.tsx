@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import { listGalleryGames } from '../../features/gallery';
+import type { GalleryGame } from '../../features/gallery';
 import { kindLabels, listHistory, listMyDigitalPurchases, listMyRedemptions } from '../../features/points';
 import type { DigitalPurchase, PointsTransaction, Redemption } from '../../features/points';
 import { Button, Card } from '../../shared/components';
@@ -17,6 +19,7 @@ export function MyActivity() {
   const [history, setHistory] = useState<PointsTransaction[] | null>(null);
   const [orders, setOrders] = useState<Redemption[] | null>(null);
   const [books, setBooks] = useState<DigitalPurchase[] | null>(null);
+  const [games, setGames] = useState<GalleryGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function opened(event: SyntheticEvent<HTMLDetailsElement>) {
@@ -30,7 +33,8 @@ export function MyActivity() {
 
   return (
     <Card className="account-section my-activity">
-      <h3>My activity</h3>
+      <details className="my-activity__all">
+      <summary><strong>My activity</strong> <span className="text-secondary text-small">points, games completed, orders, digital rewards</span></summary>
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -58,6 +62,27 @@ export function MyActivity() {
                   {t.amount > 0 ? '+' : ''}
                   {t.amount}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
+
+      <details onToggle={(e) => opened(e) && games === null && void listGalleryGames().then(setGames).catch(fail)}>
+        <summary>Games completed</summary>
+        {games === null ? (
+          <p className="text-secondary">Loading…</p>
+        ) : games.filter((g) => g.completed).length === 0 ? (
+          <p className="text-secondary">No games completed yet. Try the Game gallery.</p>
+        ) : (
+          <ul className="activity-list">
+            {games.filter((g) => g.completed).map((g) => (
+              <li key={g.id} className="activity-row">
+                <div>
+                  <p className="activity-row__title">{g.title}</p>
+                  <p className="text-xs text-secondary">All {g.levels} levels done{g.badgeName ? ` · ${g.badgeName} badge` : ''}</p>
+                </div>
+                <span className="activity-row__amount activity-row__amount--in">✓</span>
               </li>
             ))}
           </ul>
@@ -106,6 +131,7 @@ export function MyActivity() {
             ))}
           </ul>
         )}
+      </details>
       </details>
     </Card>
   );

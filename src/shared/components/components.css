@@ -254,23 +254,28 @@ body:has(dialog[open]) { overflow: hidden; }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; display: none; } }
 
-/* Page headers: plain title, no coloured banner. The tone is kept as a small accent bar so each page still has its own colour. */
+/* Page headers: a colourful gradient banner, one colour family per page tone. Text stays white in light and dark mode. */
 .page-header--banner {
   position: relative;
+  overflow: hidden;
   align-items: center;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   margin-bottom: var(--space-4);
-  border-left: 6px solid var(--color-orange);
-  border-radius: 6px 18px 18px 6px;
-  background: var(--color-orange-soft) !important;
-  color: var(--color-chocolate);
+  border-radius: 22px;
+  border: 0;
+  background: linear-gradient(135deg, #ffb347 0%, #f0643c 100%) !important;
+  color: #fff;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.14);
 }
-.page-header--banner h1, .page-header--banner p { position: relative; color: inherit; }
-.page-header--banner .text-secondary { color: inherit; opacity: 0.85; }
-.page-header--orange { border-left-color: var(--color-orange); background: var(--color-orange-soft) !important; }
-.page-header--rose { border-left-color: var(--color-rose); background: var(--color-rose-soft) !important; }
-.page-header--pistachio { border-left-color: var(--color-pistachio); background: var(--color-pistachio-soft) !important; }
-.page-header--chocolate { border-left-color: var(--color-chocolate); }
+.page-header--banner::before, .page-header--banner::after { content: ''; position: absolute; border-radius: 50%; background: rgb(255 255 255 / 0.16); pointer-events: none; }
+.page-header--banner::before { width: 130px; height: 130px; right: -30px; top: -50px; }
+.page-header--banner::after { width: 70px; height: 70px; right: 60px; bottom: -34px; background: rgb(255 255 255 / 0.12); }
+.page-header--banner h1, .page-header--banner p { position: relative; z-index: 1; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / 0.25); }
+.page-header--banner .text-secondary { color: #fff; opacity: 0.92; }
+.page-header--orange { background: linear-gradient(135deg, #ffb347 0%, #f0643c 100%) !important; }
+.page-header--rose { background: linear-gradient(135deg, #f58aa0 0%, #c2377d 100%) !important; }
+.page-header--pistachio { background: linear-gradient(135deg, #7fcf7a 0%, #2e8b6a 100%) !important; }
+.page-header--chocolate { background: linear-gradient(135deg, #a8654f 0%, #4a2a22 100%) !important; }
 
 /* Offline notice and install card */
 .offline-notice { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); background: var(--color-orange-soft); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 500; }

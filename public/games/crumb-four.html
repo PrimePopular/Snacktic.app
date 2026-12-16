@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb Four · Snacktic</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#FFF8EF;color:#35231F;font:16px system-ui,sans-serif;user-select:none}
+main{max-width:440px;margin:auto;padding:14px;text-align:center}
+h1{margin:4px 0 12px}h1 span{color:#FF8A3D}
+#score{display:flex;gap:8px}
+#score div{flex:1;background:#FDF0DE;border-radius:14px;padding:8px;font-weight:700;border:3px solid transparent}
+#score .turn{border-color:#35231F}
+#status{font-weight:700;min-height:1.3em}
+#board{display:grid;grid-template-columns:repeat(7,1fr);background:#35231F;padding:8px;border-radius:22px;box-shadow:0 12px 28px #35231F40}
+.cell{aspect-ratio:1;border:0;background:none;padding:6%;cursor:pointer}
+.cell i{display:block;width:100%;height:100%;border-radius:50%;background:#FFF8EF;box-shadow:inset 0 3px 6px #35231F66;overflow:hidden}
+.cell b{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 -4px 0 #0003}
+.p1{background:#FF8A3D}.p2{background:#E96B73}
+.drop{animation:drop .35s ease-in}
+@keyframes drop{from{transform:translateY(calc(var(--r) * -135%))}}
+.cell i:has(.drop){overflow:visible}
+.win b{animation:pulse .6s infinite alternate;outline:4px solid #FFD23F}
+@keyframes pulse{to{transform:scale(.8)}}
+nav{display:flex;justify-content:center;gap:14px;margin-top:16px}
+nav button{width:56px;height:56px;border:0;border-radius:50%;background:#FF8A3D;color:#35231F;cursor:pointer}
+nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+select{margin-top:14px;border:0;border-radius:99px;padding:10px 18px;background:#FDF0DE;color:#35231F;font:700 1rem system-ui}
+body{background:radial-gradient(circle at 50% 0,#6b3f33,#24140f 70%) fixed;color:#FFF8EF;min-height:100vh}
+h1{font-size:2.8rem;font-weight:900;text-shadow:0 5px 0 #0006;letter-spacing:-1px}
+#score div{background:#0005;border-radius:20px;padding:14px 6px;transition:.25s}
+#score .turn{border-color:#FFD23F;background:#FFF8EF;color:#35231F;transform:scale(1.05)}
+#status{font-size:1.15rem}
+#board{background:linear-gradient(160deg,#f3b765,#c97d34);border:4px solid #ffd89a;border-radius:26px;box-shadow:0 10px 0 #8a4f1d,0 24px 40px #0008}
+.cell i{background:#2b1710;box-shadow:inset 0 6px 8px #000a,0 2px 0 #ffd89a}
+.cell:hover i{background:#5a382b}
+.cell b,#score b{box-shadow:inset 0 -5px 6px #0005,inset 0 4px 5px #fff6}
+.p1{background:radial-gradient(circle at 30% 32%,#3a1d12 0 8%,#0000 10%),radial-gradient(circle at 68% 42%,#3a1d12 0 8%,#0000 10%),radial-gradient(circle at 44% 70%,#3a1d12 0 8%,#0000 10%),radial-gradient(circle at 62% 76%,#3a1d12 0 8%,#0000 10%),radial-gradient(circle at 52% 18%,#3a1d12 0 8%,#0000 10%),radial-gradient(circle at 35% 30%,#ffc078,#e8762c)}
+.p2{background:radial-gradient(circle,#ffe3e6 0 14%,#0000 16% 34%,#ffffff66 36% 40%,#0000 42%),radial-gradient(circle at 35% 30%,#ff9aa5,#c93f55)}
+nav button{box-shadow:0 6px 0 #a94d18}
+nav button:active{transform:translateY(6px);box-shadow:none}
+select{background:#FFF8EF;box-shadow:0 5px 0 #0006}
+.crumb{position:fixed;top:-20px;width:14px;height:14px;border-radius:40%;pointer-events:none;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+#guide{position:fixed;inset:0;background:#000c;display:flex;padding:16px;overflow:auto;z-index:5}
+#guide[hidden]{display:none}
+#guide>div{margin:auto;max-width:380px;background:#FFF8EF;color:#35231F;border-radius:24px;padding:4px 20px 20px}
+.shapes{display:flex;justify-content:center;gap:12px}figure{margin:0;font-weight:700;font-size:.85rem}
+.mini{display:grid;grid-template-columns:repeat(4,18px);gap:3px;padding:6px;margin-bottom:4px;background:#d9914a;border-radius:10px}
+.mini i{height:18px;border-radius:50%;background:#2b1710}.mini i.p1{background:#FFF8EF}
+#got{border:0;border-radius:99px;width:100%;padding:14px;background:#FF8A3D;color:#35231F;font:700 1.1rem system-ui;cursor:pointer}
+#start{position:fixed;inset:0;z-index:4;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:16px;background:radial-gradient(circle at 50% 15%,#8a5140,#24140f 70%);text-align:center}
+#start[hidden]{display:none}
+#start>*{flex:none;margin:0}
+.hero{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(250px,32vh);padding:10px;border-radius:22px;background:linear-gradient(160deg,#f3b765,#c97d34);box-shadow:0 8px 0 #8a4f1d,0 20px 34px #0008;transform:rotate(-4deg)}
+.hero i{aspect-ratio:1;border-radius:50%;background:#2b1710}
+.hero b{display:block;height:100%;border-radius:50%;animation:fallin .5s ease-in backwards}
+.hero .win b{outline:3px solid #FFD23F;animation:fallin .5s ease-in backwards,pulse .6s 1.6s infinite alternate}
+@keyframes fallin{from{transform:translateY(-320px);opacity:0}}
+#start h2{font:italic 900 4rem/.85 system-ui;color:#FF8A3D;text-shadow:0 6px 0 #0007;margin-top:14px}
+#start h2 span{display:block;font-size:2.6rem;color:#FFF8EF;letter-spacing:5px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:340px}
+.chips button{border:2px solid #ffffff33;border-radius:99px;padding:8px 13px;background:#ffffff14;color:#FFF8EF;font:700 .85rem system-ui;cursor:pointer}
+.chips button[aria-pressed=true]{background:#FFD23F;border-color:#FFD23F;color:#35231F}
+.big{width:min(100%,300px);border:0;border-radius:99px;padding:15px;background:#FF8A3D;color:#35231F;font:800 1.15rem system-ui;box-shadow:0 6px 0 #a94d18;cursor:pointer}
+.big.alt{background:#FFF8EF;box-shadow:0 6px 0 #b7a48f}
+.link{background:none;border:0;color:#FFF8EF;text-decoration:underline;font:700 .95rem system-ui;cursor:pointer}
+nav{gap:10px}
+@media (prefers-reduced-motion:reduce){.hero b,.hero .win b{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Crumb <span>Four</span></h1>
+  <div id="score"><div id="s1"></div><div id="s2"></div></div>
+  <p id="status" aria-live="polite"></p>
+  <div id="board"></div>
+  <nav>
+    <button id="new" aria-label="New game" title="New game"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M4 3v5h5"/></svg></button>
+    <button id="mode"></button>
+    <button id="sound"></button>
+    <button id="home" aria-label="Main menu" title="Main menu" style="font-size:1.5rem">🏠</button>
+    <button id="how" aria-label="How to play" title="How to play" style="font:900 1.6rem system-ui">?</button>
+  </nav>
+  <select id="level" aria-label="Difficulty">
+    <option value="1">Easy</option><option value="3" selected>Medium</option><option value="5">Hard</option>
+    <option value="8">Very Hard</option><option value="42">Master</option>
+  </select>
+</main>
+<div id="start">
+  <div class="hero" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.96s"></b></i><i class=""></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.64s"></b></i><i class=""><b class="p2" style="animation-delay:0.71s"></b></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.32s"></b></i><i class=""><b class="p1" style="animation-delay:0.39s"></b></i><i class=""><b class="p2" style="animation-delay:0.46s"></b></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.00s"></b></i><i class=""><b class="p2" style="animation-delay:0.07s"></b></i><i class=""><b class="p2" style="animation-delay:0.14s"></b></i><i class=""><b class="p2" style="animation-delay:0.21s"></b></i><i class=""><b class="p1" style="animation-delay:0.28s"></b></i></div>
+  <h2><span>CRUMB</span>FOUR</h2>
+  <p>Line up four before your rival does.</p>
+  <div class="chips" role="group" aria-label="Difficulty"><button data-level="1">Easy</button><button data-level="3">Medium</button><button data-level="5">Hard</button><button data-level="8">Very Hard</button><button data-level="42">Master</button></div>
+  <button class="big" id="solo">🤖 Play computer</button>
+  <button class="big alt" id="pair">👥 2 players</button>
+  <button class="link" id="learn">How to play</button>
+</div>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gt" hidden>
+  <div>
+    <h2 id="gt">How to play</h2>
+    <p><b>1.</b> Players take turns. Tap a column and your disc falls to the lowest empty space.</p>
+    <p><b>2.</b> The first to line up <b>four</b> of their own discs wins:</p>
+    <div class="shapes"><figure><div class="mini"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="p1"></i><i class="p1"></i><i class="p1"></i><i class="p1"></i></div><figcaption>Across</figcaption></figure><figure><div class="mini"><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i></div><figcaption>Up</figcaption></figure><figure><div class="mini"><i class=""></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class="p1"></i><i class=""></i><i class=""></i><i class=""></i></div><figcaption>Diagonal</figcaption></figure></div>
+    <p><b>3.</b> Block your opponent when they have three in a line with a space they can reach.</p>
+    <p><b>Tip:</b> the middle column is the most useful, because more lines pass through it.</p>
+    <button id="got">Got it</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+const board = new Array(42).fill(0), height = new Array(7).fill(0);
+let turn, moves, over, key, vsCpu = true, soundOn = true, timer, wins = [0, 0], audio;
+
+// Every group of four squares on the board
+const WINDOWS = [];
+for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) for (const [dr, dc] of DIRS)
+  if (r + 3 * dr < 6 && c + 3 * dc >= 0 && c + 3 * dc < 7)
+    WINDOWS.push([0, 1, 2, 3].map(n => (r + n * dr) * 7 + c + n * dc));
+
+// A random number per square and player gives each position an ID
+const RANDOM = Array.from({ length: 84 }, () => Math.floor(Math.random() * 2 ** 44));
+
+function place(c, p) {
+  const i = (5 - height[c]) * 7 + c;
+  board[i] = p; height[c]++; moves++; key += RANDOM[i * 2 + p - 1];
+  return i;
+}
+function undo(c) {
+  height[c]--; moves--;
+  const i = (5 - height[c]) * 7 + c;
+  key -= RANDOM[i * 2 + board[i] - 1];
+  board[i] = 0;
+}
+const winner = p => WINDOWS.find(w => w.every(i => board[i] === p));
+function wouldWin(c, p) {
+  place(c, p);
+  const result = !!winner(p);
+  undo(c);
+  return result;
+}
+
+// ---- Computer: negamax, alpha-beta, iterative deepening ----
+const memory = new Map();           // best move found for each position
+let deadline;
+
+function evaluate(p) {
+  let total = 0;
+  for (const w of WINDOWS) {
+    let mine = 0, theirs = 0;
+    for (const i of w) { if (board[i] === p) mine++; else if (board[i]) theirs++; }
+    if (!theirs) total += [0, 1, 8, 50][mine];
+    if (!mine) total -= [0, 1, 8, 60][theirs];
+  }
+  for (let r = 0; r < 6; r++) if (board[r * 7 + 3]) total += board[r * 7 + 3] === p ? 4 : -4;
+  return total;
+}
+
+function search(p, depth, alpha, beta) {
+  if (Date.now() > deadline) throw 'time';
+  if (moves === 42) return 0;
+  const open = ORDER.filter(c => height[c] < 6);
+  if (open.some(c => wouldWin(c, p))) return 100000 + depth;
+  if (depth === 0) return evaluate(p);
+  const first = memory.get(key);
+  if (first !== undefined) open.sort((a, b) => (b === first) - (a === first));
+  let best = -Infinity, bestCol = open[0];
+  for (const c of open) {
+    place(c, p);
+    const value = -search(3 - p, depth - 1, -beta, -alpha);
+    undo(c);
+    if (value > best) { best = value; bestCol = c; }
+    alpha = Math.max(alpha, value);
+    if (alpha >= beta) break;
+  }
+  memory.set(key, bestCol);
+  return best;
+}
+
+function choose(level) {
+  const open = ORDER.filter(c => height[c] < 6);
+  const now = open.find(c => wouldWin(c, 2));
+  if (now !== undefined) return now;
+  if (level === 1 && Math.random() < 0.4) return open[Math.floor(Math.random() * open.length)];
+  const saved = [board.slice(), height.slice(), moves, key];
+  let pick = open[0];
+  memory.clear();
+  deadline = Date.now() + (level === 42 ? 2000 : 1500);
+  try {                             // look deeper until the limit or time is up
+    for (let depth = 1; depth <= Math.min(level, 42 - moves); depth++) {
+      search(2, depth, -Infinity, Infinity);
+      pick = memory.get(key) ?? pick;
+    }
+  } catch (e) {
+    if (e !== 'time') throw e;
+    board.splice(0, 42, ...saved[0]); height.splice(0, 7, ...saved[1]);
+    moves = saved[2]; key = saved[3];
+  }
+  return pick;
+}
+
+// ---- Screen ----
+const cells = board.map((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'cell';
+  b.style.setProperty('--r', Math.floor(i / 7) + 1);
+  b.setAttribute('aria-label', `Column ${i % 7 + 1}`);
+  b.innerHTML = '<i></i>';
+  b.onclick = () => { if (!(vsCpu && turn === 2)) play(i % 7); };
+  $('board').append(b);
+  return b;
+});
+
+const name = p => vsCpu ? ['You', 'Computer'][p - 1] : ['Orange', 'Berry'][p - 1];
+
+function beep(freq) {
+  if (!soundOn) return;
+  try {
+    audio ||= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + 0.16);
+  } catch {}
+}
+
+function show(message) {
+  for (const p of [1, 2]) {
+    $('s' + p).innerHTML = `<b class="p${p}" style="display:inline-block;width:14px;height:14px;border-radius:50%"></b> ${name(p)}: ${wins[p - 1]}`;
+    $('s' + p).className = !over && turn === p ? 'turn' : '';
+  }
+  $('status').textContent = message ||
+    (vsCpu ? (turn === 1 ? 'Your turn' : 'Computer is thinking…') : `${name(turn)}’s turn`);
+}
+
+function play(c) {
+  if (over || height[c] === 6) return;
+  const i = place(c, turn);
+  cells[i].firstChild.innerHTML = `<b class="p${turn} drop"></b>`;
+  beep(turn === 1 ? 440 : 330);
+  const line = winner(turn);
+  if (line) {
+    over = true; wins[turn - 1]++;
+    line.forEach(j => cells[j].classList.add('win'));
+    beep(880);
+    for (let n = 0; n < 60; n++) {
+      const e = document.createElement('span');
+      e.className = 'crumb';
+      e.style.left = Math.random() * 100 + 'vw';
+      e.style.background = ['#FF8A3D', '#E96B73', '#FFD23F'][n % 3];
+      e.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.append(e);
+      setTimeout(() => e.remove(), 2600);
+    }
+    return show(vsCpu && turn === 1 ? 'You win!' : `${name(turn)} wins!`);
+  }
+  if (moves === 42) { over = true; return show('Draw!'); }
+  turn = 3 - turn;
+  show();
+  if (vsCpu && turn === 2) timer = setTimeout(() => play(choose(+$('level').value)), 500);
+}
+
+function reset() {
+  clearTimeout(timer);
+  board.fill(0); height.fill(0);
+  turn = 1; moves = 0; key = 0; over = false;
+  for (const b of cells) { b.className = 'cell'; b.firstChild.innerHTML = ''; }
+  show();
+}
+
+const icon = paths => `<svg viewBox="0 0 24 24">${paths}</svg>`;
+function buttons() {
+  $('mode').innerHTML = icon(vsCpu ? '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01"/>'
+    : '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-7 10-7 10 0M14 19c0-5 7-5 7 0"/>');
+  $('sound').innerHTML = icon('<path d="M4 9v6h4l5 4V5L8 9z"/>' + (soundOn ? '<path d="M17 8c2 2 2 6 0 8"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'));
+  $('mode').title = vsCpu ? 'Playing the computer. Tap for 2 players' : '2 players. Tap to play the computer';
+  $('sound').title = soundOn ? 'Sound on' : 'Sound off';
+  for (const id of ['mode', 'sound']) $(id).setAttribute('aria-label', $(id).title);
+  $('level').hidden = !vsCpu;
+}
+
+$('new').onclick = reset;
+$('mode').onclick = () => { vsCpu = !vsCpu; wins = [0, 0]; buttons(); reset(); };
+$('sound').onclick = () => { soundOn = !soundOn; buttons(); };
+$('level').onchange = () => { wins = [0, 0]; reset(); };
+buttons();
+reset();
+$('how').onclick = () => { $('guide').hidden = false; $('got').focus(); };
+$('got').onclick = () => {
+  $('guide').hidden = true;
+  try { localStorage.setItem('crumbguide', '1'); } catch {}
+};
+let seen = false;
+try { seen = !!localStorage.getItem('crumbguide'); } catch {}
+const chips = [...document.querySelectorAll('.chips button')];
+function pickLevel(value) {
+  $('level').value = value;
+  for (const c of chips) c.setAttribute('aria-pressed', c.dataset.level === value);
+}
+chips.forEach(c => c.onclick = () => pickLevel(c.dataset.level));
+pickLevel($('level').value);
+function begin(computer) {
+  vsCpu = computer; wins = [0, 0]; buttons(); reset();
+  $('start').hidden = true;
+  if (!seen) { seen = true; $('how').onclick(); }
+}
+$('solo').onclick = () => begin(true);
+$('pair').onclick = () => begin(false);
+$('learn').onclick = () => $('how').onclick();
+$('home').onclick = () => { reset(); pickLevel($('level').value); $('start').hidden = false; };
+</script>
+</body>
+</html>

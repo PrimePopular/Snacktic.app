@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DUO_SETTINGS, getDuoSettings, setDuoSetting } from '../../features/duo';
-import { addGalleryTestGame, deleteGalleryGame, listGalleryGames, resetMyGalleryProgress, saveGalleryGame, setGalleryActive } from '../../features/gallery';
+import { addGalleryTestGame, deleteGalleryGame, listBadgeCounts, listGalleryGames, resetMyGalleryProgress, saveGalleryGame, setGalleryActive } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
 import { Button, Card, EmptyState, Loading, TextField } from '../../shared/components';
 
-interface FormState { id: string; title: string; summary: string; file: string; levels: string; difficulty: GalleryGame['difficulty']; points: string; badge: string; emoji: string; color: string }
-const empty: FormState = { id: '', title: '', summary: '', file: '', levels: '10', difficulty: 'easy', points: '5', badge: '', emoji: '🏅', color: '#f28c28' };
+interface FormState { id: string; title: string; summary: string; file: string; levels: string; difficulty: GalleryGame['difficulty']; points: string; badge: string; emoji: string; color: string; limit: string }
+const empty: FormState = { id: '', title: '', summary: '', file: '', levels: '10', difficulty: 'easy', points: '5', badge: '', emoji: '🏅', color: '#f28c28', limit: '' };
 
 /** Game gallery admin: add a game, switch it off (disconnect), remove it, or try the built-in 10-level test game. */
 export function GalleryAdminPage() {
@@ -18,7 +18,11 @@ export function GalleryAdminPage() {
   const [duo, setDuo] = useState<Record<string, string>>({});
   useEffect(() => { void getDuoSettings().then((v) => setDuo(Object.fromEntries(Object.entries(v).map(([k, n]) => [k, String(n)])))); }, []);
 
-  const load = useCallback(async () => setGames(await listGalleryGames(true)), []);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const load = useCallback(async () => {
+    setGames(await listGalleryGames(true));
+    setCounts(await listBadgeCounts());
+  }, []);
   useEffect(() => { void load(); }, [load]);
 
   async function run(action: () => Promise<void>, success: string) {
@@ -36,7 +40,7 @@ export function GalleryAdminPage() {
   }
 
   function edit(g: GalleryGame) {
-    setForm({ id: g.id, title: g.title, summary: g.summary, file: g.file, levels: String(g.levels), difficulty: g.difficulty, points: String(g.completionPoints), badge: g.badgeName, emoji: g.badgeEmoji, color: g.badgeColor });
+    setForm({ id: g.id, title: g.title, summary: g.summary, file: g.file, levels: String(g.levels), difficulty: g.difficulty, points: String(g.completionPoints), badge: g.badgeName, emoji: g.badgeEmoji, color: g.badgeColor, limit: g.badgeLimit ? String(g.badgeLimit) : '' });
     setFormOpen(true);
   }
 
@@ -73,6 +77,8 @@ export function GalleryAdminPage() {
           <TextField label="Points for finishing (0 to 200)" type="number" value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} />
           <TextField label="Badge name (shown on the profile)" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} />
           <TextField label="Badge symbol (one emoji)" value={form.emoji} onChange={(e) => setForm({ ...form, emoji: e.target.value })} />
+          <TextField label="Most badges that can ever exist (leave empty for no limit)" type="number" value={form.limit} onChange={(e) => setForm({ ...form, limit: e.target.value })} />
+          <p className="text-small text-secondary">Every badge gets its own number and code. Its shape is made automatically from the game, so each game's badge looks different. After the limit, finishing still gives points but no badge.</p>
           <label className="field">
             <span className="field__label">Badge colour</span>
             <input className="field__input" type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
@@ -80,7 +86,7 @@ export function GalleryAdminPage() {
           <Button
             disabled={busy || !form.id || !form.title || !form.file}
             onClick={() => void run(async () => {
-              await saveGalleryGame({ id: form.id.trim(), title: form.title, summary: form.summary, file: form.file.trim(), levels: Number(form.levels) || 1, difficulty: form.difficulty, completionPoints: Number(form.points) || 0, badgeName: form.badge, badgeEmoji: form.emoji || '🏅', badgeColor: form.color, active: games.find((g) => g.id === form.id)?.active ?? true });
+              await saveGalleryGame({ id: form.id.trim(), title: form.title, summary: form.summary, file: form.file.trim(), levels: Number(form.levels) || 1, difficulty: form.difficulty, completionPoints: Number(form.points) || 0, badgeName: form.badge, badgeEmoji: form.emoji || '🏅', badgeColor: form.color, badgeLimit: Number(form.limit) > 0 ? Math.floor(Number(form.limit)) : null, active: games.find((g) => g.id === form.id)?.active ?? true });
               setFormOpen(false);
             }, 'Saved.')}
           >
@@ -90,7 +96,7 @@ export function GalleryAdminPage() {
       )}
 
       <Card>
-        <h2>2-player matches (Connect 4)</h2>
+        <h2>Play Together matches (Crumb Four)</h2>
         <p className="text-small text-secondary">Points and limits for matches between two students. Changes apply to the next match.</p>
         {DUO_SETTINGS.map((s) => (
           <TextField key={s.key} label={s.label} type="number" value={duo[s.key] ?? String(s.fallback)} onChange={(e) => setDuo({ ...duo, [s.key]: e.target.value })} />
@@ -106,7 +112,7 @@ export function GalleryAdminPage() {
             <li key={g.id}>
               <Card>
                 <h3>{g.title} {!g.active && <span className="badge">Switched off</span>}</h3>
-                <p className="text-small text-secondary">{g.levels} levels · {g.difficulty} · {g.completionPoints} points{g.badgeName ? ` · badge "${g.badgeName}"` : ''} · your progress {g.levelReached}/{g.levels}</p>
+                <p className="text-small text-secondary">{g.levels} levels · {g.difficulty} · {g.completionPoints} points{g.badgeName ? ` · badge "${g.badgeName}" (${counts[g.id] ?? 0} given${g.badgeLimit ? ` of ${g.badgeLimit}` : ''})` : ''} · your progress {g.levelReached}/{g.levels}</p>
                 <div className="admin-row-actions">
                   <Button variant="secondary" disabled={busy} onClick={() => void run(() => setGalleryActive(g.id, !g.active), g.active ? 'Switched off. Students no longer see it.' : 'Switched on.')}>{g.active ? 'Switch off' : 'Switch on'}</Button>
                   <Button variant="secondary" disabled={busy} onClick={() => edit(g)}>Change</Button>

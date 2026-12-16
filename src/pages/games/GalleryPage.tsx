@@ -32,7 +32,7 @@ export default function GalleryPage() {
       {badges.length > 0 && (
         <section aria-label="Your badges" className="gallery-badges">
           {badges.map((b) => (
-            <span key={b.gameId} className="gallery-badge"><Medal emoji={b.emoji} color={b.color} size={28} />{b.name}</span>
+            <span key={b.gameId} className="gallery-badge"><Medal emoji={b.emoji} color={b.color} size={28} seed={b.gameId} />{b.name}</span>
           ))}
         </section>
       )}

@@ -13,7 +13,7 @@ export default function GalleryPlayPage({ id }: { id: string }) {
   const user = profile;
   const [game, setGame] = useState<GalleryGame | null | undefined>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
-  const [earned, setEarned] = useState<{ name: string; points: number } | null>(null);
+  const [earned, setEarned] = useState<{ name: string; points: number; serial: number | null } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -31,9 +31,9 @@ export default function GalleryPlayPage({ id }: { id: string }) {
       <Modal open={earned !== null} onClose={() => setEarned(null)} labelledBy="badge-earned-title">
         {earned && (
           <div className="badge-earned">
-            {earned.name && <Medal emoji={game.badgeEmoji} color={game.badgeColor} size={96} />}
+            {earned.name && <Medal emoji={game.badgeEmoji} color={game.badgeColor} size={96} seed={game.id} />}
             <h2 id="badge-earned-title">You finished {game.title}!</h2>
-            <p>{earned.name ? `You earned the "${earned.name}" badge` : 'Well done'}{earned.points > 0 ? ` and ${earned.points} Crumb Points.` : '.'}</p>
+            <p>{earned.name ? `You earned the "${earned.name}" badge${earned.serial ? ` (No. ${earned.serial}${game.badgeLimit ? ` of ${game.badgeLimit}` : ''})` : ''}` : game.badgeName ? 'All the badges for this game have been given out, but well done' : 'Well done'}{earned.points > 0 ? ` and ${earned.points} Crumb Points.` : '.'}</p>
             <Button to="/profile">See my badges</Button>
             <Button variant="secondary" onClick={() => setEarned(null)}>Keep playing</Button>
           </div>
@@ -51,7 +51,7 @@ export default function GalleryPlayPage({ id }: { id: string }) {
           .then((r) => {
             send({ type: 'level-saved', level: r.levelReached });
             if (r.completed && (r.points > 0 || r.badge)) {
-              setEarned({ name: r.badge, points: r.points });
+              setEarned({ name: r.badge, points: r.points, serial: r.badgeSerial });
               if (r.points > 0) notifyPointsChanged();
             }
           })

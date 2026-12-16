@@ -26,6 +26,15 @@ function tone(id: string): { '--tone-a': string; '--tone-b': string } {
   return { '--tone-a': t[0], '--tone-b': t[1] };
 }
 
+/** Every pen name gets its own pair of colours, always the same, so you can spot a regular writer. No pen name: a quiet grey-violet. */
+function avatarColours(penName: string | null | undefined): { '--av-a': string; '--av-b': string } {
+  if (!penName) return { '--av-a': '#4b4570', '--av-b': '#2d2a45' };
+  let n = 7;
+  for (let i = 0; i < penName.length; i += 1) n = (n * 33 + penName.charCodeAt(i)) >>> 0;
+  const hue = n % 360;
+  return { '--av-a': `hsl(${hue} 70% 58%)`, '--av-b': `hsl(${(hue + 50) % 360} 65% 38%)` };
+}
+
 function ago(iso: string): string {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
   if (mins < 1) return 'just now';
@@ -210,9 +219,12 @@ export default function AnonymousPage() {
   return (
     <div className="anon">
       <header className="anon__hero">
+        <span className="anon__aurora" aria-hidden="true" />
+        <span className="anon__shoot" aria-hidden="true" />
         <span className="anon__moon" aria-hidden="true" />
         <h1>Anonymous nights</h1>
         <p>Confessions, experiences, things you deeply want to share. Your name is never shown. No likes, no comments.</p>
+        <span className="anon__chip">{status.enabled ? (status.open ? '🌙 Open tonight, closes Sunday night' : '🌙 Reading time · opens Friday 9pm') : '🌙 Taking a break'}</span>
       </header>
 
       {!status.enabled ? (
@@ -302,7 +314,7 @@ export default function AnonymousPage() {
                 <EventCard event={row.event} category={eventPool.categories.find((c) => c.id === row.event!.categoryId)} />
               </li>
             ) : row.post ? (
-              <li key={row.key} className={`anon__post${row.pinned ? ' anon__post--top' : ''}`} style={{ ...tone(row.post.id), '--i': Math.min(row.i, 8) } as CSSProperties} ref={(n) => watch(n, row.post!.id)}>
+              <li key={row.key} className={`anon__post${row.pinned ? ' anon__post--top' : ''}`} style={{ ...tone(row.post.id), ...avatarColours(row.post.penName), '--i': Math.min(row.i, 8) } as CSSProperties} ref={(n) => watch(n, row.post!.id)}>
                 <span className="anon__quote" aria-hidden="true">“</span>
                 <span className="anon__avatar" aria-hidden="true">{row.post.penName ? row.post.penName.charAt(0).toUpperCase() : '?'}</span>
                 <div className="anon__head">

@@ -1,13 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { navigate } from '../../core/router';
 import { cancelDuoMatch, duoClaimTimeout, duoMove, getDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
 import { notifyPointsChanged } from '../../features/points';
 import { shareContent } from '../../features/feed/share';
+import { QrCode } from '../../features/find-a-friend/QrCode';
+import { duoJoinLink } from '../../features/duo';
 import { Button, Card, Loading } from '../../shared/components';
 import './duo.css';
 
 const TURN_SECONDS = 60;
+
+/** A little shower of crumbs when you win. */
+function Crumbs() {
+  return (
+    <div className="duo-crumbs" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.12}s`, background: i % 2 ? '#c97d34' : '#f3b765' }} />)}
+    </div>
+  );
+}
 
 /** One live match. The page asks the server for the board every second or so; the server checks every move. */
 export default function DuoMatchPage({ id }: { id: string }) {
@@ -72,10 +84,12 @@ export default function DuoMatchPage({ id }: { id: string }) {
   if (match.status === 'waiting') {
     return (
       <Card className="duo-wait">
-        <h2>Tell your friend this code</h2>
+        <h2>Let your friend scan this</h2>
+        <div className="duo-qr"><QrCode value={duoJoinLink(match.code ?? '')} label="QR code to join this match" /></div>
+        <p className="text-secondary text-small">They point their phone camera at it. No camera? They can type this code instead:</p>
         <p className="duo-code" aria-label="Match code">{match.code}</p>
-        <p className="text-secondary text-small">They open Games, then 2-player games, then Join. The match starts the moment they join. The code works for 15 minutes.</p>
-        <Button onClick={() => void shareContent('Play Connect 4 with me on Snacktic', `Play Connect 4 with me on Snacktic. Open Games, tap 2-player games, and enter my code: ${match.code}. ${window.location.origin}${window.location.pathname}#/duo`)}>Send the code</Button>
+        <p className="text-secondary text-small">The match starts the moment they join. The code works for 10 minutes.</p>
+        <Button onClick={() => void shareContent('Play Crumb Four with me on Snacktic', `Play Crumb Four with me on Snacktic. Open this link: ${duoJoinLink(match.code ?? '')} (or open Games, Play Together, and type ${match.code}).`)}>Send the link</Button>
         <Button variant="secondary" onClick={() => void cancelDuoMatch(id).then(() => navigate('/duo'))}>Cancel</Button>
       </Card>
     );
@@ -89,18 +103,19 @@ export default function DuoMatchPage({ id }: { id: string }) {
     : myTurn ? 'Your turn' : `${opponent ?? 'Your friend'} is thinking…`;
 
   return (
-    <section className="duo-match" aria-label="Connect 4 match">
+    <section className="duo-match" aria-label="Crumb Four match">
       <div className="duo-players">
         <span className={`duo-player duo-player--1${match.turn === 1 && !finished ? ' is-turn' : ''}`}>{match.host ?? 'Player 1'}{match.seat === 1 ? ' (you)' : ''}</span>
         <span className={`duo-player duo-player--2${match.turn === 2 && !finished ? ' is-turn' : ''}`}>{match.guest ?? 'Player 2'}{match.seat === 2 ? ' (you)' : ''}</span>
       </div>
+      {finished && match.result !== 'draw' && iWon && <Crumbs />}
       <p className={`duo-banner${myTurn ? ' duo-banner--me' : ''}`} role="status">{banner}</p>
       <div className="duo-board" role="grid" aria-label="Board">
         {Array.from({ length: 7 }, (_, c) => (
           <button key={c} type="button" className="duo-col" onClick={() => void drop(c)} disabled={!myTurn || busy} aria-label={`Drop in column ${c + 1}`}>
             {Array.from({ length: 6 }, (_, r) => {
               const cell = match.board[r * 7 + c];
-              return <span key={r} className={`duo-cell${cell === '1' ? ' duo-cell--1' : cell === '2' ? ' duo-cell--2' : ''}`} />;
+              return <span key={r} className="duo-cell"><b className={cell === '1' ? 'duo-disc duo-disc--1' : cell === '2' ? 'duo-disc duo-disc--2' : 'duo-disc-none'} style={{ '--r': r + 1 } as CSSProperties} /></span>;
             })}
           </button>
         ))}

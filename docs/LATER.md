@@ -34,3 +34,8 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 - **Open-the-app reminder** about saved events and news.
 - **Server-side hearts** for games (so tampering cannot restore a lost heart).
 - **Viewer names** for anonymous posts (owner only; discuss privacy first).
+- **Badge perks**: 100 badges = permanent discount on reward products; features for people with the most or rarest badges; "Medal of Honor" display.
+- **Give / send a badge** to a friend, and **print a badge** (funny keepsake).
+- **Activity badges** for games without an end (Crumbly, Crumb Quest, Cookie Wall Race, Fuse).
+- **Play Together next**: daily challenges, treasure hunt with QR codes, Find a Friend tie-ins; optional same-place check (GPS) later. Web apps cannot read Wi-Fi or Bluetooth.
+- **Mascot** integration once the files are sent.

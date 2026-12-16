@@ -647,3 +647,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - The page asks the server for the board about once a second while it is open (simple and reliable; real-time push can replace it later). No QR code yet: the code is shown and can be shared by the Share button.
 - Fixed: the bottom bar turned pale on the Anonymous night screen.
 - Next for 2-player: use the owner's own Connect 4 art/sounds, QR code, a location check, and more games.
+
+## Update 098 — Play Together, numbered badges, livelier pages
+- Play Together (was "2-player games"): the host shows a QR code, the friend scans it with the phone camera and joins at once (route `#/duo/join/CODE`; the 6-digit code still works). Codes last 10 minutes. The same pair can keep playing after 3 matches a day, but those matches earn no points (SQL 061).
+- Crumb Four look (cookie and berry discs, wooden board, drop animation, crumb shower on a win) and a "Play the computer" practice page (`public/games/crumb-four.html`, no points).
+- Badges: every badge has its own shape and pattern made from the game id, a number ("No. 3 of 10") and a private code, stored on the server. A game can have a limit; after it, finishing gives points but no badge. Tap a badge on Profile to see its details. Admin shows how many were given out.
+- Profile: My activity, orders and digital rewards are one folded section; "Games completed" added.
+- Banners: page headers and the Rewards points card are gradient heroes; Anonymous gets aurora, a shooting star, a status chip and per-pen-name avatar colours.

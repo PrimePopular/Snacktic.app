@@ -100,12 +100,12 @@ export default function GamesPage() {
         </section>
       )}
 
-      <section className="games-section" aria-label="Play with a friend">
+      <section className="games-section" aria-label="Play Together">
         <Link to="/duo" className="duo-teaser">
           <span className="duo-teaser__icon" aria-hidden="true">🤝</span>
           <div>
-            <strong>2-player games</strong>
-            <p>Connect 4 against a friend on their own phone. Both of you earn points.</p>
+            <strong>Play Together</strong>
+            <p>Scan a friend's phone and play Crumb Four. Both of you earn points.</p>
           </div>
         </Link>
       </section>

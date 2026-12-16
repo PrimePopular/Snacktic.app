@@ -8,7 +8,7 @@ import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
 import { useEffect, useId, useState } from 'react';
 import { listGalleryGames } from '../../features/gallery';
-import { Button, Card, Modal, PageHeader } from '../../shared/components';
+import { Button, Card, Modal } from '../../shared/components';
 import './games.css';
 
 const gameEmoji: Record<string, string> = { crumbly: '🍪', 'crumb-quest': '🔤', 'cookie-wall-race': '🧱', fuse: '🧨' };

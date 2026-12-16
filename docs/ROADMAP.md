@@ -628,3 +628,7 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Games page: gradient banner, poster-style game cards (picture or a coloured tile with an emoji, one-line description, full-width Play button) and a "2-player games, coming soon" teaser.
 - SQL 058 now ends with `notify pgrst, 'reload schema'`; `058b_reload_schema.sql` does the same on its own (fixes "could not find the function ... in the schema cache").
 - Next idea (discussed, not built): 2-player games. Plan: meet in person, both accounts confirm the match by code/QR, play on one phone, both confirm the result; both earn points, the winner more; max 3 matches a day with the same person; accounts on the same device cannot be paired (device codes already exist from SQL 055).
+
+## Update 095 — Build fix
+- Update 094 failed to build on Cloudflare because of an unused import in GamesPage (TS6133). Fixed. Lesson: the type check for unused imports must be part of the gate (done below).
+

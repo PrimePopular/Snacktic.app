@@ -4,13 +4,14 @@ import { CrossEvent } from '../../features/events';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
 import { useGameArt } from '../../features/gameart';
-import { CardArt } from '../../features/feed';
 import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
 import { useEffect, useId, useState } from 'react';
 import { listGalleryGames } from '../../features/gallery';
 import { Button, Card, Modal, PageHeader } from '../../shared/components';
 import './games.css';
+
+const gameEmoji: Record<string, string> = { crumbly: '🍪', 'crumb-quest': '🔤', 'cookie-wall-race': '🧱', fuse: '🧨' };
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(iso));
@@ -38,7 +39,10 @@ export default function GamesPage() {
 
   return (
     <>
-      <PageHeader tone="rose" title="Games" description="Pick a game and play." />
+      <header className="games-hero">
+        <h1>Games</h1>
+        <p>Play, earn Crumb Points, and beat your friends.</p>
+      </header>
 
       <section className="games-section" aria-labelledby="classic-heading">
         <h2 id="classic-heading">Classic games</h2>
@@ -50,8 +54,11 @@ export default function GamesPage() {
               <li key={slot}>
                 {game ? (
                   <Card as="article" className="slot-card slot-card--compact">
-                    <div className="slot-card__art">{art[game.id] ? <img src={pictureUrl(art[game.id])} alt="" loading="lazy" decoding="async" /> : <CardArt />}</div>
+                    <div className={`slot-card__art slot-card__art--${slot}`}>
+                      {art[game.id] ? <img src={pictureUrl(art[game.id])} alt="" loading="lazy" decoding="async" /> : <span className="slot-card__emoji" aria-hidden="true">{gameEmoji[game.id] ?? '🎮'}</span>}
+                    </div>
                     <h3>{game.title}</h3>
+                    <p className="slot-card__tag">{game.summary}</p>
                     <Button to={`/games/${game.id}`}>Play</Button>
                   </Card>
                 ) : (
@@ -91,6 +98,16 @@ export default function GamesPage() {
           </Modal>
         </section>
       )}
+
+      <section className="games-section" aria-label="Play with a friend">
+        <div className="duo-teaser">
+          <span className="duo-teaser__icon" aria-hidden="true">🤝</span>
+          <div>
+            <strong>2-player games</strong>
+            <p>Find a friend, sit together and play. Both of you earn points. Coming soon.</p>
+          </div>
+        </div>
+      </section>
 
       <CrossEvent />
       <CrossFeature section="games" />

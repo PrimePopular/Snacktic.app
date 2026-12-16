@@ -143,3 +143,6 @@ revoke all on function public.gallery_report_level(text, integer), public.admin_
   public.admin_gallery_set_active(text, boolean), public.admin_gallery_delete(text), public.admin_gallery_reset_mine(text), public.admin_gallery_add_test() from public, anon;
 grant execute on function public.gallery_report_level(text, integer), public.admin_gallery_save(text, text, text, text, integer, text, integer, text, boolean),
   public.admin_gallery_set_active(text, boolean), public.admin_gallery_delete(text), public.admin_gallery_reset_mine(text), public.admin_gallery_add_test() to authenticated;
+
+-- Makes the new functions visible to the app right away (fixes "could not find the function in the schema cache").
+notify pgrst, 'reload schema';

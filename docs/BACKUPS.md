@@ -7,8 +7,6 @@ Points are real value to students, so the database must be recoverable. The free
 2. Database, Backups: you will see **daily backups kept for 7 days**. For second-by-second recovery (Point in Time Recovery) it is an extra paid add-on; daily is enough to start.
 3. Put a reminder in your calendar to open Database, Backups once a month and check that yesterday's backup is listed.
 
-
-
 ## If something goes wrong
 - **Wrong points for a few students:** do not restore. Use Admin, Security, find the transaction, Reverse with a reason.
 - **Bad migration or lost data:** Supabase, Database, Backups, pick the last good day, Restore. This replaces the whole database with that day, so points earned since are lost. Post a notice in the app first if you can, and tell students.

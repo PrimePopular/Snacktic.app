@@ -623,3 +623,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - A gallery game is a page in `public/games/` that sends `{source:'snacktic-game', type:'level', level:N}` and listens for `level-saved` / `level-error`.
 - Anonymous posts: Report is now a small flag in the top-right corner, and Share sits on the right of the row.
 - docs/LATER.md: reminders (password reset check, advanced tour, anonymous threads, etc.).
+
+## Update 094 — Games page look, gallery fix
+- Games page: gradient banner, poster-style game cards (picture or a coloured tile with an emoji, one-line description, full-width Play button) and a "2-player games, coming soon" teaser.
+- SQL 058 now ends with `notify pgrst, 'reload schema'`; `058b_reload_schema.sql` does the same on its own (fixes "could not find the function ... in the schema cache").
+- Next idea (discussed, not built): 2-player games. Plan: meet in person, both accounts confirm the match by code/QR, play on one phone, both confirm the result; both earn points, the winner more; max 3 matches a day with the same person; accounts on the same device cannot be paired (device codes already exist from SQL 055).

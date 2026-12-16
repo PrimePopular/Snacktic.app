@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DUO_SETTINGS, getDuoSettings, setDuoSetting } from '../../features/duo';
 import { addGalleryTestGame, deleteGalleryGame, listGalleryGames, resetMyGalleryProgress, saveGalleryGame, setGalleryActive } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
 import { Button, Card, EmptyState, Loading, TextField } from '../../shared/components';
@@ -13,6 +14,9 @@ export function GalleryAdminPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const [duo, setDuo] = useState<Record<string, string>>({});
+  useEffect(() => { void getDuoSettings().then((v) => setDuo(Object.fromEntries(Object.entries(v).map(([k, n]) => [k, String(n)])))); }, []);
 
   const load = useCallback(async () => setGames(await listGalleryGames(true)), []);
   useEffect(() => { void load(); }, [load]);
@@ -84,6 +88,15 @@ export function GalleryAdminPage() {
           </Button>
         </Card>
       )}
+
+      <Card>
+        <h2>2-player matches (Connect 4)</h2>
+        <p className="text-small text-secondary">Points and limits for matches between two students. Changes apply to the next match.</p>
+        {DUO_SETTINGS.map((s) => (
+          <TextField key={s.key} label={s.label} type="number" value={duo[s.key] ?? String(s.fallback)} onChange={(e) => setDuo({ ...duo, [s.key]: e.target.value })} />
+        ))}
+        <Button disabled={busy} onClick={() => void run(async () => { for (const s of DUO_SETTINGS) await setDuoSetting(s.key, Number(duo[s.key] ?? s.fallback)); }, 'Saved.')}>Save 2-player settings</Button>
+      </Card>
 
       {games.length === 0 ? (
         <EmptyState title="No gallery games yet">Tap "Add the test game" to try it with 10 quick levels.</EmptyState>

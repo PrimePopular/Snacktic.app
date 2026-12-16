@@ -49,4 +49,5 @@ select
   position('39 seconds' in pg_get_functiondef('public.start_game_attempt(text,text,uuid)'::regprocedure)) > 0 as "056 Ad watch 40 seconds",
   to_regclass('public.anon_post_views') is not null and to_regclass('public.event_reminders') is not null as "057 Unique viewers and event reminders",
   to_regclass('public.gallery_games') is not null as "058 Game gallery",
-  to_regprocedure('public.my_badges()') is not null as "059 Gallery badges";
+  to_regprocedure('public.my_badges()') is not null as "059 Gallery badges",
+  to_regclass('public.duo_matches') is not null as "060 Two-player matches";

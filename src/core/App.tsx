@@ -19,6 +19,8 @@ import BillboardsPage from '../pages/billboards/BillboardsPage';
 import DiscoverPage from '../pages/discover/DiscoverPage';
 import { GameHost } from '../pages/games/GameHost';
 import { SpecialEventHost } from '../pages/games/SpecialEventHost';
+import DuoPage from '../pages/duo/DuoPage';
+import DuoMatchPage from '../pages/duo/DuoMatchPage';
 import GalleryPage from '../pages/games/GalleryPage';
 import GalleryPlayPage from '../pages/games/GalleryPlayPage';
 import GamesPage from '../pages/games/GamesPage';
@@ -53,6 +55,8 @@ const routes: RouteDef[] = [
   { path: '/news', title: 'News', render: () => <NewsPage /> },
   { path: '/billboards', title: 'Billboards', render: () => <BillboardsPage /> },
   { path: '/games', title: 'Games', render: () => <GamesPage /> },
+  { path: '/duo', title: '2-player games', render: () => <DuoPage /> },
+  { path: '/duo/:id', title: '2-player match', render: (p) => <DuoMatchPage id={p.id} /> },
   { path: '/gallery', title: 'Game gallery', render: () => <GalleryPage /> },
   { path: '/gallery/:id', title: 'Game gallery', render: (p) => <GalleryPlayPage id={p.id} /> },
   { path: '/games/:id', title: 'Games', render: (p) => <GameHost id={p.id} /> },

@@ -7,6 +7,7 @@ import { useGameArt } from '../../features/gameart';
 import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
 import { useEffect, useId, useState } from 'react';
+import { Link } from '../../core/router';
 import { listGalleryGames } from '../../features/gallery';
 import { Button, Card, Modal } from '../../shared/components';
 import './games.css';
@@ -100,13 +101,13 @@ export default function GamesPage() {
       )}
 
       <section className="games-section" aria-label="Play with a friend">
-        <div className="duo-teaser">
+        <Link to="/duo" className="duo-teaser">
           <span className="duo-teaser__icon" aria-hidden="true">🤝</span>
           <div>
             <strong>2-player games</strong>
-            <p>Find a friend, sit together and play. Both of you earn points. Coming soon.</p>
+            <p>Connect 4 against a friend on their own phone. Both of you earn points.</p>
           </div>
-        </div>
+        </Link>
       </section>
 
       <CrossEvent />

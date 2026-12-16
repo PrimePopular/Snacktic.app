@@ -1,0 +1,19 @@
+.duo-card { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.duo-card h2 { margin: 0; }
+.duo-wait { display: grid; gap: var(--space-3); justify-items: center; text-align: center; padding: var(--space-5, 24px) var(--space-4); }
+.duo-code { margin: 0; font-size: 2.8rem; font-weight: 800; letter-spacing: 0.25em; padding-left: 0.25em; font-variant-numeric: tabular-nums; }
+.duo-match { display: grid; gap: var(--space-3); }
+.duo-players { display: flex; justify-content: space-between; gap: var(--space-2); }
+.duo-player { flex: 1; padding: 8px 10px; border-radius: var(--radius-md); border: 2px solid transparent; font-weight: 700; font-size: var(--text-sm); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo-player--1 { background: #ffe3a8; color: #35231f; }
+.duo-player--2 { background: #ffc2c9; color: #35231f; }
+.duo-player.is-turn { border-color: var(--text-primary); }
+.duo-banner { margin: 0; text-align: center; font-weight: 800; font-size: 1.15rem; }
+.duo-banner--me { color: var(--color-orange); }
+.duo-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 10px; border-radius: 18px; background: #2f5bd8; box-shadow: 0 8px 20px rgb(0 0 0 / 0.25); }
+.duo-col { display: grid; gap: 6px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.duo-col:disabled { cursor: default; }
+.duo-cell { display: block; aspect-ratio: 1; border-radius: 50%; background: #14307f; box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.45); }
+.duo-cell--1 { background: radial-gradient(circle at 35% 30%, #ffe08a, #f2b705); }
+.duo-cell--2 { background: radial-gradient(circle at 35% 30%, #ff9aa6, #e03e52); }
+.duo-end { display: grid; gap: var(--space-2); text-align: center; }

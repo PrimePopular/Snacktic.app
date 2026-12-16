@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { navigate } from '../../core/router';
+import { cancelDuoMatch, duoClaimTimeout, duoMove, getDuoMatch } from '../../features/duo';
+import type { DuoMatch } from '../../features/duo';
+import { notifyPointsChanged } from '../../features/points';
+import { shareContent } from '../../features/feed/share';
+import { Button, Card, Loading } from '../../shared/components';
+import './duo.css';
+
+const TURN_SECONDS = 60;
+
+/** One live match. The page asks the server for the board every second or so; the server checks every move. */
+export default function DuoMatchPage({ id }: { id: string }) {
+  const [match, setMatch] = useState<DuoMatch | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const paid = useRef(false);
+  const matchRef = useRef<DuoMatch | null>(null);
+  matchRef.current = match;
+
+  const refresh = useCallback(async () => {
+    try {
+      const m = await getDuoMatch(id);
+      setMatch(m);
+      if (m.status === 'finished' && m.myPoints > 0 && !paid.current) {
+        paid.current = true;
+        notifyPointsChanged();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Lost the connection.');
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => {
+      const m = matchRef.current;
+      if (document.visibilityState !== 'visible') return;
+      if (m && (m.status === 'finished' || m.status === 'cancelled')) return;
+      void refresh();
+    }, 1200);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  async function drop(column: number) {
+    if (!match || match.status !== 'playing' || match.turn !== match.seat || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setMatch(await duoMove(id, column));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That move did not work.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function claim() {
+    try {
+      setMatch(await duoClaimTimeout(id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not end the match.');
+    }
+  }
+
+  if (!match) return error ? <Card><p role="alert" className="text-error">{error}</p><Button to="/duo">Back</Button></Card> : <Loading label="Opening your match" />;
+
+  const opponent = match.seat === 1 ? match.guest : match.host;
+  const myTurn = match.status === 'playing' && match.turn === match.seat;
+  const left = Math.max(0, TURN_SECONDS - match.secondsSinceMove);
+
+  if (match.status === 'waiting') {
+    return (
+      <Card className="duo-wait">
+        <h2>Tell your friend this code</h2>
+        <p className="duo-code" aria-label="Match code">{match.code}</p>
+        <p className="text-secondary text-small">They open Games, then 2-player games, then Join. The match starts the moment they join. The code works for 15 minutes.</p>
+        <Button onClick={() => void shareContent('Play Connect 4 with me on Snacktic', `Play Connect 4 with me on Snacktic. Open Games, tap 2-player games, and enter my code: ${match.code}. ${window.location.origin}${window.location.pathname}#/duo`)}>Send the code</Button>
+        <Button variant="secondary" onClick={() => void cancelDuoMatch(id).then(() => navigate('/duo'))}>Cancel</Button>
+      </Card>
+    );
+  }
+  if (match.status === 'cancelled') return <Card><p>This match was closed.</p><Button to="/duo">Back</Button></Card>;
+
+  const finished = match.status === 'finished';
+  const iWon = finished && match.winnerSeat === match.seat;
+  const banner = finished
+    ? match.result === 'draw' ? "It's a draw." : iWon ? (match.result === 'forfeit' ? `${opponent ?? 'Your friend'} left. You win!` : 'You won!') : `${opponent ?? 'Your friend'} won this one.`
+    : myTurn ? 'Your turn' : `${opponent ?? 'Your friend'} is thinking…`;
+
+  return (
+    <section className="duo-match" aria-label="Connect 4 match">
+      <div className="duo-players">
+        <span className={`duo-player duo-player--1${match.turn === 1 && !finished ? ' is-turn' : ''}`}>{match.host ?? 'Player 1'}{match.seat === 1 ? ' (you)' : ''}</span>
+        <span className={`duo-player duo-player--2${match.turn === 2 && !finished ? ' is-turn' : ''}`}>{match.guest ?? 'Player 2'}{match.seat === 2 ? ' (you)' : ''}</span>
+      </div>
+      <p className={`duo-banner${myTurn ? ' duo-banner--me' : ''}`} role="status">{banner}</p>
+      <div className="duo-board" role="grid" aria-label="Board">
+        {Array.from({ length: 7 }, (_, c) => (
+          <button key={c} type="button" className="duo-col" onClick={() => void drop(c)} disabled={!myTurn || busy} aria-label={`Drop in column ${c + 1}`}>
+            {Array.from({ length: 6 }, (_, r) => {
+              const cell = match.board[r * 7 + c];
+              return <span key={r} className={`duo-cell${cell === '1' ? ' duo-cell--1' : cell === '2' ? ' duo-cell--2' : ''}`} />;
+            })}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert" className="text-error">{error}</p>}
+      {!finished && !myTurn && (
+        left === 0
+          ? <Button onClick={() => void claim()}>They left. End the match and win</Button>
+          : <p className="text-small text-secondary">If {opponent ?? 'your friend'} does not move in {left}s you can end the match.</p>
+      )}
+      {finished && (
+        <Card className="duo-end">
+          <p>{match.myPoints > 0 ? `You earned ${match.myPoints} Crumb Points.` : 'No points this time (daily limit reached or you left the match).'}</p>
+          <Button to="/duo">Play another</Button>
+          <Button variant="secondary" to="/games">Back to games</Button>
+        </Card>
+      )}
+    </section>
+  );
+}

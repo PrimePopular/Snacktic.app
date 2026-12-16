@@ -96,3 +96,4 @@
 .duo-teaser { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-4); border-radius: var(--radius-lg); border: 2px dashed var(--color-orange); background: var(--color-orange-soft); }
 .duo-teaser__icon { font-size: 2.2rem; }
 .duo-teaser p { margin: 2px 0 0; font-size: var(--text-sm); }
+.duo-teaser { text-decoration: none; color: inherit; }

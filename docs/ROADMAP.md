@@ -639,3 +639,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Anonymous Share button uses the classic three-dots share icon.
 - Keep the test badge ("Test Champion") for the first two weeks of launch, then remove the test game.
 - 2-player games stay outside the Game gallery (their own section).
+
+## Update 097 — 2-player Connect 4 (online, two phones)
+- Games → 2-player games: one student taps "Get my code" (6 digits), the other types it on their own phone. The server holds the board, checks every move (turn, full column, four in a row, draw) and pays both players when the match ends (SQL 060, kind `duo`).
+- Rules enforced by the server: accounts that share a phone (device codes from SQL 055) cannot play each other; the same two students can play at most 3 matches a day; a code lasts 15 minutes; if a player leaves for over a minute the other can end the match and win (no win bonus, play points only).
+- Points (editable in Admin → Games → Game gallery → 2-player matches): 2 each for a finished match, +5 for the winner, at most 6 paid matches per student per day, 3 per pair per day.
+- The page asks the server for the board about once a second while it is open (simple and reliable; real-time push can replace it later). No QR code yet: the code is shown and can be shared by the Share button.
+- Fixed: the bottom bar turned pale on the Anonymous night screen.
+- Next for 2-player: use the owner's own Connect 4 art/sounds, QR code, a location check, and more games.

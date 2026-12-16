@@ -151,3 +151,8 @@ html[data-theme='dark'] .daily__day--today .daily__label { color: #35231f; }
 
 /* The tour bubble stays light in dark mode, so it keeps the light palette inside. */
 html[data-theme='dark'] .tour-bubble { --color-chocolate: #35231f; --color-cream: #fff8ef; --text-primary: #35231f; --text-secondary: #6b524a; --border: #ead9c2; --bg-surface: #fdf0de; --bg-sunken: #f3e2c9; color: #35231f; }
+/* The Anonymous night screen uses the same dark navigation bar as dark mode (it was turning pale). */
+html[data-night='1'] .app-nav { background: #1d1633; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
+html[data-night='1'] .app-nav__link { color: rgb(255 243 226 / 0.7); }
+html[data-night='1'] .app-nav__link[aria-current='page'] { color: #fff3e2; }
+html[data-night='1'] .app-nav__link[aria-current='page'] .app-nav__icon { color: #35231f; }

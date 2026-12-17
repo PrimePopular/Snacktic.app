@@ -36,7 +36,7 @@
 .duo-resume strong { display: block; }
 .duo-resume span span { font-size: var(--text-sm); opacity: 0.92; }
 .duo-games { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
-.duo-game { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: 20px; background: var(--color-surface, #fff7ea); border: 1px solid rgb(128 128 128 / 0.2); text-decoration: none; color: inherit; box-shadow: 0 4px 12px rgb(0 0 0 / 0.08); }
+.duo-game { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border); text-decoration: none; color: inherit; box-shadow: 0 4px 12px rgb(0 0 0 / 0.08); }
 .duo-game__art { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px; font-size: 2.2rem; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.15); }
 .duo-game__text { flex: 1; display: grid; gap: 2px; }
 .duo-game__text span { font-size: var(--text-sm); opacity: 0.8; }
@@ -53,7 +53,7 @@
 .duo-menu__hero h1 { margin: 0; color: #fff; text-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
 .duo-menu__hero p { margin: 0; color: #fff; opacity: 0.95; }
 .duo-options { display: grid; gap: var(--space-3); }
-.duo-option { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-radius: 18px; border: 1px solid rgb(128 128 128 / 0.25); background: var(--color-surface, #fff7ea); color: inherit; text-decoration: none; text-align: left; font: inherit; cursor: pointer; }
+.duo-option { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-radius: 18px; border: 1px solid var(--border); background: var(--bg-surface); color: inherit; text-decoration: none; text-align: left; font: inherit; cursor: pointer; }
 .duo-option > span:first-child { font-size: 2rem; }
 .duo-option strong { display: block; }
 .duo-option span span { font-size: var(--text-sm); opacity: 0.8; }

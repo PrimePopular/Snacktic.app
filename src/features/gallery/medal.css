@@ -17,4 +17,4 @@
 .badge-card { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); text-align: center; }
 .badge-card h2 { margin: 0; }
 .badge-card__no { margin: 0; font-size: 1.6rem; font-weight: 800; }
-.badge-card__code { font-family: ui-monospace, monospace; letter-spacing: 0.15em; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: var(--bg-surface-alt, rgb(128 128 128 / 0.15)); }
+.badge-card__code { font-family: ui-monospace, monospace; letter-spacing: 0.15em; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: var(--bg-sunken); }

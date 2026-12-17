@@ -662,3 +662,8 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Match screen: player cards with a glowing turn marker; polling is gentler (4s on your own turn, 2s while waiting for a scan, 1.2s while the friend thinks).
 - Game gallery card opens the gallery directly; the explanation shows once per account.
 - Rewards points card: gold coin removed.
+
+## Update 100 — fixes
+- Play Together cards were invisible in dark mode (used a colour name that does not exist): fixed. Same for the badge code box.
+- Service worker version bumped (v4): the old Crumb Four file (with "2 players") was being served from the phone's saved copy on the first open after an update.
+- `docs/DESIGN_RULES.md` written; mascot pictures saved in `docs/mascot/`.

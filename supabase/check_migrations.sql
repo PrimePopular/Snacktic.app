@@ -51,4 +51,5 @@ select
   to_regclass('public.gallery_games') is not null as "058 Game gallery",
   to_regprocedure('public.my_badges()') is not null as "059 Gallery badges",
   to_regclass('public.duo_matches') is not null as "060 Two-player matches",
-  to_regprocedure('public.admin_gallery_badge_counts()') is not null as "061 Badge numbers and Play Together rules";
+  to_regprocedure('public.admin_gallery_badge_counts()') is not null as "061 Badge numbers and Play Together rules",
+  to_regprocedure('public.duo_my_active()') is not null as "062 Play Together resume";

@@ -33,6 +33,21 @@ export function duoJoinLink(code: string): string {
   return `${window.location.origin}${window.location.pathname}#/duo/join/${code}`;
 }
 
+/** The match this student is in right now (waiting for a friend, or live), if any. Empty until SQL 062 is run. */
+export async function getMyActiveDuoMatch(): Promise<DuoMatch | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('duo_my_active');
+  if (error || !data) return null;
+  return data as DuoMatch;
+}
+
+/** The games in Play Together. Add a game here and it appears in the lobby. */
+export interface DuoGameInfo { id: string; name: string; blurb: string; emoji: string; art: string; ready: boolean }
+export const DUO_GAMES: DuoGameInfo[] = [
+  { id: 'crumb-four', name: 'Crumb Four', blurb: 'Line up four cookies before your friend does.', emoji: '🍪', art: 'linear-gradient(135deg, #f3b765, #c97d34)', ready: true },
+  { id: 'soon-1', name: 'More games', blurb: 'New games to play together are on the way.', emoji: '✨', art: 'linear-gradient(135deg, #8a6bd8, #4b3a9b)', ready: false },
+];
+
 export const createDuoMatch = () => call('duo_create');
 export const joinDuoMatch = (code: string) => call('duo_join', { p_code: code.trim() });
 export const getDuoMatch = (id: string) => call('duo_get', { p_id: id });

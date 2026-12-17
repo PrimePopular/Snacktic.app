@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { navigate } from '../../core/router';
+import { Link, navigate } from '../../core/router';
 import { cancelDuoMatch, duoClaimTimeout, duoMove, getDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
 import { notifyPointsChanged } from '../../features/points';
@@ -43,15 +43,23 @@ export default function DuoMatchPage({ id }: { id: string }) {
     }
   }, [id]);
 
+  // Polling stays gentle: quick while waiting for the other player's move, slow when it is my turn or I am waiting for a friend to scan.
   useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(() => {
+    let stopped = false;
+    let timer = 0;
+    const tick = async () => {
       const m = matchRef.current;
-      if (document.visibilityState !== 'visible') return;
-      if (m && (m.status === 'finished' || m.status === 'cancelled')) return;
-      void refresh();
-    }, 1200);
-    return () => window.clearInterval(timer);
+      const visible = document.visibilityState === 'visible';
+      const done = m && (m.status === 'finished' || m.status === 'cancelled');
+      if (visible && !done) await refresh();
+      if (stopped) return;
+      const now = matchRef.current;
+      if (now && (now.status === 'finished' || now.status === 'cancelled')) return;
+      const delay = !now ? 1200 : now.status === 'waiting' ? 2000 : now.turn === now.seat ? 4000 : 1200;
+      timer = window.setTimeout(() => void tick(), delay);
+    };
+    void tick();
+    return () => { stopped = true; window.clearTimeout(timer); };
   }, [refresh]);
 
   async function drop(column: number) {
@@ -84,6 +92,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
   if (match.status === 'waiting') {
     return (
       <Card className="duo-wait">
+        <Link to="/duo/game/crumb-four" className="duo-back">‹ Back</Link>
         <h2>Let your friend scan this</h2>
         <div className="duo-qr"><QrCode value={duoJoinLink(match.code ?? '')} label="QR code to join this match" /></div>
         <p className="text-secondary text-small">They point their phone camera at it. No camera? They can type this code instead:</p>
@@ -104,9 +113,19 @@ export default function DuoMatchPage({ id }: { id: string }) {
 
   return (
     <section className="duo-match" aria-label="Crumb Four match">
+      <Link to="/duo" className="duo-back">‹ Play Together</Link>
       <div className="duo-players">
-        <span className={`duo-player duo-player--1${match.turn === 1 && !finished ? ' is-turn' : ''}`}>{match.host ?? 'Player 1'}{match.seat === 1 ? ' (you)' : ''}</span>
-        <span className={`duo-player duo-player--2${match.turn === 2 && !finished ? ' is-turn' : ''}`}>{match.guest ?? 'Player 2'}{match.seat === 2 ? ' (you)' : ''}</span>
+        {[1, 2].map((n) => {
+          const name = n === 1 ? match.host : match.guest;
+          const turn = match.turn === n && !finished;
+          return (
+            <span key={n} className={`duo-player duo-player--${n}${turn ? ' is-turn' : ''}`}>
+              <b className={`duo-disc duo-disc--${n} duo-player__disc`} aria-hidden="true" />
+              <span className="duo-player__name">{name ?? `Player ${n}`}</span>
+              <span className="duo-player__tag">{match.seat === n ? 'You' : 'Friend'}</span>
+            </span>
+          );
+        })}
       </div>
       {finished && match.result !== 'draw' && iWon && <Crumbs />}
       <p className={`duo-banner${myTurn ? ' duo-banner--me' : ''}`} role="status">{banner}</p>

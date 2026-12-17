@@ -68,6 +68,14 @@ select{background:#FFF8EF;box-shadow:0 5px 0 #0006}
 .link{background:none;border:0;color:#FFF8EF;text-decoration:underline;font:700 .95rem system-ui;cursor:pointer}
 nav{gap:10px}
 @media (prefers-reduced-motion:reduce){.hero b,.hero .win b{animation:none}}
+.pick { margin: 14px 0 6px; opacity: .85; font-weight: 700 }
+.levels { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; width: 100%; padding: 8px 18% 14px; box-sizing: border-box; scrollbar-width: none }
+.levels::-webkit-scrollbar { display: none }
+.levels button { flex: none; width: 64%; scroll-snap-align: center; display: grid; justify-items: center; gap: 4px; padding: 18px 10px; border-radius: 22px; border: 3px solid transparent; background: rgba(255,255,255,.14); color: inherit; font: inherit; transform: scale(.9); transition: transform .2s, border-color .2s, background .2s }
+.levels button span { font-size: 2.6rem }
+.levels button b { font-size: 1.3rem }
+.levels button i { font-style: normal; opacity: .85; font-size: .9rem }
+.levels button[aria-pressed="true"] { transform: scale(1); border-color: #ffd23f; background: rgba(255,210,63,.25) }
 </style>
 </head>
 <body>
@@ -78,7 +86,6 @@ nav{gap:10px}
   <div id="board"></div>
   <nav>
     <button id="new" aria-label="New game" title="New game"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M4 3v5h5"/></svg></button>
-    <button id="mode"></button>
     <button id="sound"></button>
     <button id="home" aria-label="Main menu" title="Main menu" style="font-size:1.5rem">🏠</button>
     <button id="how" aria-label="How to play" title="How to play" style="font:900 1.6rem system-ui">?</button>
@@ -92,9 +99,15 @@ nav{gap:10px}
   <div class="hero" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.96s"></b></i><i class=""></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.64s"></b></i><i class=""><b class="p2" style="animation-delay:0.71s"></b></i><i class=""></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.32s"></b></i><i class=""><b class="p1" style="animation-delay:0.39s"></b></i><i class=""><b class="p2" style="animation-delay:0.46s"></b></i><i class=""></i><i class="win"><b class="p1" style="animation-delay:0.00s"></b></i><i class=""><b class="p2" style="animation-delay:0.07s"></b></i><i class=""><b class="p2" style="animation-delay:0.14s"></b></i><i class=""><b class="p2" style="animation-delay:0.21s"></b></i><i class=""><b class="p1" style="animation-delay:0.28s"></b></i></div>
   <h2><span>CRUMB</span>FOUR</h2>
   <p>Line up four before your rival does.</p>
-  <div class="chips" role="group" aria-label="Difficulty"><button data-level="1">Easy</button><button data-level="3">Medium</button><button data-level="5">Hard</button><button data-level="8">Very Hard</button><button data-level="42">Master</button></div>
-  <button class="big" id="solo">🤖 Play computer</button>
-  <button class="big alt" id="pair">👥 2 players</button>
+  <p class="pick">Swipe to choose how hard</p>
+  <div class="levels" id="levels" role="group" aria-label="Difficulty">
+    <button data-level="1"><span>🙂</span><b>Easy</b><i>Gentle. Makes mistakes.</i></button>
+    <button data-level="3"><span>😏</span><b>Medium</b><i>A fair game.</i></button>
+    <button data-level="5"><span>😎</span><b>Hard</b><i>Plans ahead.</i></button>
+    <button data-level="8"><span>🔥</span><b>Very Hard</b><i>Rarely slips.</i></button>
+    <button data-level="42"><span>👑</span><b>Master</b><i>Thinks very deep.</i></button>
+  </div>
+  <button class="big" id="solo">Play</button>
   <button class="link" id="learn">How to play</button>
 </div>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gt" hidden>
@@ -275,17 +288,13 @@ function reset() {
 
 const icon = paths => `<svg viewBox="0 0 24 24">${paths}</svg>`;
 function buttons() {
-  $('mode').innerHTML = icon(vsCpu ? '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01"/>'
-    : '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-7 10-7 10 0M14 19c0-5 7-5 7 0"/>');
   $('sound').innerHTML = icon('<path d="M4 9v6h4l5 4V5L8 9z"/>' + (soundOn ? '<path d="M17 8c2 2 2 6 0 8"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'));
-  $('mode').title = vsCpu ? 'Playing the computer. Tap for 2 players' : '2 players. Tap to play the computer';
   $('sound').title = soundOn ? 'Sound on' : 'Sound off';
-  for (const id of ['mode', 'sound']) $(id).setAttribute('aria-label', $(id).title);
+  for (const id of ['sound']) $(id).setAttribute('aria-label', $(id).title);
   $('level').hidden = !vsCpu;
 }
 
 $('new').onclick = reset;
-$('mode').onclick = () => { vsCpu = !vsCpu; wins = [0, 0]; buttons(); reset(); };
 $('sound').onclick = () => { soundOn = !soundOn; buttons(); };
 $('level').onchange = () => { wins = [0, 0]; reset(); };
 buttons();
@@ -297,20 +306,30 @@ $('got').onclick = () => {
 };
 let seen = false;
 try { seen = !!localStorage.getItem('crumbguide'); } catch {}
-const chips = [...document.querySelectorAll('.chips button')];
+const chips = [...document.querySelectorAll('#levels button')];
 function pickLevel(value) {
   $('level').value = value;
   for (const c of chips) c.setAttribute('aria-pressed', c.dataset.level === value);
 }
-chips.forEach(c => c.onclick = () => pickLevel(c.dataset.level));
+chips.forEach(c => c.onclick = () => { pickLevel(c.dataset.level); c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+let settle;
+$('levels').addEventListener('scroll', () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    const box = $('levels').getBoundingClientRect(), mid = box.left + box.width / 2;
+    let best = chips[0], gap = Infinity;
+    for (const c of chips) { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < gap) { gap = d; best = c; } }
+    pickLevel(best.dataset.level);
+  }, 90);
+});
 pickLevel($('level').value);
+setTimeout(() => chips.find(c => c.dataset.level === $('level').value).scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
 function begin(computer) {
   vsCpu = computer; wins = [0, 0]; buttons(); reset();
   $('start').hidden = true;
   if (!seen) { seen = true; $('how').onclick(); }
 }
 $('solo').onclick = () => begin(true);
-$('pair').onclick = () => begin(false);
 $('learn').onclick = () => $('how').onclick();
 $('home').onclick = () => { reset(); pickLevel($('level').value); $('start').hidden = false; };
 </script>

@@ -12,7 +12,6 @@
   color: #35231f;
   box-shadow: 0 10px 22px rgb(240 100 60 / 0.3);
 }
-.balance-hero::after { content: '🪙'; position: absolute; right: 18px; bottom: 10px; font-size: 3rem; opacity: 0.9; transform: rotate(-12deg); }
 .balance-hero__label { font-weight: 700; font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.06em; }
 .balance-hero__number { font-family: var(--font-heading); font-size: 3.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
 .balance-hero__hint { max-width: 22rem; font-size: var(--text-sm); }

@@ -39,3 +39,6 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 - **Activity badges** for games without an end (Crumbly, Crumb Quest, Cookie Wall Race, Fuse).
 - **Play Together next**: daily challenges, treasure hunt with QR codes, Find a Friend tie-ins; optional same-place check (GPS) later. Web apps cannot read Wi-Fi or Bluetooth.
 - **Mascot** integration once the files are sent.
+- **Switch Play Together from polling to Supabase Realtime when on the Pro plan.** Free plan Realtime has hard caps (about 200 connections, 2 million messages a month) and needs a project setting turned on. Polling has no cap and costs only a little bandwidth (5 GB/month free).
+- **Check Supabase usage weekly**: Organization, Usage (database size of 500 MB, bandwidth of 5 GB).
+- **Billboard redesign**, **design this badge by hand** option, **limited edition games that shut down at the limit**, **upload a game file and it appears** (needs a "how to make a Snacktic game" guide).

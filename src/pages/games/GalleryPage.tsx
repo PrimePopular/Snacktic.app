@@ -4,7 +4,7 @@ import { listGalleryGames, listMyBadges, Medal } from '../../features/gallery';
 import type { Badge } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
 import { useAuth } from '../../features/authentication';
-import { Button, Card, EmptyState, Loading, PageHeader } from '../../shared/components';
+import { Button, Card, EmptyState, Loading, Modal, PageHeader } from '../../shared/components';
 import './gallery.css';
 
 const levelWord: Record<GalleryGame['difficulty'], string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
@@ -15,6 +15,14 @@ export default function GalleryPage() {
   const user = profile;
   const [games, setGames] = useState<GalleryGame[] | null>(null);
   const [badges, setBadges] = useState<Badge[]>([]);
+  const introKey = `snacktic.galleryIntro.${user?.id ?? 'guest'}`;
+  const [intro, setIntro] = useState(() => {
+    try { return !localStorage.getItem(introKey); } catch { return false; }
+  });
+  function closeIntro() {
+    setIntro(false);
+    try { localStorage.setItem(introKey, '1'); } catch { /* ignore */ }
+  }
 
   useEffect(() => {
     let alive = true;
@@ -27,6 +35,13 @@ export default function GalleryPage() {
 
   return (
     <>
+      <Modal open={intro} onClose={closeIntro} labelledBy="gallery-intro-title">
+        <div className="gallery-intro">
+          <h2 id="gallery-intro-title">Welcome to the Game gallery</h2>
+          <p>Complete games here. Finish every level to earn Crumb Points and a badge. Your levels are saved, so you can stop and carry on any time.</p>
+          <Button onClick={closeIntro}>Got it</Button>
+        </div>
+      </Modal>
       <PageHeader tone="rose" title="Game gallery" description="Finish every level of a game to earn points and a badge." />
       {!user && <p className="text-secondary">Sign in to save your levels and collect badges.</p>}
       {badges.length > 0 && (

@@ -6,10 +6,10 @@ import { CrossFeature } from '../../features/cross';
 import { useGameArt } from '../../features/gameart';
 import { pictureUrl } from '../../services/pictures';
 import { classicGames, classicSlots, isEventActive, specialEvents } from '../../games/registry';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '../../core/router';
 import { listGalleryGames } from '../../features/gallery';
-import { Button, Card, Modal } from '../../shared/components';
+import { Button, Card } from '../../shared/components';
 import './games.css';
 
 const gameEmoji: Record<string, string> = { crumbly: '🍪', 'crumb-quest': '🔤', 'cookie-wall-race': '🧱', fuse: '🧨' };
@@ -29,9 +29,7 @@ export default function GamesPage() {
   const findFriend = useLiveFindFriend();
   const ads = useRotatedAds('games');
   const art = useGameArt();
-  const [introOpen, setIntroOpen] = useState(false);
   const [galleryCount, setGalleryCount] = useState(0);
-  const introId = useId();
   useEffect(() => {
     let alive = true;
     void listGalleryGames().then((g) => alive && setGalleryCount(g.length));
@@ -82,21 +80,13 @@ export default function GamesPage() {
 
       {galleryCount > 0 && (
         <section className="games-section" aria-label="Game gallery">
-          <button type="button" className="gallery-entry" onClick={() => setIntroOpen(true)}>
+          <Link to="/gallery" className="gallery-entry">
             <span>
               <strong>Game gallery</strong>
               <span>Finish games, earn points and badges</span>
             </span>
             <span aria-hidden="true">🏅</span>
-          </button>
-          <Modal open={introOpen} onClose={() => setIntroOpen(false)} labelledBy={introId}>
-            <div className="gallery-intro">
-              <h2 id={introId}>Game gallery</h2>
-              <p>Complete games here. Finish every level to earn Crumb Points and a badge. Your levels are saved, so you can stop and carry on any time.</p>
-              <Button to="/gallery">Open the gallery</Button>
-              <Button variant="secondary" onClick={() => setIntroOpen(false)}>Not now</Button>
-            </div>
-          </Modal>
+          </Link>
         </section>
       )}
 

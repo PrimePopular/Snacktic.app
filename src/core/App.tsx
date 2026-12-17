@@ -23,6 +23,7 @@ import DuoPage from '../pages/duo/DuoPage';
 import DuoMatchPage from '../pages/duo/DuoMatchPage';
 import DuoJoinPage from '../pages/duo/DuoJoinPage';
 import DuoPracticePage from '../pages/duo/DuoPracticePage';
+import DuoGamePage from '../pages/duo/DuoGamePage';
 import GalleryPage from '../pages/games/GalleryPage';
 import GalleryPlayPage from '../pages/games/GalleryPlayPage';
 import GamesPage from '../pages/games/GamesPage';
@@ -58,7 +59,8 @@ const routes: RouteDef[] = [
   { path: '/billboards', title: 'Billboards', render: () => <BillboardsPage /> },
   { path: '/games', title: 'Games', render: () => <GamesPage /> },
   { path: '/duo', title: 'Play Together', render: () => <DuoPage /> },
-  { path: '/duo/practice', title: 'Crumb Four practice', render: () => <DuoPracticePage /> },
+  { path: '/duo/game/:game', title: 'Play Together', render: (p) => <DuoGamePage game={p.game} /> },
+  { path: '/duo/game/:game/computer', title: 'Play the computer', render: (p) => <DuoPracticePage game={p.game} /> },
   { path: '/duo/join/:code', title: 'Join a match', render: (p) => <DuoJoinPage code={p.code} /> },
   { path: '/duo/:id', title: 'Play Together', render: (p) => <DuoMatchPage id={p.id} /> },
   { path: '/gallery', title: 'Game gallery', render: () => <GalleryPage /> },

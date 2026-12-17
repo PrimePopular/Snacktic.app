@@ -654,3 +654,11 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Badges: every badge has its own shape and pattern made from the game id, a number ("No. 3 of 10") and a private code, stored on the server. A game can have a limit; after it, finishing gives points but no badge. Tap a badge on Profile to see its details. Admin shows how many were given out.
 - Profile: My activity, orders and digital rewards are one folded section; "Games completed" added.
 - Banners: page headers and the Rewards points card are gradient heroes; Anonymous gets aurora, a shooting star, a status chip and per-pen-name avatar colours.
+
+## Update 099 — Play Together redesigned
+- Play Together is a lobby with one card per game (`DUO_GAMES` in `duoService.ts`). Each game has its own menu: Play a friend, Play the computer, How to play. Back always goes one step back.
+- Your open match is remembered (SQL 062 `duo_my_active`): leave and come back and the lobby shows "Your match is waiting / live". This fixes being locked out of your own match.
+- Computer practice has no "2 players" option; difficulty is chosen by swiping cards.
+- Match screen: player cards with a glowing turn marker; polling is gentler (4s on your own turn, 2s while waiting for a scan, 1.2s while the friend thinks).
+- Game gallery card opens the gallery directly; the explanation shows once per account.
+- Rewards points card: gold coin removed.

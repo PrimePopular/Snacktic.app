@@ -47,3 +47,15 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 - Join-by-code only for people holding a certain badge (QR scan the default) — makes badges useful.
 - Billboard view counts like Anonymous (unique viewers, optional admin boost) — needs SQL.
 - Own animated mascot for loading (transparent animated WebP/WebM or Lottie); mascot intro screen; arm-pointing rig.
+
+## Play Together: meet-up rule (owner's reasoning, 103)
+Goal: make two-player games a reason to meet in person. By default a match can only be joined by scanning the host's QR in person (typed code hidden). Earning a certain badge unlocks "play with a code", i.e. long-distance play, as a reward. Needs: a badge flag "unlocks remote play" (admin sets it on a badge), `duo_can_use_code()` check in the join function (SQL), and a lobby/join screen that shows the code box only when unlocked. Note: a QR is only a link, so a friend could send a screenshot of it; to truly force presence the QR token can be made single-use and short-lived (already 10 min) and, if wanted, tied to a one-time scan from the host's screen.
+
+## Owner's badge system plan (103 chat) — do before/with ambassador accounts
+- Badges = abilities. Admin, Helper, Ambassador are badges (no separate ambassador account). Admin access follows the badge.
+- Badges can be transferred (100-day lock before it can come back); some are reclaimable only by the owner (admin, helper, ambassador). Disclaimer on those.
+- Capped counts per badge (e.g. 10 ambassador badges), server-enforced, shown as rarity. Confetti + rarity reveal when earned.
+- Code-join in Play Together only for holders of a "remote play" badge; QR-only otherwise. Codes/QR last 3 minutes (done in 103, SQL 063).
+- Vendors: separate account type, not a badge. Maybe ad analytics for vendors.
+- Owner analytics: real views/opens for billboards, posts, events, games, rewards opened (not just bought).
+- Page X revamp (icon), Find a Friend store look, Games tags copy (Play Together / Game gallery cards), anonymous night schedule control (check), news vanishing after save.

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { DetailSheet, FeedCard, useCardActions } from '../feed';
 import type { DetailLink } from '../feed';
 import { pictureUrl } from '../../services/pictures';
-import { playTap } from '../../services/sound';
 import { googleMapsUrl, phoneHref } from '../../shared/url';
 import type { Shop } from './shops.types';
 
@@ -46,7 +45,6 @@ export function ShopCard({ shop, distance }: ShopCardProps) {
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
         onOpen={() => {
-          playTap();
           setOpen(true);
         }}
       />

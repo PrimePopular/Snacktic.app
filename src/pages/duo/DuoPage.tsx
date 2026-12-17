@@ -77,7 +77,7 @@ export default function DuoPage() {
       {error && <p role="alert" className="pt-error">{error}</p>}
       <details className="pt-more">
         <summary>The rules</summary>
-        <p className="pt-small">Play on different phones. Only your first 3 matches a day with the same person earn points, so go and meet new people. Codes last 10 minutes.</p>
+        <p className="pt-small">Play on different phones. Only your first 3 matches a day with the same person earn points, so go and meet new people. Codes last 3 minutes.</p>
       </details>
     </section>
   );

@@ -4,7 +4,6 @@ import { HeartIcon, ShareIcon } from '../feed';
 import { shareContent } from '../feed/share';
 import { isSaved, recordTopic, toggleSaved } from '../recommendations';
 import { navigate } from '../../core/router';
-import { playTap } from '../../services/sound';
 import { heartPop } from '../feed/heartPop';
 import { safeLink } from '../../shared/url';
 import type { NewsItem } from './news.types';
@@ -41,7 +40,6 @@ export function NewsCard({ item }: { item: NewsItem }) {
   const [note, setNote] = useState('');
 
   function like() {
-    playTap();
     const now = toggleSaved('news', item.id);
     setLiked(now);
     heartPop(now);
@@ -122,7 +120,6 @@ function NewsRow({ item }: { item: NewsItem }) {
   const [liked, setLiked] = useState(() => isSaved('news', item.id));
 
   function like() {
-    playTap();
     const now = toggleSaved('news', item.id);
     setLiked(now);
     heartPop(now);

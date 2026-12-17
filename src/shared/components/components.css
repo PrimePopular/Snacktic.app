@@ -319,14 +319,11 @@ body:has(dialog[open]) { overflow: hidden; }
   border-radius: 50%; background: rgb(255 255 255 / 0.12); pointer-events: none;
 }
 .games-hero.games-hero > *, .balance-hero.balance-hero > *, .weather-card.weather-card > * { position: relative; z-index: 1; }
-/* Calmer two-tone gradients */
-.page-header--orange, .games-hero.games-hero { background: linear-gradient(135deg, #f7a24a 0%, #ec7545 100%) !important; }
-.page-header--rose { background: linear-gradient(135deg, #ee94a8 0%, #cf5b8c 100%) !important; }
-.page-header--pistachio, .weather-card.weather-card { background: linear-gradient(135deg, #86cf8e 0%, #3f9c7a 100%) !important; }
-.page-header--chocolate, .balance-hero.balance-hero { background: linear-gradient(135deg, #8a5444 0%, #55302a 100%) !important; }
-.balance-hero.balance-hero .balance-hero__number { color: #ffb347; }
-.balance-hero.balance-hero { gap: 2px; padding: var(--space-4) var(--space-5); }
+/* Each banner keeps its own colours (set in its own stylesheet); only size, corners and the circle are shared. */
+.games-hero.games-hero { background: linear-gradient(135deg, #ff8a3d, #e96b73 60%, #a24fd8); }
+.balance-hero.balance-hero { background: linear-gradient(135deg, #ffe066 0%, #ffab40 45%, #f0643c 100%); color: #35231f; gap: 2px; padding: var(--space-4) var(--space-5); }
 .balance-hero.balance-hero .balance-hero__number { font-size: 2.4rem; }
+.weather-card.weather-card { background: linear-gradient(135deg, #8fd9b6 0%, #35a07c 100%); }
 .weather-card.weather-card { display: flex; align-items: center; padding: var(--space-3) var(--space-4); }
 
 /* Loading: the mascot jogging on the spot with speed lines */
@@ -339,3 +336,5 @@ body:has(dialog[open]) { overflow: hidden; }
 .loading__speed i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes loading-speed { 0% { transform: translateX(8px); opacity: 0; } 40% { opacity: 0.4; } 100% { transform: translateX(-10px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .loading__run, .loading__speed i { animation: none; } }
+/* Buttons placed on a banner (Back, actions) stay readable in light and dark. */
+.page-header--banner .btn, .games-hero .btn, .weather-card .btn--secondary { background: rgb(255 255 255 / 0.24); color: #fff; border: 1px solid rgb(255 255 255 / 0.5); }

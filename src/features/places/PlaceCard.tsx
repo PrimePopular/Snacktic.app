@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { DetailSheet, FeedCard, useCardActions } from '../feed';
 import type { ContentTag, DetailLink } from '../feed';
 import { pictureUrl } from '../../services/pictures';
-import { playTap } from '../../services/sound';
 import { googleMapsUrl, linkLabel, phoneHref, safeLink } from '../../shared/url';
 import type { EventCategory } from '../events';
 import { recordInterest } from '../recommendations';
@@ -52,7 +51,6 @@ export function PlaceCard({ place }: PlaceCardProps) {
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
         onOpen={() => {
-          playTap();
           recordInterest(place.categoryId, 2);
           setOpen(true);
         }}

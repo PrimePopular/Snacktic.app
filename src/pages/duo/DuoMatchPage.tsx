@@ -100,7 +100,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
         <p className="duo-code" aria-label="Match code">{match.code}</p>
         <Button onClick={() => void shareContent('Play Crumb Four with me on Snacktic', `Play Crumb Four with me on Snacktic. Open this link: ${duoJoinLink(match.code ?? '')} (or open Games, Play Together, and type ${match.code}).`)}>Send the link</Button>
         <Button variant="secondary" onClick={() => void cancelDuoMatch(id).then(() => navigate('/duo'))}>Cancel</Button>
-        <p className="pt-small">The code works for 10 minutes.</p>
+        <p className="pt-small">The code works for 3 minutes.</p>
       </section>
     );
   }

@@ -1,16 +1,22 @@
 /* Home: one slim line, only until today's reward is claimed. Profile: the full 7-day view. */
-.daily-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 8px var(--space-3); margin-bottom: var(--space-3); border-radius: 999px; background: var(--color-cream-deep, #f6e9d6); border: 1px solid var(--color-cream-line, #ead9c2); font-weight: 700; font-size: var(--text-sm); max-width: 34rem; }
-.daily-bar__btn { padding: 8px 16px; border: 0; border-radius: 999px; background: var(--color-orange); color: var(--color-chocolate); font: inherit; font-weight: 900; cursor: pointer; white-space: nowrap; }
+/* Home: one slim banner, only until today's reward is claimed. */
+.daily-bar { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 12px var(--space-4); margin-bottom: var(--space-3); border-radius: 20px; background: linear-gradient(135deg, #ff9d58, #e96b73); color: #fff; font-weight: 800; font-size: var(--text-sm); max-width: 34rem; box-shadow: 0 8px 18px rgb(233 107 115 / 0.3); }
+.daily-bar::after { content: ''; position: absolute; right: 80px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: rgb(255 255 255 / 0.15); pointer-events: none; }
+.daily-bar__btn { position: relative; z-index: 1; padding: 9px 18px; border: 0; border-radius: 999px; background: #fff; color: #35231f; font: inherit; font-weight: 900; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 10px rgb(0 0 0 / 0.15); }
 .daily-bar__btn:disabled { opacity: 0.7; }
-.daily { display: grid; gap: var(--space-3); padding: var(--space-4); margin: var(--space-5) 0; border-radius: 24px; background: #fff7e0; border: 2px solid #f2b705; max-width: 34rem; }
+.daily { position: relative; overflow: hidden; display: grid; gap: var(--space-3); padding: var(--space-4); margin: var(--space-5) 0; border-radius: 24px; background: linear-gradient(135deg, #ff9d58 0%, #e96b73 100%); color: #fff; max-width: 34rem; box-shadow: 0 10px 22px rgb(233 107 115 / 0.3); }
+.daily h2, .daily p, .daily .daily__head * { color: #fff; }
 .daily__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 .daily__head h2 { margin: 0; }
 .daily__days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .daily__day { display: grid; gap: 2px; justify-items: center; padding: 8px 2px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border); font-size: var(--text-xs); }
 .daily__label { font-size: 0.65rem; color: var(--text-secondary); }
-.daily__day--done { background: #e4eed0; }
+.daily__day--done { background: #e4eed0; color: #35231f; }
+.daily__day { color: #35231f; }
 .daily__day--today { background: var(--color-orange); color: var(--color-chocolate); border-color: var(--color-chocolate); transform: translateY(-2px); }
 .daily__day--today .daily__label { color: var(--color-chocolate); }
-.daily__claim { padding: 14px 20px; border: 0; border-radius: 999px; background: var(--color-orange); color: var(--color-chocolate); font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+.daily__claim { padding: 14px 20px; border: 0; border-radius: 999px; background: #fff; color: #35231f; box-shadow: 0 6px 14px rgb(0 0 0 / 0.18); font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
 .daily__claim:disabled { opacity: 0.7; }
 .daily__note { margin: 0; font-weight: 700; }
+.daily-bar__text { flex: 1; position: relative; z-index: 1; }
+.daily-bar .mascot { margin: -8px 0 -8px -6px; position: relative; z-index: 1; }

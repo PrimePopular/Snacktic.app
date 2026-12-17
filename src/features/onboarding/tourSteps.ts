@@ -16,19 +16,21 @@ export interface TourStep {
   extras?: boolean;
   /** The guide pops out and waves. */
   burst?: boolean;
+  /** Which mascot picture to show. */
+  pose?: 'hello' | 'yay' | 'yummy' | 'sleepy' | 'hm' | 'letsgo' | 'ouch' | 'whoa';
 }
 
 export const tourSteps: TourStep[] = [
-  { id: 'hello', path: '/', title: "Hey, I'm your Snacktic guide!", text: 'I will show you how to make the most of Snacktic. It takes about a minute, and you pick up Crumb Points as you go.', burst: true },
-  { id: 'tabs', path: '/', target: 'nav', title: 'This is your menu', text: 'Home, Discover, Billboards, Games and Rewards. These are the different sections of Snacktic you can explore.' },
-  { id: 'tap-games', path: '/', target: 'tab-games', tap: true, title: 'Your turn!', text: 'Tap the glowing Games tab.' },
-  { id: 'games', path: '/games', target: 'game-grid', title: 'Welcome to the games', text: 'Play, win Crumb Points, and come back tomorrow: every game has a Daily Challenge with a fresh try each day.' },
-  { id: 'tap-rewards', path: '/games', target: 'tab-rewards', tap: true, title: 'Nice! Now Rewards', text: 'Tap the glowing Rewards tab to see what your points can buy.' },
-  { id: 'rewards', path: '/rewards', target: 'reward-grid', title: 'Points become real things', text: 'This is the Rewards Store. Snacks, gifts and digital goods you can get with Crumb Points. There is plenty more below.' },
-  { id: 'tap-discover', path: '/rewards', target: 'tab-discover', tap: true, title: 'Last tab', text: 'Tap Discover to see what is happening on campus.' },
-  { id: 'discover', path: '/discover', target: 'discover-tabs', title: 'What is on around you', text: 'Events, places to visit and campus News. After the tour, open an event and read it. Some will even pay you points.' },
-  { id: 'news', path: '/discover', title: 'Campus News', text: 'The News tab brings the big stories from Nigeria and around the world. For gist closer to home, check Billboards.' },
-  { id: 'events', path: '/discover', title: 'Challenges you can join', text: 'Watch out for challenges like Find a Friend and Treasure Hunt. Scan a QR code, invite a friend, and win Crumb Points.' },
-  { id: 'extras', path: '/discover', extras: true, title: 'Two last things', text: 'Put Snacktic on your home screen so it opens like an app. For more features, saved events, dark mode and more, open your Profile.' },
-  { id: 'join', path: '/', last: true, title: "That's the tour!", text: 'Sign up free and get {bonus} Crumb Points, plus the ones you just earned.' },
+  { id: 'hello', pose: 'hello', path: '/', title: "Hey, I'm your Snacktic guide!", text: 'I will show you how to make the most of Snacktic. It takes about a minute, and you pick up Crumb Points as you go.', burst: true },
+  { id: 'tabs', pose: 'letsgo', path: '/', target: 'nav', title: 'This is your menu', text: 'Home, Discover, Billboards, Games and Rewards. These are the different sections of Snacktic you can explore.' },
+  { id: 'tap-games', pose: 'letsgo', path: '/', target: 'tab-games', tap: true, title: 'Your turn!', text: 'Tap the glowing Games tab.' },
+  { id: 'games', pose: 'yummy', path: '/games', target: 'game-grid', title: 'Welcome to the games', text: 'Play, win Crumb Points, and come back tomorrow: every game has a Daily Challenge with a fresh try each day.' },
+  { id: 'tap-rewards', pose: 'letsgo', path: '/games', target: 'tab-rewards', tap: true, title: 'Nice! Now Rewards', text: 'Tap the glowing Rewards tab to see what your points can buy.' },
+  { id: 'rewards', pose: 'whoa', path: '/rewards', target: 'reward-grid', title: 'Points become real things', text: 'This is the Rewards Store. Snacks, gifts and digital goods you can get with Crumb Points. There is plenty more below.' },
+  { id: 'tap-discover', pose: 'letsgo', path: '/rewards', target: 'tab-discover', tap: true, title: 'Last tab', text: 'Tap Discover to see what is happening on campus.' },
+  { id: 'discover', pose: 'hm', path: '/discover', target: 'discover-tabs', title: 'What is on around you', text: 'Events, places to visit and campus News. After the tour, open an event and read it. Some will even pay you points.' },
+  { id: 'news', pose: 'hm', path: '/discover', title: 'Campus News', text: 'The News tab brings the big stories from Nigeria and around the world. For gist closer to home, check Billboards.' },
+  { id: 'events', pose: 'letsgo', path: '/discover', title: 'Challenges you can join', text: 'Watch out for challenges like Find a Friend and Treasure Hunt. Scan a QR code, invite a friend, and win Crumb Points.' },
+  { id: 'extras', pose: 'yummy', path: '/discover', extras: true, title: 'Two last things', text: 'Put Snacktic on your home screen so it opens like an app. For more features, saved events, dark mode and more, open your Profile.' },
+  { id: 'join', pose: 'yay', path: '/', last: true, title: "That's the tour!", text: 'Sign up free and get {bonus} Crumb Points, plus the ones you just earned.' },
 ];

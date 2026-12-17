@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useAuth } from '../../features/authentication';
 import { previewAttempt, startAttempt } from '../../features/points';
-import { Button, Card } from '../../shared/components';
+import { Button, Card, Mascot } from '../../shared/components';
 import { RetryPicker } from '../shared/RetryPicker';
 import type { GameProps } from '../game.types';
 import { GameFrame } from '../shared/GameFrame';
@@ -100,6 +100,7 @@ export default function CookieWall({ start, onFinish, onExit }: GameProps) {
     {pick && (
       <div className="game-overlay game-overlay--top" role="dialog" aria-modal="true" aria-label="Try again">
         <Card tone="warm" className="game-result">
+          <Mascot pose="ouch" size={96} />
           <h2 className="game-result__title">Try again?</h2>
           <RetryPicker gameId={GAME_ID} mode={`level-${pick.level}`} onStart={retryStarted} />
           <Button variant="secondary" onClick={retryCancelled}>

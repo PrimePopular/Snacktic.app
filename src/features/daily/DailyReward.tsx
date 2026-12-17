@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../authentication';
 import { claimDaily, getDailyStatus } from '../points';
 import type { DailyStatus } from '../points';
+import { Mascot } from '../../shared/components';
 import './daily.css';
 
 /**
@@ -45,7 +46,8 @@ export function DailyReward({ variant = 'full' }: { variant?: 'bar' | 'full' }) 
     if (gone || (claimedToday && !message)) return null;
     return (
       <div className="daily-bar" role="status">
-        <span>{message ?? `Daily reward ready: +${amounts[nextDay - 1]} Crumb Points`}</span>
+        <Mascot pose={message ? 'yay' : 'yummy'} size={46} />
+        <span className="daily-bar__text">{message ?? `Daily reward ready: +${amounts[nextDay - 1]} Crumb Points`}</span>
         {!message && (
           <button type="button" className="daily-bar__btn" disabled={busy} onClick={() => void claim()}>
             {busy ? 'Claiming…' : 'Claim'}

@@ -5,7 +5,7 @@ import { listGalleryGames, Medal, reportGalleryLevel } from '../../features/gall
 import type { GalleryGame } from '../../features/gallery';
 import { notifyPointsChanged } from '../../features/points';
 import { GameFrame } from '../../games/shared/GameFrame';
-import { Button, EmptyState, Loading, Modal } from '../../shared/components';
+import { Button, EmptyState, Loading, Mascot, Modal } from '../../shared/components';
 
 /** Plays one gallery game. The game says "level N done"; the server checks it and remembers it. */
 export default function GalleryPlayPage({ id }: { id: string }) {
@@ -31,7 +31,7 @@ export default function GalleryPlayPage({ id }: { id: string }) {
       <Modal open={earned !== null} onClose={() => setEarned(null)} labelledBy="badge-earned-title">
         {earned && (
           <div className="badge-earned">
-            {earned.name && <Medal emoji={game.badgeEmoji} color={game.badgeColor} size={96} seed={game.id} />}
+            {earned.name ? <Medal emoji={game.badgeEmoji} color={game.badgeColor} size={96} seed={game.id} /> : <Mascot pose="yay" size={110} />}
             <h2 id="badge-earned-title">You finished {game.title}!</h2>
             <p>{earned.name ? `You earned the "${earned.name}" badge${earned.serial ? ` (No. ${earned.serial}${game.badgeLimit ? ` of ${game.badgeLimit}` : ''})` : ''}` : game.badgeName ? 'All the badges for this game have been given out, but well done' : 'Well done'}{earned.points > 0 ? ` and ${earned.points} Crumb Points.` : '.'}</p>
             <Button to="/profile">See my badges</Button>

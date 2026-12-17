@@ -102,7 +102,7 @@ export function WeatherCard() {
               {weather.low}° to {weather.high}° (now {weather.now}°). {weather.advice.join(' ')}
             </p>
           </div>
-          <button type="button" className="link-button" onClick={() => void useMyLocation()} aria-label="Update my location">
+          <button type="button" className="link-button weather-card__pin" onClick={() => void useMyLocation()} aria-label="Update my location">
             📍
           </button>
         </section>
@@ -114,7 +114,7 @@ export function WeatherCard() {
             <p>Allow your location to see the weather where you are, or search for your place.</p>
           </div>
           <Button onClick={() => void useMyLocation().then(() => undefined)}>Use my location</Button>
-          <button type="button" className="link-button" onClick={() => setOpen(true)}>
+          <button type="button" className="link-button weather-card__search" onClick={() => setOpen(true)}>
             Search a place
           </button>
         </section>

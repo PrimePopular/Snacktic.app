@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdFull, listLiveAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
 import { beginAdRetry } from '../../features/points';
-import { Button, Card } from '../../shared/components';
+import { Button, Card, Mascot } from '../../shared/components';
 import { useWatchTimer } from './useWatchTimer';
 
 interface AdGateProps {
@@ -47,6 +47,7 @@ export function AdGate({ gameId, mode, onReady, onCancel }: AdGateProps) {
   return (
     <div className="game-overlay game-overlay--top" role="dialog" aria-modal="true" aria-label="Watch an ad to retry">
       <Card tone="warm" className="game-result">
+        <Mascot pose="sleepy" size={84} />
         <h2 className="game-result__title">Watch to retry</h2>
         {error ? (
           <p className="form-error" role="alert">

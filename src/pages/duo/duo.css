@@ -72,3 +72,7 @@
 .duo-player__tag { font-size: var(--text-xs); opacity: 0.75; }
 .duo-wait { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
 .duo-wait .duo-back { justify-self: start; }
+
+.duo-wait { background: linear-gradient(160deg, #ff9d58, #e96b73) !important; color: #fff; border: 0 !important; box-shadow: 0 12px 26px rgb(233 107 115 / 0.35); }
+.duo-wait h2, .duo-wait p, .duo-wait .duo-back { color: #fff; }
+.duo-wait .duo-code { background: rgb(255 255 255 / 0.95); color: #35231f; padding: 6px 18px; border-radius: 14px; }

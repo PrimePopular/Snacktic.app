@@ -667,3 +667,10 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Play Together cards were invisible in dark mode (used a colour name that does not exist): fixed. Same for the badge code box.
 - Service worker version bumped (v4): the old Crumb Four file (with "2 players") was being served from the phone's saved copy on the first open after an update.
 - `docs/DESIGN_RULES.md` written; mascot pictures saved in `docs/mascot/`.
+
+## Update 101 — Mascot and design pass
+- The Snacktic mascot (owner's artwork, cut out in `public/mascot/`) replaces the cookie guide in the tour: big hello on the first and last step, a matching pose on every step (whoa when you tap the wrong place, yay when you earn points).
+- The mascot also appears: empty lists (hm), errors (ouch), daily reward bar, retry screens, ad-wait (sleepy), game results (Crumbly, Fuse, daily results), Game gallery finish, Play Together waiting and end of match. Crumb Quest, Cookie Wall and Fuse failures keep their own villains.
+- Design pass: Home weather is a gradient hero; the daily reward bar and card are gradient (the old gold border is gone); Billboard posts have a coloured top stripe per layout, bigger titles, button-style links and a pill Share; Play Together waiting screen is a hero.
+- Service worker version v5 so phones fetch the new game files.
+- Not done yet: People section, Rewards claim area beyond the points card, the "mascot carries page X" idea (owner to explain).

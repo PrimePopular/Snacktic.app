@@ -14,3 +14,5 @@ export { SelectField } from './SelectField';
 export { TextAreaField } from './TextAreaField';
 export { Modal } from './Modal';
 export { SkeletonCards } from './Skeleton';
+export { Mascot } from './Mascot';
+export type { MascotPose } from './Mascot';

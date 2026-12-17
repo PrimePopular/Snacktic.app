@@ -9,7 +9,7 @@ import type { AwardOutcome } from '../../features/points';
 import type { GameDefinition, GameProps, GameResult } from '../../games/game.types';
 import { findGame } from '../../games/registry';
 import { playCoin } from '../../services/sound';
-import { Button, Card, EmptyState, Loading, PageHeader } from '../../shared/components';
+import { Button, Card, EmptyState, Loading, Mascot, PageHeader } from '../../shared/components';
 import './games.css';
 
 const loaded = new Map<string, LazyExoticComponent<ComponentType<GameProps>>>();
@@ -135,6 +135,7 @@ export function GameHost({ id }: { id: string }) {
       {result && (
         <div className="game-overlay" role="dialog" aria-modal="true" aria-label={`${game.title} result`}>
           <Card tone="warm" className="game-result">
+            <Mascot pose={speedPoints > 0 ? 'yay' : 'letsgo'} size={96} />
             <h2 className="game-result__title">{game.title}</h2>
             <p className="text-secondary">{isDaily ? 'Daily Challenge' : 'Your score'}</p>
             <p className="game-result__score">{result.score}</p>

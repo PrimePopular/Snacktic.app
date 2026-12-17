@@ -42,15 +42,13 @@
 .tour-toast--global { top: auto; bottom: 6.25rem; animation-duration: 4.5s; }
 @keyframes tour-toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); } 10%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px) scale(0.98); } }
 
-/* The guide: the real Snacktic cookie with a pair of eyes that look around. */
+/* The guide: the Snacktic mascot picture. */
 .mascot { position: relative; display: inline-block; flex: none; }
-.mascot__cookie { position: absolute; inset: 0; mix-blend-mode: multiply; background: url('/images/logo-mark.png') no-repeat; background-size: 127% auto; background-position: 0% 77%; filter: drop-shadow(0 3px 4px rgba(53, 35, 31, 0.3));
-  /* The logo file has a little "1" badge beside the cookie. Cut it out so only the cookie shows. */
-  -webkit-mask-image: radial-gradient(circle at 91% 7%, transparent 0 19%, #000 19.5%); mask-image: radial-gradient(circle at 91% 7%, transparent 0 19%, #000 19.5%); }
-.mascot__eye { position: absolute; width: 23%; height: 27%; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--color-chocolate); border-radius: 50%; background: #fff; animation: mascot-blink 4.5s infinite; }
-.mascot__eye--left { left: 24%; top: 38%; }
-.mascot__eye--right { left: 50%; top: 35%; }
-.mascot__pupil { width: 50%; height: 50%; border-radius: 50%; background: var(--color-chocolate); transition: transform 0.25s ease; }
+.mascot img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(53, 35, 31, 0.3)); pointer-events: none; user-select: none; }
+.tour-bubble--hero .tour-bubble__head { flex-direction: column; text-align: center; }
+.tour-bubble--hero .tour-bubble__text { text-align: center; }
+.tour-bubble--hero .tour-actions { justify-content: center; }
+.tour-bubble--hero { padding-top: var(--space-4); }
 .mascot--idle, .mascot--hop { animation: mascot-float 3s ease-in-out infinite; }
 .mascot--hop { animation: mascot-hop 0.6s ease-out 1, mascot-float 3s ease-in-out 0.6s infinite; }
 .mascot--shake { animation: mascot-shake 0.55s ease 1; }

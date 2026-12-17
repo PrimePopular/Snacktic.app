@@ -7,7 +7,7 @@ import { notifyPointsChanged } from '../../features/points';
 import { shareContent } from '../../features/feed/share';
 import { QrCode } from '../../features/find-a-friend/QrCode';
 import { duoJoinLink } from '../../features/duo';
-import { Button, Card, Loading } from '../../shared/components';
+import { Button, Card, Loading, Mascot } from '../../shared/components';
 import './duo.css';
 
 const TURN_SECONDS = 60;
@@ -93,6 +93,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
     return (
       <Card className="duo-wait">
         <Link to="/duo/game/crumb-four" className="duo-back">‹ Back</Link>
+        <Mascot pose="sleepy" size={84} />
         <h2>Let your friend scan this</h2>
         <div className="duo-qr"><QrCode value={duoJoinLink(match.code ?? '')} label="QR code to join this match" /></div>
         <p className="text-secondary text-small">They point their phone camera at it. No camera? They can type this code instead:</p>
@@ -147,6 +148,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
       )}
       {finished && (
         <Card className="duo-end">
+          <Mascot pose={match.result === 'draw' ? 'hm' : iWon ? 'yay' : 'ouch'} size={110} />
           <p>{match.myPoints > 0 ? `You earned ${match.myPoints} Crumb Points.` : 'No points this time (daily limit reached or you left the match).'}</p>
           <Button to="/duo">Play another</Button>
           <Button variant="secondary" to="/games">Back to games</Button>

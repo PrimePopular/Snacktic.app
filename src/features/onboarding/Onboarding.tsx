@@ -7,6 +7,7 @@ import { supabase } from '../../services/database';
 import { playTap } from '../../services/sound';
 import { InstallStep } from './InstallStep';
 import { Mascot } from './Mascot';
+import type { MascotPose } from './Mascot';
 import type { MascotMood } from './Mascot';
 import { tourSteps } from './tourSteps';
 import './onboarding.css';
@@ -351,6 +352,8 @@ export function Onboarding({ ready }: { ready: boolean }) {
   const canNext = !held && done;
   const lookAt = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : pointer;
   const mood: MascotMood = nudging ? 'shake' : cheer > 0 && toast ? 'cheer' : 'hop';
+  const pose: MascotPose = nudging ? 'whoa' : cheer > 0 && toast ? 'yay' : step.pose ?? 'hello';
+  const hero = index === 0 || last;
 
   const dim = (style: CSSProperties) => <div className="tour-dim" style={style} onPointerDown={onDimTap} aria-hidden="true" />;
 
@@ -382,9 +385,9 @@ export function Onboarding({ ready }: { ready: boolean }) {
         </p>
       )}
 
-      <div ref={bubbleRef} className={`tour-bubble tour-bubble--${place}`}>
+      <div ref={bubbleRef} className={`tour-bubble tour-bubble--${place}${hero ? ' tour-bubble--hero' : ''}`}>
         <div className="tour-bubble__head">
-          <Mascot key={`${index}-${nudge}-${cheer}`} size={last ? 92 : 68} mood={mood} burst={step.burst && !nudging} lookAt={lookAt} />
+          <Mascot key={`${index}-${nudge}-${cheer}`} pose={pose} size={hero ? 150 : 84} mood={mood} burst={step.burst && !nudging} lookAt={lookAt} />
           <div>
             <h2>{nudging ? 'Whoa there!' : step.title}</h2>
             <p className="tour-bubble__count">

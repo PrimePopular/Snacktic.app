@@ -674,3 +674,12 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Design pass: Home weather is a gradient hero; the daily reward bar and card are gradient (the old gold border is gone); Billboard posts have a coloured top stripe per layout, bigger titles, button-style links and a pill Share; Play Together waiting screen is a hero.
 - Service worker version v5 so phones fetch the new game files.
 - Not done yet: People section, Rewards claim area beyond the points card, the "mascot carries page X" idea (owner to explain).
+
+## Update 102 — The mascot comes alive
+- `MascotRig` (shared/components): the mascot built from the owner's separate parts (body with the face painted out, 9 pairs of eyes, 12 mouths, cheeks). It blinks, bobs, changes expression, looks toward things, leans, and moves its mouth while it talks. Files in `public/mascot/rig/`.
+- Tour: the guide talks (mouth moves while the text types), looks and leans toward the glowing spot, shows surprise when you tap the wrong place, sparkles when you earn points, and loves it if you tap the mascot.
+- Loading: the mascot chewing replaces the cookie with falling crumbs.
+- Play Together: one dark room scene for lobby, game menu, waiting and match, with the mascot as host in a speech bubble that reacts (your turn, friend thinking, win, lose, draw).
+- Billboards redesigned as feed posts (avatar row, edge-to-edge picture, quiet link row); the coloured stripes are gone.
+- Weather card is slim again (one short row).
+- Not done: arm pointing (the arm pieces need a proper rig), decision on one shared tag and gradient style across Discover, Games and Rewards, Rewards claim area.

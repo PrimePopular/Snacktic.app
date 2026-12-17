@@ -6,9 +6,8 @@ import { navigate, useRoutePath } from '../../core/router';
 import { supabase } from '../../services/database';
 import { playTap } from '../../services/sound';
 import { InstallStep } from './InstallStep';
-import { Mascot } from './Mascot';
-import type { MascotPose } from './Mascot';
-import type { MascotMood } from './Mascot';
+import { MascotRig } from '../../shared/components/MascotRig';
+import type { Expression } from '../../shared/components/MascotRig';
 import { tourSteps } from './tourSteps';
 import './onboarding.css';
 
@@ -152,6 +151,13 @@ export function Onboarding({ ready }: { ready: boolean }) {
   const text = step.text.replace('{bonus}', String(bonus));
   const { shown, done } = useTypewriter(text, `${open}-${index}`);
   const nudging = nudge > 0;
+  const [poked, setPoked] = useState(false);
+  const pokeTimer = useRef(0);
+  const pokeIt = () => {
+    window.clearTimeout(pokeTimer.current);
+    setPoked(true);
+    pokeTimer.current = window.setTimeout(() => setPoked(false), 1600);
+  };
   const nudgeText = step.tap ? 'Not there! Your cookie says: tap the glowing spot.' : 'Hold on, I am still talking! Press Next when you are ready.';
 
   useEffect(() => {
@@ -351,8 +357,12 @@ export function Onboarding({ ready }: { ready: boolean }) {
   const last = Boolean(step.last);
   const canNext = !held && done;
   const lookAt = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : pointer;
-  const mood: MascotMood = nudging ? 'shake' : cheer > 0 && toast ? 'cheer' : 'hop';
-  const pose: MascotPose = nudging ? 'whoa' : cheer > 0 && toast ? 'yay' : step.pose ?? 'hello';
+  const stepFace: Record<string, Expression> = { hello: 'happy', letsgo: 'wink', yummy: 'love', whoa: 'wow', hm: 'think', yay: 'sparkle' };
+  const expression: Expression = poked ? 'love' : nudging ? 'wow' : cheer > 0 && toast ? 'sparkle' : stepFace[step.pose ?? 'hello'] ?? 'idle';
+  const talking = !done && !nudging && !poked;
+  const mrect = bubbleRef.current?.getBoundingClientRect();
+  const look = lookAt && mrect ? { x: (lookAt.x - (mrect.left + mrect.width / 2)) / (window.innerWidth / 2), y: (lookAt.y - (mrect.top + 70)) / (window.innerHeight / 2) } : null;
+  const lean = look ? Math.max(-8, Math.min(8, look.x * 10)) : 0;
   const hero = index === 0 || last;
 
   const dim = (style: CSSProperties) => <div className="tour-dim" style={style} onPointerDown={onDimTap} aria-hidden="true" />;
@@ -387,7 +397,9 @@ export function Onboarding({ ready }: { ready: boolean }) {
 
       <div ref={bubbleRef} className={`tour-bubble tour-bubble--${place}${hero ? ' tour-bubble--hero' : ''}`}>
         <div className="tour-bubble__head">
-          <Mascot key={`${index}-${nudge}-${cheer}`} pose={pose} size={hero ? 150 : 84} mood={mood} burst={step.burst && !nudging} lookAt={lookAt} />
+          <button type="button" className="tour-mascot" onClick={pokeIt} aria-label="Tickle the guide">
+            <MascotRig expression={expression} talking={talking} look={look} lean={lean} size={hero ? 160 : 92} />
+          </button>
           <div>
             <h2>{nudging ? 'Whoa there!' : step.title}</h2>
             <p className="tour-bubble__count">

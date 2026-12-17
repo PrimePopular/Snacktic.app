@@ -22,8 +22,14 @@ export function BillboardCard({ post }: { post: BillboardPost }) {
   return (
     <article className={`billboard billboard--${post.layout}${post.featured ? ' billboard--featured' : ''}`}>
       <header className="billboard__head">
-        <span className="content-tag content-tag--billboard billboard__tag">BILLBOARD</span>
-        {post.featured && <span className="billboard__star">Featured</span>}
+        <span className="billboard__avatar" aria-hidden="true"><img src="/mascot/hello.png" alt="" width="40" height="40" /></span>
+        <span className="billboard__who">
+          <strong>Snacktic</strong>
+          <span className="billboard__meta">
+            <span className="content-tag content-tag--billboard billboard__tag">BILLBOARD</span>
+            {post.featured && <span className="billboard__star">Featured</span>}
+          </span>
+        </span>
         <span className="billboard__date">{when.format(new Date(post.publishAt))}</span>
       </header>
 

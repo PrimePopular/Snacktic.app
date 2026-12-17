@@ -3,6 +3,7 @@ import { Link, navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
 import { createDuoMatch, DUO_GAMES } from '../../features/duo';
 import { Button, EmptyState, Modal } from '../../shared/components';
+import { PtHost } from './PtHost';
 import './duo.css';
 
 /** One game's menu inside Play Together: play a friend, play the computer, how to play. */
@@ -26,13 +27,14 @@ export default function DuoGamePage({ game }: { game: string }) {
   }
 
   return (
-    <section className="duo-menu">
+    <section className="pt duo-menu">
       <Link to="/duo" className="duo-back">‹ Play Together</Link>
       <div className="duo-menu__hero" style={{ background: info.art }}>
         <span aria-hidden="true">{info.emoji}</span>
         <h1>{info.name}</h1>
         <p>{info.blurb}</p>
       </div>
+      <PtHost expression="wink" text="Pick how you want to play!" size={84} />
       <div className="duo-options">
         <button type="button" className="duo-option duo-option--main" disabled={busy || !profile} onClick={() => void friend()}>
           <span aria-hidden="true">🤝</span>

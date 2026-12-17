@@ -111,11 +111,11 @@ export function WeatherCard() {
           <span className="weather-card__emoji" aria-hidden="true">🌤️</span>
           <div className="weather-card__text">
             <strong>Today's weather</strong>
-            <p>Allow your location to see the weather where you are, or search for your place.</p>
+            <p>See the weather where you are.</p>
           </div>
-          <Button onClick={() => void useMyLocation().then(() => undefined)}>Use my location</Button>
+          <Button className="weather-card__use" onClick={() => void useMyLocation().then(() => undefined)}>Use my location</Button>
           <button type="button" className="link-button weather-card__search" onClick={() => setOpen(true)}>
-            Search a place
+            Search
           </button>
         </section>
       )}

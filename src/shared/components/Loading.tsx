@@ -1,18 +1,17 @@
+import { MascotRig } from './MascotRig';
+
 interface LoadingProps {
   label?: string;
 }
 
-/** A cookie that wobbles while crumbs fall. Calm by default; motion stops for people who prefer less. */
+/** The mascot chewing while the page loads. Motion stops for people who prefer less. */
 export function Loading({ label = 'Loading' }: LoadingProps) {
   return (
     <div className="loading" role="status" aria-live="polite">
       <div className="loading__stage" aria-hidden="true">
-        <img className="loading__cookie" src="/images/logo-mark.png" width="72" height="64" alt="" />
-        <span className="loading__crumb loading__crumb--1" />
-        <span className="loading__crumb loading__crumb--2" />
-        <span className="loading__crumb loading__crumb--3" />
+        <MascotRig expression="idle" talking size={92} />
       </div>
-      <span className="loading__label">{label}…</span>
+      <span className="loading__label">{label}<span className="loading__dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
     </div>
   );
 }

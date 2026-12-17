@@ -7,7 +7,8 @@ import { notifyPointsChanged } from '../../features/points';
 import { shareContent } from '../../features/feed/share';
 import { QrCode } from '../../features/find-a-friend/QrCode';
 import { duoJoinLink } from '../../features/duo';
-import { Button, Card, Loading, Mascot } from '../../shared/components';
+import { Button, Card, Loading } from '../../shared/components';
+import { PtHost } from './PtHost';
 import './duo.css';
 
 const TURN_SECONDS = 60;
@@ -91,17 +92,16 @@ export default function DuoMatchPage({ id }: { id: string }) {
 
   if (match.status === 'waiting') {
     return (
-      <Card className="duo-wait">
+      <section className="pt duo-wait">
         <Link to="/duo/game/crumb-four" className="duo-back">‹ Back</Link>
-        <Mascot pose="sleepy" size={84} />
-        <h2>Let your friend scan this</h2>
+        <PtHost expression="think" text="Waiting for your friend. Let them scan this!" />
         <div className="duo-qr"><QrCode value={duoJoinLink(match.code ?? '')} label="QR code to join this match" /></div>
-        <p className="text-secondary text-small">They point their phone camera at it. No camera? They can type this code instead:</p>
+        <p className="pt-small">No camera? They can type this code:</p>
         <p className="duo-code" aria-label="Match code">{match.code}</p>
-        <p className="text-secondary text-small">The match starts the moment they join. The code works for 10 minutes.</p>
         <Button onClick={() => void shareContent('Play Crumb Four with me on Snacktic', `Play Crumb Four with me on Snacktic. Open this link: ${duoJoinLink(match.code ?? '')} (or open Games, Play Together, and type ${match.code}).`)}>Send the link</Button>
         <Button variant="secondary" onClick={() => void cancelDuoMatch(id).then(() => navigate('/duo'))}>Cancel</Button>
-      </Card>
+        <p className="pt-small">The code works for 10 minutes.</p>
+      </section>
     );
   }
   if (match.status === 'cancelled') return <Card><p>This match was closed.</p><Button to="/duo">Back</Button></Card>;
@@ -113,7 +113,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
     : myTurn ? 'Your turn' : `${opponent ?? 'Your friend'} is thinking…`;
 
   return (
-    <section className="duo-match" aria-label="Crumb Four match">
+    <section className="pt duo-match" aria-label="Crumb Four match">
       <Link to="/duo" className="duo-back">‹ Play Together</Link>
       <div className="duo-players">
         {[1, 2].map((n) => {
@@ -129,7 +129,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
         })}
       </div>
       {finished && match.result !== 'draw' && iWon && <Crumbs />}
-      <p className={`duo-banner${myTurn ? ' duo-banner--me' : ''}`} role="status">{banner}</p>
+      <PtHost expression={finished ? (match.result === 'draw' ? 'wow' : iWon ? 'sparkle' : 'sad') : myTurn ? 'wink' : 'think'} text={banner} size={84} />
       <div className="duo-board" role="grid" aria-label="Board">
         {Array.from({ length: 7 }, (_, c) => (
           <button key={c} type="button" className="duo-col" onClick={() => void drop(c)} disabled={!myTurn || busy} aria-label={`Drop in column ${c + 1}`}>
@@ -144,15 +144,14 @@ export default function DuoMatchPage({ id }: { id: string }) {
       {!finished && !myTurn && (
         left === 0
           ? <Button onClick={() => void claim()}>They left. End the match and win</Button>
-          : <p className="text-small text-secondary">If {opponent ?? 'your friend'} does not move in {left}s you can end the match.</p>
+          : <p className="pt-small">If {opponent ?? 'your friend'} does not move in {left}s you can end the match.</p>
       )}
       {finished && (
-        <Card className="duo-end">
-          <Mascot pose={match.result === 'draw' ? 'hm' : iWon ? 'yay' : 'ouch'} size={110} />
+        <div className="duo-end">
           <p>{match.myPoints > 0 ? `You earned ${match.myPoints} Crumb Points.` : 'No points this time (daily limit reached or you left the match).'}</p>
           <Button to="/duo">Play another</Button>
           <Button variant="secondary" to="/games">Back to games</Button>
-        </Card>
+        </div>
       )}
     </section>
   );

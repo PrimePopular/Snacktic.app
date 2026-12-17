@@ -3,7 +3,8 @@ import { Link, navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
 import { DUO_GAMES, getMyActiveDuoMatch, joinDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
-import { Button, Card, EmptyState, PageHeader, TextField } from '../../shared/components';
+import { Button, EmptyState, TextField } from '../../shared/components';
+import { PtHost } from './PtHost';
 import './duo.css';
 
 /** Play Together: the lobby. Every game you play with a friend lives here, one card each. */
@@ -36,8 +37,8 @@ export default function DuoPage() {
   }
 
   return (
-    <>
-      <PageHeader tone="rose" title="Play Together" description="Games for two. Meet a friend, scan, play, and both of you earn points." />
+    <section className="pt">
+      <PtHost expression="happy" text="Who are we playing with today?" size={104} />
       {active && (
         <Link to={`/duo/${active.id}`} className="duo-resume">
           <span aria-hidden="true">{active.status === 'waiting' ? '⏳' : '🎮'}</span>
@@ -47,36 +48,37 @@ export default function DuoPage() {
           </span>
         </Link>
       )}
-      <ul className="duo-games" aria-label="Games to play together">
+      <ul className="pt-tiles" aria-label="Games to play together">
         {DUO_GAMES.map((g) => (
           <li key={g.id}>
             {g.ready ? (
-              <Link to={`/duo/game/${g.id}`} className="duo-game">
-                <span className="duo-game__art" style={{ background: g.art }} aria-hidden="true">{g.emoji}</span>
-                <span className="duo-game__text"><strong>{g.name}</strong><span>{g.blurb}</span></span>
-                <span className="duo-game__go" aria-hidden="true">›</span>
+              <Link to={`/duo/game/${g.id}`} className="pt-tile">
+                <span className="pt-tile__art" style={{ background: g.art }} aria-hidden="true">{g.emoji}</span>
+                <strong>{g.name}</strong>
+                <span className="pt-tile__go">Play</span>
               </Link>
             ) : (
-              <div className="duo-game duo-game--soon">
-                <span className="duo-game__art" style={{ background: g.art }} aria-hidden="true">{g.emoji}</span>
-                <span className="duo-game__text"><strong>{g.name}</strong><span>{g.blurb}</span></span>
+              <div className="pt-tile pt-tile--soon">
+                <span className="pt-tile__art" style={{ background: g.art }} aria-hidden="true">{g.emoji}</span>
+                <strong>{g.name}</strong>
+                <span className="pt-tile__go">Soon</span>
               </div>
             )}
           </li>
         ))}
       </ul>
-      <details className="duo-code-box">
+      <details className="pt-more">
         <summary>Got a code from a friend?</summary>
-        <Card className="duo-card">
+        <div className="pt-code">
           <TextField label="Their 6-digit code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
-        </Card>
+        </div>
       </details>
-      {error && <p role="alert" className="text-error">{error}</p>}
-      <details className="duo-rules">
+      {error && <p role="alert" className="pt-error">{error}</p>}
+      <details className="pt-more">
         <summary>The rules</summary>
-        <p className="text-small text-secondary">You must be on different phones. You can play the same person as often as you like, but only your first 3 matches a day with the same person earn points, so go and meet new people. Codes last 10 minutes.</p>
+        <p className="pt-small">Play on different phones. Only your first 3 matches a day with the same person earn points, so go and meet new people. Codes last 10 minutes.</p>
       </details>
-    </>
+    </section>
   );
 }

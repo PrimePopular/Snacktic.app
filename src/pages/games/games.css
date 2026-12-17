@@ -79,7 +79,7 @@
 
 /* Games page: poster cards */
 .games-hero { margin: 0 0 var(--space-4); padding: var(--space-5, 24px) var(--space-4); border-radius: var(--radius-lg); background: linear-gradient(135deg, #ff8a3d, #e96b73 60%, #a24fd8); color: #fff; box-shadow: 0 10px 24px rgba(233, 107, 115, 0.3); }
-.games-hero h1 { margin: 0; font-size: 2rem; color: #fff; }
+.games-hero h1 { margin: 0; font-size: 1.6rem; color: #fff; }
 .games-hero p { margin: 4px 0 0; opacity: .95; }
 .slot-grid { gap: var(--space-3); }
 .slot-card--compact { display: grid; grid-template-columns: 1fr; align-content: start; gap: var(--space-2); padding: var(--space-2); border-radius: 20px; overflow: hidden; transition: transform .15s; }

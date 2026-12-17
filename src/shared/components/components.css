@@ -288,3 +288,54 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .modal--grow[open], .modal--grow[open]::backdrop { animation: none; } }
 
 .modal--center { margin: auto; border-radius: var(--radius-lg); }
+
+/* One banner family: Discover, Billboards, Games, Rewards points and the weather card share size, corners and the soft circle. */
+.page-header--banner.page-header--banner,
+.games-hero.games-hero,
+.balance-hero.balance-hero,
+.weather-card.weather-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 92px;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border-radius: 22px;
+  border: 0;
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+}
+.page-header--banner.page-header--banner::before,
+.games-hero.games-hero::before,
+.balance-hero.balance-hero::before,
+.weather-card.weather-card::before {
+  content: ''; position: absolute; width: 130px; height: 130px; right: -30px; top: -50px;
+  border-radius: 50%; background: rgb(255 255 255 / 0.16); pointer-events: none;
+}
+.page-header--banner.page-header--banner::after,
+.games-hero.games-hero::after,
+.balance-hero.balance-hero::after,
+.weather-card.weather-card::after {
+  content: ''; position: absolute; width: 70px; height: 70px; right: 60px; bottom: -34px;
+  border-radius: 50%; background: rgb(255 255 255 / 0.12); pointer-events: none;
+}
+.games-hero.games-hero > *, .balance-hero.balance-hero > *, .weather-card.weather-card > * { position: relative; z-index: 1; }
+/* Calmer two-tone gradients */
+.page-header--orange, .games-hero.games-hero { background: linear-gradient(135deg, #f7a24a 0%, #ec7545 100%) !important; }
+.page-header--rose { background: linear-gradient(135deg, #ee94a8 0%, #cf5b8c 100%) !important; }
+.page-header--pistachio, .weather-card.weather-card { background: linear-gradient(135deg, #86cf8e 0%, #3f9c7a 100%) !important; }
+.page-header--chocolate, .balance-hero.balance-hero { background: linear-gradient(135deg, #8a5444 0%, #55302a 100%) !important; }
+.balance-hero.balance-hero .balance-hero__number { color: #ffb347; }
+.balance-hero.balance-hero { gap: 2px; padding: var(--space-4) var(--space-5); }
+.balance-hero.balance-hero .balance-hero__number { font-size: 2.4rem; }
+.weather-card.weather-card { display: flex; align-items: center; padding: var(--space-3) var(--space-4); }
+
+/* Loading: the mascot jogging on the spot with speed lines */
+.loading__stage { position: relative; display: flex; align-items: center; justify-content: center; }
+.loading__run { transform-origin: 50% 100%; animation: loading-run 0.5s ease-in-out infinite; }
+@keyframes loading-run { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.loading__speed { position: absolute; left: -6px; top: 50%; display: grid; gap: 6px; transform: translateY(-40%); }
+.loading__speed i { display: block; height: 3px; width: 22px; border-radius: 3px; background: var(--text-secondary); opacity: 0.35; animation: loading-speed 0.6s linear infinite; }
+.loading__speed i:nth-child(2) { width: 30px; animation-delay: 0.15s; }
+.loading__speed i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes loading-speed { 0% { transform: translateX(8px); opacity: 0; } 40% { opacity: 0.4; } 100% { transform: translateX(-10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .loading__run, .loading__speed i { animation: none; } }

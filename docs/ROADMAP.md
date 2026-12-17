@@ -683,3 +683,6 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 - Billboards redesigned as feed posts (avatar row, edge-to-edge picture, quiet link row); the coloured stripes are gone.
 - Weather card is slim again (one short row).
 - Not done: arm pointing (the arm pieces need a proper rig), decision on one shared tag and gradient style across Discover, Games and Rewards, Rewards claim area.
+
+## Update 103
+Removed tap sound on event cards/saves; one banner family (Discover, Billboards, Games, Rewards, weather: same size, soft circle, calmer gradients); jogging non-talking loading mascot; idle mascot winks/breathes; profile hero restyle; closed-match screen has mascot + way back; Fuse resize hardening (orientation, visualViewport, delayed re-measure); service worker v6.

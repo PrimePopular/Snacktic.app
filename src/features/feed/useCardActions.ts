@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { playTap } from '../../services/sound';
 import { isSaved, recordInterest, toggleSaved } from '../recommendations';
 import type { SavedKind } from '../recommendations';
 import { shareContent } from './share';
@@ -31,7 +30,6 @@ export function useCardActions({ kind, id, categoryId, title, shareText }: Optio
   }
 
   function toggle() {
-    playTap();
     const now = toggleSaved(kind, id);
     setSaved(now);
     heartPop(now);

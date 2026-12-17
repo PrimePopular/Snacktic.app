@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../authentication';
 import { DetailSheet, FeedCard, useCardActions } from '../feed';
 import type { DetailLink } from '../feed';
-import { playTap } from '../../services/sound';
 import { googleMapsUrl, linkLabel, phoneHref, safeLink } from '../../shared/url';
 import { getRewardSettings } from '../points';
 import { recordInterest } from '../recommendations';
@@ -112,7 +111,6 @@ export function EventCard({ event, category }: EventCardProps) {
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
         onOpen={() => {
-          playTap();
           recordInterest(event.categoryId, 2);
           setOpen(true);
         }}

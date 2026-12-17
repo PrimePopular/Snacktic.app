@@ -42,3 +42,8 @@ Security foundation, then the Find Your Friend challenge with Friend Points (FP)
 - **Switch Play Together from polling to Supabase Realtime when on the Pro plan.** Free plan Realtime has hard caps (about 200 connections, 2 million messages a month) and needs a project setting turned on. Polling has no cap and costs only a little bandwidth (5 GB/month free).
 - **Check Supabase usage weekly**: Organization, Usage (database size of 500 MB, bandwidth of 5 GB).
 - **Billboard redesign**, **design this badge by hand** option, **limited edition games that shut down at the limit**, **upload a game file and it appears** (needs a "how to make a Snacktic game" guide).
+
+## Added in 103
+- Join-by-code only for people holding a certain badge (QR scan the default) — makes badges useful.
+- Billboard view counts like Anonymous (unique viewers, optional admin boost) — needs SQL.
+- Own animated mascot for loading (transparent animated WebP/WebM or Lottie); mascot intro screen; arm-pointing rig.

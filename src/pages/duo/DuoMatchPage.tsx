@@ -104,7 +104,12 @@ export default function DuoMatchPage({ id }: { id: string }) {
       </section>
     );
   }
-  if (match.status === 'cancelled') return <Card><p>This match was closed.</p><Button to="/duo">Back</Button></Card>;
+  if (match.status === 'cancelled') return (
+      <section className="pt">
+        <PtHost expression="sad" text="This match was closed." />
+        <Button to="/duo">Back to Play Together</Button>
+      </section>
+    );
 
   const finished = match.status === 'finished';
   const iWon = finished && match.winnerSeat === match.seat;

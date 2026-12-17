@@ -43,7 +43,21 @@ export function MascotRig({ expression = 'idle', talking = false, look, lean = 0
     const id = window.setInterval(() => setTalkIdx((i) => (i + 1) % TALK.length), 130);
     return () => window.clearInterval(id);
   }, [talking]);
-  const face = FACE[expression];
+  // Feels alive: now and then an idle mascot winks or smiles by itself.
+  const [flick, setFlick] = useState<Expression | null>(null);
+  useEffect(() => {
+    if (expression !== 'idle' || talking) { setFlick(null); return; }
+    let t: number;
+    const loop = () => {
+      t = window.setTimeout(() => {
+        setFlick(Math.random() < 0.5 ? 'wink' : 'happy');
+        t = window.setTimeout(() => { setFlick(null); loop(); }, 900);
+      }, 2800 + Math.random() * 3500);
+    };
+    loop();
+    return () => window.clearTimeout(t);
+  }, [expression, talking]);
+  const face = FACE[flick ?? expression];
   const eyes = EYES[face.eyes];
   const mouthKey = talking && (expression === 'idle' || expression === 'happy' || expression === 'think') ? TALK[talkIdx] : face.mouth;
   const mouth = MOUTHS[mouthKey];

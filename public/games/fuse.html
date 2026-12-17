@@ -386,7 +386,10 @@ html,body{overscroll-behavior:none}
     var top = MASCOT + HUDH + 8, avail = H - top - SKILLH - 8;
     cell = Math.max(26, Math.min(W * 0.98 / C, avail / R)); ox = (W - cell * C) / 2; oy = top + 4 + Math.max(0, (avail - cell * R) / 2);
   }
-  window.addEventListener('resize', resize); resize();
+  window.addEventListener('resize', resize); window.addEventListener('orientationchange', function(){ setTimeout(resize, 150); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  try { new ResizeObserver(resize).observe(document.documentElement); } catch (e) {}
+  [200, 700, 1800].forEach(function(t){ setTimeout(resize, t); }); resize();
 
   var state = 'menu';   // menu | idle | chain | between | over
   var kind = 'run';     // run (levels in a row) | replay (one level) | daily

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '../../core/router';
 import { isAdminRole, roleLabel, useAuth } from '../../features/authentication';
+import { SpecialBadges } from '../../features/badges';
 import { Button, Card, CheckboxField, PageHeader } from '../../shared/components';
 import { InstallCard } from '../../pwa/install';
 import { DetailsForm } from './DetailsForm';
@@ -121,6 +122,8 @@ export function AccountProfile() {
           </div>
         </details>
       </Card>
+
+      <SpecialBadges />
 
       <div className="account-actions">
         {isAdminRole(profile.role) && <Button to="/admin">Open admin dashboard</Button>}

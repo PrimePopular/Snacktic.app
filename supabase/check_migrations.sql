@@ -53,4 +53,5 @@ select
   to_regclass('public.duo_matches') is not null as "060 Two-player matches",
   to_regprocedure('public.admin_gallery_badge_counts()') is not null as "061 Badge numbers and Play Together rules",
   to_regprocedure('public.duo_my_active()') is not null as "062 Play Together resume",
-  exists (select 1 from pg_proc where proname = 'duo_join' and prosrc like '%3 minutes%') as "063 Codes last 3 minutes";
+  exists (select 1 from pg_proc where proname = 'duo_join' and prosrc like '%3 minutes%') as "063 Codes last 3 minutes",
+  to_regclass('public.badge_types') is not null and to_regprocedure('public.has_ability(text)') is not null as "064 Special badges";

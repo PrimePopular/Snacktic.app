@@ -37,3 +37,12 @@ over the product, then confirms payment and redemption in their vendor account.
 - Does the vendor see the student's name and phone for the WhatsApp link, or does the student choose to share it?
 - What happens to the points if the vendor never honours a voucher (refund)?
 - How long is a voucher valid?
+
+## Owner's explanation (Dec 2026) — the agreed flow
+- Deal: vendor keeps their goods and gives Snacktic students a big discount (e.g. 80%); in exchange Snacktic runs a 30-day ad for them. (Original barter idea dropped as too stressful.)
+- Owner creates vendor accounts (no sign-up form, no approval step): admin picks a person and marks them a vendor. Vendor agrees to terms on first open (ambassadors too).
+- Student claims a discount in the Rewards section -> a unique voucher is made -> app opens WhatsApp to the vendor with a prefilled message (item, discount, voucher code; picture link if possible).
+- Vendor opens the vendor side, checks the voucher code (real, not already used, from the platform), marks it redeemed/settled. Stops duplicates and forwarded messages. No in-app chat yet: vendors live on WhatsApp.
+- Vendor UI is different from students': no games/billboards etc. Own tour. Sees "My ads" analytics (views, taps, vouchers claimed/redeemed) for the ad linked to them (admin picks the vendor when creating an ad), real time. Their feed shows only what is currently most popular on the platform. They get update newsletters.
+- Later: vendors post ads themselves, owner approves. Video ads: YouTube link first, own uploads later (see below).
+- User profiles/algorithm: today interests live on each phone only; a server-side per-user profile is a separate later job.

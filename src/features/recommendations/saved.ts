@@ -37,3 +37,27 @@ export function toggleSaved(kind: SavedKind, id: string): boolean {
 }
 
 export const savedKey = keyOf;
+
+/**
+ * Stories rotate out of the live feed, so when one is hearted a copy is kept on the device. It then stays in Saved
+ * for as long as the student keeps the heart, even after the story leaves the news list.
+ */
+const SNAP = 'snacktic.saved-news';
+
+export function readSavedNews<T extends { id: string }>(): T[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(SNAP) ?? '[]');
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberSavedNews<T extends { id: string }>(item: T, saved: boolean): void {
+  try {
+    const rest = readSavedNews<T>().filter((n) => n.id !== item.id);
+    localStorage.setItem(SNAP, JSON.stringify(saved ? [item, ...rest].slice(0, 200) : rest));
+  } catch {
+    /* storage unavailable */
+  }
+}

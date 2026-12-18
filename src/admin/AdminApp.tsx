@@ -40,6 +40,7 @@ import { StorageCleanupPage } from './pages/StorageCleanupPage';
 import { ShopsPage } from './pages/ShopsPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { TeamPage } from './pages/TeamPage';
+import { BadgesAdminPage } from './pages/BadgesAdminPage';
 import './admin.css';
 
 /**
@@ -50,7 +51,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -93,6 +94,7 @@ const sections: Section[] = [
   { id: 'pagex', label: 'Page X', group: 'Store', ownerOnly: true, hint: 'The half-price surprise that appears for active students.' },
   { id: 'students', label: 'Students', group: 'People', ownerOnly: true, hint: 'Find a student, adjust points, or suspend an account.' },
   { id: 'team', label: 'Team', group: 'People', ownerOnly: true, hint: 'Who can use this admin area.' },
+  { id: 'badges', label: 'Special badges', group: 'People', ownerOnly: true, hint: 'Badges that carry abilities: give, take back, and see what holders do.' },
   { id: 'feedback', label: 'Feedback', group: 'People', hint: 'What students sent in: bugs, ideas and questions.' },
   { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
   { id: 'findfriend', label: 'Find a Friend', group: 'Games', ownerOnly: true, hint: 'Challenges where students scan each other to earn Friend Points.' },
@@ -188,6 +190,7 @@ function Dashboard({ role }: { role: Role }) {
       <div className="admin-page" key={current.id}>
       {tab === 'students' && owner && <StudentsPage />}
       {tab === 'team' && owner && <TeamPage />}
+      {tab === 'badges' && owner && <BadgesAdminPage />}
       {tab === 'rewards' && <RewardsAdminPage />}
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}
       {tab === 'pagex' && owner && <PageXAdminPage />}

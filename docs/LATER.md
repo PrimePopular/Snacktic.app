@@ -59,3 +59,11 @@ Goal: make two-player games a reason to meet in person. By default a match can o
 - Vendors: separate account type, not a badge. Maybe ad analytics for vendors.
 - Owner analytics: real views/opens for billboards, posts, events, games, rewards opened (not just bought).
 - Page X revamp (icon), Find a Friend store look, Games tags copy (Play Together / Game gallery cards), anonymous night schedule control (check), news vanishing after save.
+
+## From 104 chat
+- Movie trailers section (YouTube embeds). Occasional full-width news card (only stories with a picture), 1-2 per feed.
+- Badges: some capped/collectible, some not. Badges stack (abilities add up). Requirements hidden from users. Rarity shown on the badge page only (no confetti, no rarity pop-up). Badge activity log for admins/ambassadors.
+- Playmate badge: play 20 different people in person (QR) -> unlocks typing/sharing codes (remote play).
+- Helper badge: post announcements and billboards only (no rewards or other admin pages). Admin transfer: old holder loses access only after the new holder accepts.
+- Video ads: first = YouTube link embed pasted by owner. Later = Cloudflare R2 uploads (10 GB free, no egress fee), 15 s / ~10 MB limit, owner approves. Not Supabase storage (1 GB).
+- Server-side per-user interest profile (currently device-only).

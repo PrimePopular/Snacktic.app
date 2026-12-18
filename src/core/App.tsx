@@ -6,6 +6,7 @@ import { PageXLauncher } from '../features/page-x';
 import { InviteClaimer } from '../features/invites';
 import InviteLandingPage from '../pages/invites/InviteLandingPage';
 import { SignupStrip } from '../features/authentication';
+import { BadgeOffer } from '../features/badges';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
 import TreasurePage from '../pages/treasure/TreasurePage';
@@ -162,6 +163,7 @@ export default function App() {
       <TourClaimer />
       <PushPrompt />
       <Onboarding ready={!splash} />
+      <BadgeOffer />
       <FindFriendTag />
       <PageXLauncher />
       <main id="main-content" className="app-main" tabIndex={-1}>

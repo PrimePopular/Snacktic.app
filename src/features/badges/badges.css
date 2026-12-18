@@ -1,0 +1,26 @@
+.special-badges { display: grid; gap: var(--space-3); }
+.special-badges h2 { margin: 0; }
+.special-badge { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border-radius: 18px; background: var(--bg-sunken); border: 1px solid var(--border); }
+.special-badge--incoming { border-color: var(--color-orange); }
+.special-badge__body { display: grid; gap: var(--space-1); min-width: 0; flex: 1; }
+.special-badge__body p { margin: 0; }
+.special-badge__abilities { margin: 0; padding-left: 1.1rem; font-size: var(--text-sm); }
+.special-badge__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1); }
+.special-badge__form { display: grid; gap: var(--space-2); }
+.badge-offer__inner { display: grid; gap: var(--space-3); justify-items: center; text-align: center; padding: var(--space-5); }
+.badge-offer__inner h2 { margin: 0; }
+.badge-offer__inner p { margin: 0; }
+.badge-offer__medal { animation: badge-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.badge-offer__serial { font-weight: 700; }
+@keyframes badge-pop { from { transform: scale(0.3) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .badge-offer__medal { animation: none; } }
+
+.badges-admin { display: grid; gap: var(--space-4); }
+.badges-admin h2 { margin: 0; }
+.badges-admin__row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: flex-end; }
+.badges-admin__head { display: flex; gap: var(--space-3); align-items: flex-start; }
+.badges-admin__type { display: grid; gap: var(--space-2); }
+.badges-admin__form { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.badges-admin__abilities { display: grid; gap: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); }
+.badges-admin__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.badges-admin__list li { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--bg-sunken); }

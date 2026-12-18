@@ -686,3 +686,9 @@ Run `supabase/039_reward_views.sql`, then `check_migrations.sql`. The plan for w
 
 ## Update 103
 Removed tap sound on event cards/saves; one banner family (Discover, Billboards, Games, Rewards, weather: same size, soft circle, calmer gradients); jogging non-talking loading mascot; idle mascot winks/breathes; profile hero restyle; closed-match screen has mascot + way back; Fuse resize hardening (orientation, visualViewport, delayed re-measure); service worker v6.
+
+## Update 104 — Special badges (SQL 063 + 064)
+- Saved news now stays: hearting a story keeps a copy on the phone, so it remains in Saved after it leaves the live feed.
+- SQL 064: badge types with abilities, limits (serial numbers, server-enforced), claim, pass on (receiver must accept, 100-day lock before it can move again), owner take-back for badges marked reclaimable, activity log, `has_ability()` for server checks. Admin badge = admin access, Helper badge = content editor access (Billboards and Events); existing admins/editors receive their badge automatically. Seeds: Admin, Helper, Ambassador (10), Playmate.
+- App: pop-up to claim a badge, "My special badges" on Profile (abilities in plain words, pass on, accept/decline), admin "Special badges" page (types, give by email, take back, who holds what, activity).
+- Not yet wired: Playmate auto-award (20 different QR matches) and hiding the typed code for non-holders; Helper announcements access (editor role still sees Billboards and Events only).

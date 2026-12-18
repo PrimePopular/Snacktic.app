@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
-import { savedKeys } from '../../features/recommendations';
+import { readSavedNews, savedKeys } from '../../features/recommendations';
 import { listNews, NewsCard } from '../../features/news';
 import type { NewsItem } from '../../features/news';
 import { Button, EmptyState, Loading, Modal, PageHeader, TextField } from '../../shared/components';
@@ -47,7 +47,10 @@ export default function SavedEventsPage() {
     let alive = true;
     void listNews(100).then((all) => {
       const saved = savedKeys();
-      if (alive) setNews(all.filter((n) => saved.has(`news:${n.id}`)));
+      if (!alive) return;
+      const live = all.filter((n) => saved.has(`news:${n.id}`));
+      const kept = readSavedNews<NewsItem>().filter((n) => saved.has(`news:${n.id}`) && !live.some((l) => l.id === n.id));
+      setNews([...live, ...kept]);
     });
     return () => { alive = false; };
   }, []);

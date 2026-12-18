@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { HeartIcon, ShareIcon } from '../feed';
 import { shareContent } from '../feed/share';
-import { isSaved, recordTopic, toggleSaved } from '../recommendations';
+import { isSaved, recordTopic, rememberSavedNews, toggleSaved } from '../recommendations';
 import { navigate } from '../../core/router';
 import { heartPop } from '../feed/heartPop';
 import { safeLink } from '../../shared/url';
@@ -41,6 +41,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
 
   function like() {
     const now = toggleSaved('news', item.id);
+    rememberSavedNews(item, now);
     setLiked(now);
     heartPop(now);
     if (now) recordTopic(topic, 4);
@@ -121,6 +122,7 @@ function NewsRow({ item }: { item: NewsItem }) {
 
   function like() {
     const now = toggleSaved('news', item.id);
+    rememberSavedNews(item, now);
     setLiked(now);
     heartPop(now);
     if (now) recordTopic(topic, 4);

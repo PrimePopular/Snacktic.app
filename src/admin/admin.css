@@ -11,6 +11,8 @@
   min-height: 100dvh;
   background: var(--bg-page);
 }
+/* The admin keeps its cooler light page, but in dark mode it follows the dark palette so text stays readable. */
+html[data-theme='dark'] .admin-shell { --bg-page: #14101c; --border: #3a2f5c; }
 .admin-shell .card { padding: var(--space-4); }
 .admin-shell h2 { font-size: 1.125rem; }
 .admin-shell h3 { font-size: var(--text-md); margin-top: var(--space-3); }
@@ -248,7 +250,7 @@
 .student-fold__body { padding-top: 8px; display: grid; gap: 2px; animation: swap-in 0.25s ease both; }
 @media (prefers-reduced-motion: reduce) { .student-fold__body { animation: none; } .admin-chip { transition: none; } }
 
-.admin-welcome { padding: 16px; border-radius: var(--radius-md, 14px); background: linear-gradient(135deg, #fff3e3, #ffe3c4); border: 1px solid #f0cfa5; display: grid; gap: 8px; }
+.admin-welcome { padding: 16px; border-radius: var(--radius-md, 14px); background: linear-gradient(135deg, #fff3e3, #ffe3c4); border: 1px solid #f0cfa5; display: grid; gap: 8px; color: #35231f; }
 .admin-welcome h2 { margin: 0; font-size: 1.1rem; }
 .admin-welcome ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
 .admin-welcome__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 4px; }
@@ -273,3 +275,4 @@
 .admin-main .market-tab { flex: 1 0 auto; white-space: nowrap; }
 .admin-page > * { min-width: 0; }
 .activity-row--stack > .btn { align-self: flex-start; }
+.admin-welcome .btn--secondary { color: #35231f; border-color: #c9a982; }

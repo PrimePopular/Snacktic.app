@@ -698,3 +698,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - Play Together: joining by scanning the QR is the normal way; typing a code needs the Playmate ability (`can_use_codes`). Playing 20 different people by QR offers the Playmate badge automatically.
 - Helper (content editor) can also manage Announcements.
 - `robots.txt` asks AI/scraper bots to stay out (but lets them read `llms.txt`); `llms.txt` is a short description for AI assistants. Real blocking needs Cloudflare's "Block AI bots" switch.
+
+## Update 106 — admin fixes (SQL 066)
+- Admin area readable in dark mode (it forced a light page colour under dark text); welcome card text fixed.
+- Team page: "Make admin" / "Make content editor" now offers the matching badge (claim within 3 days; access starts on claim); removing access takes badge and access at once. "Helper" renamed "Content editor" everywhere visible.
+- Next: Early Bird badge (first to open something) + early reward price cuts; tap a badge for its perks; then behaviour profiles.

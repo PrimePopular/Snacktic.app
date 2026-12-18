@@ -64,7 +64,7 @@ export function PointsAdminPage() {
     <section aria-labelledby="pt-heading" className="ann">
       <div>
         <h1 id="pt-heading">Points and limits</h1>
-        <p className="text-secondary">Owner only. Helper admins cannot change anyone's points.</p>
+        <p className="text-secondary">Owner only. Admins and content editors cannot change anyone's points.</p>
       </div>
 
       <RewardSettingsCard />

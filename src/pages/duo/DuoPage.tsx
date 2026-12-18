@@ -77,9 +77,7 @@ export default function DuoPage() {
             <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
           </div>
         </details>
-      ) : (
-        <p className="pt-small">Playing with a friend? Pick a game, then let them scan your QR code. Typing a code unlocks with a special badge.</p>
-      )}
+      ) : null}
       {error && <p role="alert" className="pt-error">{error}</p>}
       <details className="pt-more">
         <summary>The rules</summary>

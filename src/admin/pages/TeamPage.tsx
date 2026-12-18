@@ -71,7 +71,7 @@ export function TeamPage() {
       } else {
         setMessage({
           kind: 'ok',
-          text: role === 'admin' ? `${data} is now a helper admin.` : role === 'editor' ? `${data} is now a content editor (Billboards, Events and Announcements only).` : `${data} no longer has admin access.`,
+          text: role === 'admin' ? `${data} was offered the Admin badge. Admin access starts when they claim it (within 3 days).` : role === 'editor' ? `${data} was offered the Content editor badge. Access starts when they claim it (within 3 days).` : `${data} no longer has admin access.`,
         });
         if (role !== 'student') setEmail('');
         await load();
@@ -97,7 +97,7 @@ export function TeamPage() {
       <div>
         <h1 id="team-heading">Team</h1>
         <p className="text-secondary">
-          Helper admins can manage content such as announcements, events and Billboards. Content editors can manage only Billboards, Events and Announcements. Neither can see students or change points.
+          Admins can manage content such as announcements, events and Billboards, and see more of the app. Content editors can manage only Announcements, Billboards and Events. Neither can see students or change points. Each is a badge: the person claims it in the app, and has 3 days to do so.
         </p>
       </div>
 

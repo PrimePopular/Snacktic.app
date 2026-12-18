@@ -70,3 +70,6 @@ Goal: make two-player games a reason to meet in person. By default a match can o
 
 ## Next (owner's order): daily per-person behaviour summaries
 Each phone sends one small summary a day (counts only); server keeps a profile per person (interests, time per section, reward types liked, notification response), downloadable monthly group report. Personalise feed/rewards/ads from it, plus average profile for new users and occasional random picks. Needs a line in Terms/Privacy that usage is collected, and the profile must be deleted with the account. Separate from "analysis" (what was clicked/viewed/played).
+
+## First Clicker badge (owner's idea, 105 chat)
+First person ever to open a given thing (event, place, post, reward, game...) earns the "First Clicker" badge, once per person. Perk: sees reward price cuts (e.g. 40 -> 35 points) first/alerted before others. Needs: first_clicks table (unique kind+id), one cheap insert per first open per device, ignore admins/same-device accounts, badge type with ability 'early_discounts', reward discount window. Hidden requirement; maybe a better name (Trailblazer, Early Bird, Pathfinder). Show details of any badge's perks when tapped. Do NOT show locked-code hint line to non-holders (removed).

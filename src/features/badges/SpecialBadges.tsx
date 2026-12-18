@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { useAuth } from '../authentication';
-import { Medal } from '../gallery';
-import { Button, Card, Modal, TextField } from '../../shared/components';
+import { Link } from '../../core/router';
+import { listMyBadges, Medal } from '../gallery';
+import type { Badge } from '../gallery';
+import { Button, Modal, TextField } from '../../shared/components';
 import {
   announceBadgesChanged, BADGES_CHANGED, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, perksOf, respondBadgeTransfer, transferSpecialBadge,
 } from './badgeService';
 import type { MySpecialBadges, SpecialBadge } from './badgeService';
+import '../gallery/medal.css';
 import './badges.css';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Profile: the badges a person has earned as a tidy shelf. Tap one to see what it does; passing it on is tucked inside. */
+/** Profile: every badge a person has, gallery and special, on one shelf. Tap one to see what it does; passing it on is tucked inside. */
 export function SpecialBadges() {
   const { profile } = useAuth();
   const [data, setData] = useState<MySpecialBadges | null>(null);
+  const [gallery, setGallery] = useState<Badge[] | null>(null);
+  const [galleryOpen, setGalleryOpen] = useState<Badge | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [passing, setPassing] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
@@ -22,11 +27,13 @@ export function SpecialBadges() {
   const [busy, setBusy] = useState(false);
   const detailId = useId();
   const howId = useId();
+  const galleryId = useId();
 
   const load = useCallback(() => { void getMySpecialBadges().then(setData); }, []);
   useEffect(() => {
     if (!profile) return;
     load();
+    void listMyBadges().then(setGallery);
     window.addEventListener(BADGES_CHANGED, load);
     return () => window.removeEventListener(BADGES_CHANGED, load);
   }, [profile, load]);
@@ -50,15 +57,15 @@ export function SpecialBadges() {
   if (!profile || !data) return null;
   const held = data.badges.filter((b) => b.status === 'active');
   const offered = data.badges.filter((b) => b.status === 'offered');
-  if (held.length === 0 && offered.length === 0 && data.incoming.length === 0) return null;
+  const galleryBadges = gallery ?? [];
   const shown: SpecialBadge | undefined = data.badges.find((b) => b.id === open && b.status === 'active');
   const lockedUntil = shown?.lockedUntil && Date.parse(shown.lockedUntil) > Date.now() ? dateFormat.format(new Date(shown.lockedUntil)) : null;
 
   function close() { setOpen(null); setPassing(false); setUsername(''); setMessage(null); }
 
   return (
-    <Card className="account-section special-badges">
-      <h2>My badges</h2>
+    <section className="badges-row special-badges" aria-label="My badges">
+      <div className="badges-row__head"><strong>My badges</strong></div>
 
       {data.incoming.map((t) => (
         <div key={t.id} className="special-badge special-badge--incoming">
@@ -87,18 +94,27 @@ export function SpecialBadges() {
         </div>
       ))}
 
-      {held.length > 0 && (
-        <ul className="badge-shelf">
+      {held.length + galleryBadges.length > 0 ? (
+        <ul className="badges-row__list">
           {held.map((b) => (
             <li key={b.id}>
-              <button type="button" className="badge-tile" onClick={() => { setOpen(b.id); setMessage(null); }} aria-label={`${b.name} badge, number ${b.serial}. View details`}>
+              <button type="button" onClick={() => { setOpen(b.id); setMessage(null); }} aria-label={`${b.name} badge, number ${b.serial}. View details`}>
                 <Medal emoji={b.emoji} color={b.color} seed={b.slug} size={56} />
-                <span className="badge-tile__name">{b.name}</span>
-                <span className="badge-tile__no text-secondary">#{b.serial}</span>
+                <span>{b.name}</span>
+              </button>
+            </li>
+          ))}
+          {galleryBadges.map((b) => (
+            <li key={b.gameId}>
+              <button type="button" onClick={() => setGalleryOpen(b)} aria-label={`${b.name} badge, details`}>
+                <Medal emoji={b.emoji} color={b.color} size={56} seed={b.gameId} />
+                <span>{b.name}</span>
               </button>
             </li>
           ))}
         </ul>
+      ) : (
+        <p className="badges-row__empty">Finish a game in the <Link to="/gallery">Game gallery</Link> to earn your first badge.</p>
       )}
       {message && !shown && <p className={message.ok ? 'form-notice' : 'form-error'} role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
       <button type="button" className="link-button" onClick={() => setHowOpen(true)}>Earn more badges</button>
@@ -140,6 +156,22 @@ export function SpecialBadges() {
         )}
       </Modal>
 
+      <Modal open={galleryOpen !== null} onClose={() => setGalleryOpen(null)} labelledBy={galleryId}>
+        {galleryOpen && (
+          <div className="badge-card">
+            <Medal emoji={galleryOpen.emoji} color={galleryOpen.color} size={110} seed={galleryOpen.gameId} label={`${galleryOpen.name} badge`} />
+            <h2 id={galleryId}>{galleryOpen.name}</h2>
+            <p className="text-secondary">Earned by finishing {galleryOpen.gameTitle}</p>
+            <p className="badge-card__no">No. {galleryOpen.serial}{galleryOpen.limit ? ` of ${galleryOpen.limit}` : ''}</p>
+            {galleryOpen.limit ? <p className="text-small text-secondary">Only {galleryOpen.limit} of these will ever exist.</p> : <p className="text-small text-secondary">{galleryOpen.issued} given out so far.</p>}
+            <p className="text-small text-secondary">Badge code</p>
+            <p className="badge-card__code">{galleryOpen.code}</p>
+            <p className="text-small text-secondary">{new Date(galleryOpen.earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <Button variant="secondary" onClick={() => setGalleryOpen(null)}>Close</Button>
+          </div>
+        )}
+      </Modal>
+
       <Modal open={howOpen} onClose={() => setHowOpen(false)} labelledBy={howId} className="badge-offer">
         <div className="badge-offer__inner">
           <h2 id={howId}>Earn more badges</h2>
@@ -148,6 +180,6 @@ export function SpecialBadges() {
           <Button variant="secondary" onClick={() => setHowOpen(false)}>Close</Button>
         </div>
       </Modal>
-    </Card>
+    </section>
   );
 }

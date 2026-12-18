@@ -12,7 +12,6 @@ import { MyActivity } from './MyActivity';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
 import { ThemePicker } from './ThemeChoice';
-import { BadgesRow } from '../../features/gallery';
 import { AnonProfileRow } from '../../features/anonymous/AnonHome';
 
 /** What a signed-in student sees. Points, gifts and history are added in the Rewards slice. */
@@ -53,7 +52,7 @@ export function AccountProfile() {
         </p>
       )}
 
-      <BadgesRow />
+      <SpecialBadges />
       <AnonProfileRow />
       <Link to="/saved" className="anon-row anon-row--plain">
         <span className="anon-row__title">Saved events</span>
@@ -122,8 +121,6 @@ export function AccountProfile() {
           </div>
         </details>
       </Card>
-
-      <SpecialBadges />
 
       <div className="account-actions">
         {isAdminRole(profile.role) && <Button to="/admin">Open admin dashboard</Button>}

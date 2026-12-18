@@ -711,3 +711,6 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 ## Update 108 — badges shelf (SQL 067)
 - Profile "My badges": a shelf of medal tiles; tap one for its perks in plain words; "Pass this badge on" is inside the details; "Earn more badges" explains and links to the Game gallery. Claiming a badge refreshes every badge list at once (fixes "still shows claim" and "not in my list").
 - SQL 067: everyone already admin/content editor gets their badge; badges report the access they give. check_migrations 054 row no longer wrongly says false (055 replaced post_anonymous; do NOT re-run 054).
+
+## Update 109 — one badge shelf
+- Profile has ONE "My badges" section right under the profile card: special badges (Admin, Ambassador, Playmate...) and Game gallery badges (e.g. Test champion) together; each opens its own details. Offers and incoming transfers sit above the shelf. The old separate shelf lower down is gone.

@@ -41,6 +41,7 @@ import { ShopsPage } from './pages/ShopsPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { TeamPage } from './pages/TeamPage';
 import { BadgesAdminPage } from './pages/BadgesAdminPage';
+import { AdminTeamViewPage } from './pages/AdminTeamViewPage';
 import './admin.css';
 
 /**
@@ -51,7 +52,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges' | 'teamview';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -94,6 +95,7 @@ const sections: Section[] = [
   { id: 'pagex', label: 'Page X', group: 'Store', ownerOnly: true, hint: 'The half-price surprise that appears for active students.' },
   { id: 'students', label: 'Students', group: 'People', ownerOnly: true, hint: 'Find a student, adjust points, or suspend an account.' },
   { id: 'team', label: 'Team', group: 'People', ownerOnly: true, hint: 'Who can use this admin area.' },
+  { id: 'teamview', label: 'The team', group: 'People', hint: 'See who else is an admin with you.' },
   { id: 'badges', label: 'Special badges', group: 'People', ownerOnly: true, hint: 'Badges that carry abilities: give, take back, and see what holders do.' },
   { id: 'feedback', label: 'Feedback', group: 'People', hint: 'What students sent in: bugs, ideas and questions.' },
   { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
@@ -121,7 +123,7 @@ function Dashboard({ role }: { role: Role }) {
   const owner = isOwnerRole(role);
   const editor = isEditorRole(role);
   // A content editor sees only Billboards and Events. Admins see Content. The owner sees everything.
-  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' || s.id === 'announcements' : owner || !s.ownerOnly));
+  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' || s.id === 'announcements' : owner ? s.id !== 'teamview' : !s.ownerOnly));
   const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'announcements' : 'announcements');
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<Section['group'] | null>(null);
@@ -191,6 +193,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'students' && owner && <StudentsPage />}
       {tab === 'team' && owner && <TeamPage />}
       {tab === 'badges' && owner && <BadgesAdminPage />}
+      {tab === 'teamview' && !owner && <AdminTeamViewPage />}
       {tab === 'rewards' && <RewardsAdminPage />}
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}
       {tab === 'pagex' && owner && <PageXAdminPage />}

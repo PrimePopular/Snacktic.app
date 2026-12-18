@@ -78,3 +78,6 @@ First person ever to open a given thing (event, place, post, reward, game...) ea
 - Public record of badges / see who earned what; find people on the platform; "web of friends" (people you have interacted with) feeding the behaviour profile.
 - "Earn more badges" could grow into the advanced store explanation; for now it explains and links to the Game gallery.
 - Let some badges be shown publicly on a profile others can see (needs find-people first).
+
+## Owner privacy (111 chat)
+Other places that show usernames and might need `not hidden`: billboard likes/comments, Anonymous (pen names already), duo opponent names, rewards orders (emails). Master admin: front account with owner role; real account hidden. Owner badge idea: a one-of-one "Founder" badge (hidden from lists) — owner wants to hold badges too.

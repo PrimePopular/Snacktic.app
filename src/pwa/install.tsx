@@ -114,7 +114,7 @@ export function InstallCard() {
         </p>
       ) : (
         <p className="text-secondary text-small">
-          In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <strong>Install Snacktic</strong>. In Safari on a Mac, choose <strong>File, then Add to Dock</strong>. Firefox cannot install web apps yet.
+          In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <strong>Install Snacktic</strong>. In Safari on a Mac, choose <strong>File, then Add to Dock</strong>. Firefox on a computer has little or no support for installing.
         </p>
       )}
     </Card>

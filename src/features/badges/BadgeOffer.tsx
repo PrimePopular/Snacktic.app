@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useAuth } from '../authentication';
 import { Medal } from '../gallery';
 import { Button, Modal } from '../../shared/components';
-import { abilityLabel, claimSpecialBadge, getMySpecialBadges } from './badgeService';
+import { announceBadgesChanged, claimSpecialBadge, getMySpecialBadges, perksOf } from './badgeService';
 import type { SpecialBadge } from './badgeService';
 import './badges.css';
 
@@ -29,6 +29,7 @@ export function BadgeOffer() {
     try {
       await claimSpecialBadge(offer.id);
       setOffer(null);
+      announceBadgesChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not claim it. Try again.');
     }
@@ -43,8 +44,8 @@ export function BadgeOffer() {
           <h2 id={titleId}>You were given the {offer.name} badge</h2>
           <p className="text-secondary">{offer.description}</p>
           <p className="badge-offer__serial">Badge number {offer.serial}{offer.limited && offer.maxSupply ? ` of ${offer.maxSupply}` : ''}</p>
-          {offer.abilities.length > 0 && (
-            <ul className="special-badge__abilities">{offer.abilities.map((a) => <li key={a}>{abilityLabel(a)}</li>)}</ul>
+          {perksOf(offer).length > 0 && (
+            <ul className="special-badge__abilities">{perksOf(offer).map((a) => <li key={a}>{a}</li>)}</ul>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="text-secondary text-small">Claim it within 3 days, or it goes back.</p>

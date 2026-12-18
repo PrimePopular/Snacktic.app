@@ -24,3 +24,9 @@
 .badges-admin__abilities { display: grid; gap: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); }
 .badges-admin__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .badges-admin__list li { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--bg-sunken); }
+
+.badge-shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: var(--space-3); }
+.badge-tile { width: 100%; display: grid; justify-items: center; gap: 2px; padding: var(--space-2); border: 1px solid var(--border); border-radius: 18px; background: var(--bg-sunken); color: var(--text-primary); font: inherit; cursor: pointer; }
+.badge-tile__name { font-weight: 700; font-size: var(--text-sm); text-align: center; }
+.badge-tile__no { font-size: var(--text-xs); }
+.badge-perks { display: grid; gap: var(--space-1); text-align: left; width: 100%; }

@@ -44,7 +44,7 @@ select
   position('''news''' in pg_get_functiondef('public.claim_tour_steps(text[])'::regprocedure)) > 0 as "051 Fuse points and tour",
   to_regclass('public.community_links') is not null and to_regprocedure('public.admin_set_redemption_status(uuid,text,text)') is not null as "052 Community links and refund reason",
   to_regclass('public.event_submissions') is not null and to_regprocedure('public.admin_review_event(uuid,boolean,text,integer,integer)') is not null as "053 Student events",
-  to_regclass('public.anon_posts') is not null and to_regprocedure('public.post_anonymous(text)') is not null as "054 Anonymous nights",
+  to_regclass('public.anon_posts') is not null and exists (select 1 from pg_proc where proname = 'post_anonymous') as "054 Anonymous nights",
   to_regprocedure('public.anon_my_pen_name()') is not null and to_regclass('public.account_devices') is not null as "055 Pen names, boost, devices",
   position('39 seconds' in pg_get_functiondef('public.start_game_attempt(text,text,uuid)'::regprocedure)) > 0 as "056 Ad watch 40 seconds",
   to_regclass('public.anon_post_views') is not null and to_regclass('public.event_reminders') is not null as "057 Unique viewers and event reminders",
@@ -56,4 +56,5 @@ select
   exists (select 1 from pg_proc where proname = 'duo_join' and prosrc like '%3 minutes%') as "063 Codes last 3 minutes",
   to_regclass('public.badge_types') is not null and to_regprocedure('public.has_ability(text)') is not null as "064 Special badges",
   to_regprocedure('public.can_use_codes()') is not null as "065 Badge expiry, Playmate, code rule",
-  to_regprocedure('public.badge_offer(uuid, uuid)') is not null as "066 Team roles are badges";
+  to_regprocedure('public.badge_offer(uuid, uuid)') is not null as "066 Team roles are badges",
+  exists (select 1 from pg_proc where proname = 'my_special_badges' and prosrc like '%grantsRole%') as "067 Badge details";

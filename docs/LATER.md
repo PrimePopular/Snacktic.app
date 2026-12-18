@@ -73,3 +73,8 @@ Each phone sends one small summary a day (counts only); server keeps a profile p
 
 ## First Clicker badge (owner's idea, 105 chat)
 First person ever to open a given thing (event, place, post, reward, game...) earns the "First Clicker" badge, once per person. Perk: sees reward price cuts (e.g. 40 -> 35 points) first/alerted before others. Needs: first_clicks table (unique kind+id), one cheap insert per first open per device, ignore admins/same-device accounts, badge type with ability 'early_discounts', reward discount window. Hidden requirement; maybe a better name (Trailblazer, Early Bird, Pathfinder). Show details of any badge's perks when tapped. Do NOT show locked-code hint line to non-holders (removed).
+
+## From the 107/108 chats
+- Public record of badges / see who earned what; find people on the platform; "web of friends" (people you have interacted with) feeding the behaviour profile.
+- "Earn more badges" could grow into the advanced store explanation; for now it explains and links to the Game gallery.
+- Let some badges be shown publicly on a profile others can see (needs find-people first).

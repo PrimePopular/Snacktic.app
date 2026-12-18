@@ -8,6 +8,7 @@ export interface SpecialBadge {
   emoji: string;
   color: string;
   abilities: string[];
+  grantsRole: 'admin' | 'editor' | null;
   serial: number;
   status: 'offered' | 'active';
   transferable: boolean;
@@ -71,3 +72,19 @@ export const saveBadgeType = (t: Omit<BadgeType, 'id' | 'held'>) =>
     p_abilities: t.abilities, p_max_supply: t.maxSupply, p_transferable: t.transferable, p_reclaimable: t.reclaimable, p_lock_days: t.lockDays,
     p_requirement_note: t.requirementNote, p_active: t.active,
   });
+
+/** Fired after a badge is claimed or moved, so every badge list on screen reloads. */
+export const BADGES_CHANGED = 'snacktic:badges-changed';
+export const announceBadgesChanged = () => window.dispatchEvent(new Event(BADGES_CHANGED));
+
+/** What a badge lets you do, in plain words (access it gives, then its abilities). */
+export function perksOf(b: { grantsRole: 'admin' | 'editor' | null; abilities: string[] }): string[] {
+  const list: string[] = [];
+  if (b.grantsRole === 'admin') list.push('Open the admin area and help run Snacktic');
+  if (b.grantsRole === 'editor') list.push('Post announcements, billboards and events');
+  for (const a of b.abilities) {
+    const text = abilityLabel(a);
+    if (!list.includes(text)) list.push(text);
+  }
+  return list;
+}

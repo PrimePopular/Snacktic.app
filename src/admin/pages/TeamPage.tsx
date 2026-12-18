@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { listBadgeHolders } from '../../features/badges';
 import { supabase } from '../../services/database';
 import { Button, EmptyState, Loading, TextField } from '../../shared/components';
 import type { StudentRow } from '../admin.types';
@@ -69,6 +70,20 @@ export function TeamPage() {
         console.error('[admin] set role', error.message);
         setMessage({ kind: 'error', text: error.message });
       } else {
+        let badgeMade = role === 'student';
+        if (role !== 'student') {
+          try {
+            badgeMade = (await listBadgeHolders()).some((h) => h.user === data && (h.badge === 'Admin' || h.badge === 'Content editor'));
+          } catch {
+            badgeMade = false;
+          }
+        }
+        if (!badgeMade) {
+          setMessage({ kind: 'error', text: `${data} now has the access, but no badge was made for it. Run supabase/064, 065 and 066 in the Supabase SQL editor (in that order), then try again.` });
+          await load();
+          setBusy(false);
+          return;
+        }
         setMessage({
           kind: 'ok',
           text: role === 'admin' ? `${data} was offered the Admin badge. Admin access starts when they claim it (within 3 days).` : role === 'editor' ? `${data} was offered the Content editor badge. Access starts when they claim it (within 3 days).` : `${data} no longer has admin access.`,

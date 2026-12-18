@@ -276,3 +276,7 @@ html[data-theme='dark'] .admin-shell { --bg-page: #14101c; --border: #3a2f5c; }
 .admin-page > * { min-width: 0; }
 .activity-row--stack > .btn { align-self: flex-start; }
 .admin-welcome .btn--secondary { color: #35231f; border-color: #c9a982; }
+
+.admin-welcome { --color-chocolate: #35231f; --text-primary: #35231f; --text-secondary: #6b5448; --border: #e6d9c8; }
+.admin-welcome * { color: inherit; }
+.admin-welcome .btn--primary { color: #35231f; }

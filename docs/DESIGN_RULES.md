@@ -18,3 +18,6 @@ The owner has explained these many times. They are written here so they never ha
 
 ## Known pages still looking "dry" (owner's list)
 Home weather card, Rewards (claim area), Billboards and how posts appear, People section.
+
+## Always-light cards in dark mode
+A card with a fixed light background (tour bubble, admin welcome, banners) must not rely on the swapped palette: set `--color-chocolate`, `--color-cream`, `--color-cream-deep`, `--text-primary`, `--text-secondary`, `--border` on the card itself, or give it fixed colours. Otherwise buttons and text turn cream-on-cream in dark mode (this caused the repeated "Back not visible" bug). Screenshot dark mode of any such card before sending.

@@ -98,3 +98,7 @@ body[data-tour-open] .ad-slot { display: none; }
 @keyframes rig-blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
 @media (prefers-reduced-motion: reduce) { .rig--bob, .rig__blink { animation: none; } }
 .tour-mascot { all: unset; cursor: pointer; display: inline-block; -webkit-tap-highlight-color: transparent; }
+
+/* The tour bubble is always a light card, so everything inside it uses the light palette, even in dark mode (this keeps Back readable). */
+.tour-bubble { --color-cream-deep: #f3e5d6; --color-cream-line: #e6d9c8; --color-chocolate: #35231f; --color-cream: #fff8ef; --text-primary: #35231f; --text-secondary: #6b5448; --border: #e6d9c8; --bg-surface: #fff8ef; --bg-sunken: #f3e5d6; --text-on-accent: #35231f; }
+.tour-bubble .btn--secondary, .tour-bubble .btn--ghost { color: #35231f; border-color: #c9a982; }

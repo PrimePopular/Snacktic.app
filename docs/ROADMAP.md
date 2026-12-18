@@ -703,3 +703,7 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - Admin area readable in dark mode (it forced a light page colour under dark text); welcome card text fixed.
 - Team page: "Make admin" / "Make content editor" now offers the matching badge (claim within 3 days; access starts on claim); removing access takes badge and access at once. "Helper" renamed "Content editor" everywhere visible.
 - Next: Early Bird badge (first to open something) + early reward price cuts; tap a badge for its perks; then behaviour profiles.
+
+## Update 107 — dark-mode back button for good, Team page honesty
+- The tour bubble (always a light card) now uses a fixed light palette for everything inside, so Back/Next/Skip stay readable in dark mode. Same fix on the admin welcome card. RULE: any always-light card must set its own token palette (see DESIGN_RULES.md).
+- Team page checks that a badge was really made when giving admin/content editor access, and says so (with the SQL to run) when it was not.

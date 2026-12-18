@@ -101,3 +101,4 @@
 .duo-wait.pt .duo-back { justify-self: start; }
 .duo-wait.pt .pt-host { width: 100%; }
 .duo-wait.pt .duo-code { background: #fff3e2; color: #35231f; }
+.pt-scan { padding: var(--space-3); border-radius: 22px; background: var(--bg-surface); border: 1px solid var(--border); }

@@ -1,4 +1,5 @@
 import { runInstall, useInstallState } from '../../pwa/install';
+import { isIosDevice } from '../../pwa/platform';
 
 /**
  * The install part of the tour. A real "Install Snacktic" button when the browser allows it. Otherwise clear steps for the phone,
@@ -7,7 +8,7 @@ import { runInstall, useInstallState } from '../../pwa/install';
 export function InstallStep() {
   const state = useInstallState();
   const ua = navigator.userAgent;
-  const ios = /iphone|ipad|ipod/i.test(ua);
+  const ios = isIosDevice();
   const android = /android/i.test(ua);
 
   if (state === 'installed') return <p className="install-step__done">Snacktic is already on your home screen.</p>;

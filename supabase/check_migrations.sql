@@ -57,4 +57,5 @@ select
   to_regclass('public.badge_types') is not null and to_regprocedure('public.has_ability(text)') is not null as "064 Special badges",
   to_regprocedure('public.can_use_codes()') is not null as "065 Badge expiry, Playmate, code rule",
   to_regprocedure('public.badge_offer(uuid, uuid)') is not null as "066 Team roles are badges",
-  exists (select 1 from pg_proc where proname = 'my_special_badges' and prosrc like '%grantsRole%') as "067 Badge details";
+  exists (select 1 from pg_proc where proname = 'my_special_badges' and prosrc like '%grantsRole%') as "067 Badge details",
+  exists (select 1 from public.app_settings where key = 'playmate_threshold') as "068 Playmate threshold";

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
-import { canUseCodes, DUO_GAMES, getMyActiveDuoMatch, joinDuoMatch } from '../../features/duo';
+import { canUseCodes, DUO_GAMES, duoCodeFromQr, getMyActiveDuoMatch, joinDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
+import { QrScanner } from '../../features/find-a-friend';
 import { Button, EmptyState, TextField } from '../../shared/components';
 import { PtHost } from './PtHost';
 import './duo.css';
@@ -13,6 +14,7 @@ export default function DuoPage() {
   const [active, setActive] = useState<DuoMatch | null>(null);
   const [code, setCode] = useState('');
   const [codesOk, setCodesOk] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const signedIn = Boolean(profile);
@@ -27,11 +29,11 @@ export default function DuoPage() {
 
   if (!signedIn) return <EmptyState title="Sign in to play together" action={<Button to="/profile">Sign in</Button>}>Matches are between two students, each on their own phone.</EmptyState>;
 
-  async function join() {
+  async function join(joinCode: string = code, via: 'qr' | 'code' = 'code') {
     setBusy(true);
     setError(null);
     try {
-      navigate(`/duo/${(await joinDuoMatch(code)).id}`);
+      navigate(`/duo/${(await joinDuoMatch(joinCode, via)).id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not join that match.');
       setBusy(false);
@@ -69,12 +71,19 @@ export default function DuoPage() {
           </li>
         ))}
       </ul>
+      {scanning ? (
+        <div className="pt-scan">
+          <QrScanner parse={duoCodeFromQr} hint="Point the camera at your friend's Play Together QR code." onCode={(c) => { setScanning(false); void join(c, 'qr'); }} onClose={() => setScanning(false)} />
+        </div>
+      ) : (
+        <Button onClick={() => setScanning(true)}>Scan a friend's QR code</Button>
+      )}
       {codesOk ? (
         <details className="pt-more">
           <summary>Got a code from a friend?</summary>
           <div className="pt-code">
             <TextField label="Their 6-digit code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-            <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
+            <Button disabled={busy || code.length !== 6} onClick={() => void join(code, 'code')}>Join</Button>
           </div>
         </details>
       ) : null}

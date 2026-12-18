@@ -29,6 +29,12 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<D
 }
 
 /** The address a phone camera opens: it joins the match straight away. */
+/** Finds the 6-digit match code in what a Play Together QR says (our link), or null if it is something else. */
+export function duoCodeFromQr(text: string): string | null {
+  const m = /#\/duo\/join\/(\d{6})/.exec(text);
+  return m ? m[1] : null;
+}
+
 export function duoJoinLink(code: string): string {
   return `${window.location.origin}${window.location.pathname}#/duo/join/${code}`;
 }

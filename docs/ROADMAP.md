@@ -714,3 +714,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 
 ## Update 109 — one badge shelf
 - Profile has ONE "My badges" section right under the profile card: special badges (Admin, Ambassador, Playmate...) and Game gallery badges (e.g. Test champion) together; each opens its own details. Offers and incoming transfers sit above the shelf. The old separate shelf lower down is gone.
+
+## Update 110 — scan to join, install on iPad (SQL 068)
+- Play Together: "Scan a friend's QR code" opens the camera (same scanner as Find a Friend), reads our match link and joins as an in-person (QR) join. The typed code is hidden on the host's waiting screen unless they hold the Playmate ability.
+- Playmate needs `playmate_threshold` different QR opponents (setting; starts at 2 for testing; set to 20 later: `update public.app_settings set value = '20' where key = 'playmate_threshold';`).
+- Install: iPads report themselves as Macs, so the app told them to look for an address-bar icon; now they get the Share → Add to Home Screen steps (also for push). Desktop steps mention Safari "Add to Dock" and that Firefox cannot install.

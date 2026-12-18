@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { Button, Card } from '../shared/components';
+import { isIosDevice } from './platform';
 
 /** The browser's install offer. Not in TypeScript's built-in types, so described here. */
 interface InstallOffer extends Event {
@@ -58,7 +59,7 @@ export async function runInstall(): Promise<void> {
 /** A card that helps the student put Snacktic on their home screen. Shows nothing when it cannot help. */
 export function InstallCard() {
   const state = useSyncExternalStore(subscribe, snapshot, () => 'none');
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isIos = isIosDevice();
 
   if (state === 'installed') return null;
 
@@ -113,7 +114,7 @@ export function InstallCard() {
         </p>
       ) : (
         <p className="text-secondary text-small">
-          In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <strong>Install Snacktic</strong>.
+          In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <strong>Install Snacktic</strong>. In Safari on a Mac, choose <strong>File, then Add to Dock</strong>. Firefox cannot install web apps yet.
         </p>
       )}
     </Card>

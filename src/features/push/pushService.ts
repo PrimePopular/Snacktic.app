@@ -4,6 +4,7 @@
  * sent by Supabase Edge Functions, never by this app.
  */
 import { supabase } from '../../services/database';
+import { isIosDevice } from '../../pwa/platform';
 
 const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
@@ -26,7 +27,7 @@ export interface PushStatus {
 const ALL_ON: PushPrefs = { weather: true, prayer: true, games: true, products: true, general: true };
 
 function isIos(): boolean {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return isIosDevice();
 }
 
 function isInstalled(): boolean {

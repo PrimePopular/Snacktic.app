@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, navigate } from '../../core/router';
-import { cancelDuoMatch, duoClaimTimeout, duoMove, getDuoMatch } from '../../features/duo';
+import { canUseCodes, cancelDuoMatch, duoClaimTimeout, duoMove, getDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
 import { notifyPointsChanged } from '../../features/points';
 import { shareContent } from '../../features/feed/share';
@@ -27,6 +27,8 @@ export default function DuoMatchPage({ id }: { id: string }) {
   const [match, setMatch] = useState<DuoMatch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [codesOk, setCodesOk] = useState(false);
+  useEffect(() => { let alive = true; void canUseCodes().then((ok) => alive && setCodesOk(ok)); return () => { alive = false; }; }, []);
   const paid = useRef(false);
   const matchRef = useRef<DuoMatch | null>(null);
   matchRef.current = match;
@@ -96,11 +98,15 @@ export default function DuoMatchPage({ id }: { id: string }) {
         <Link to="/duo/game/crumb-four" className="duo-back">‹ Back</Link>
         <PtHost expression="think" text="Waiting for your friend. Let them scan this!" />
         <div className="duo-qr"><QrCode value={duoJoinLink(match.code ?? '')} label="QR code to join this match" /></div>
-        <p className="pt-small">No camera? They can type this code:</p>
-        <p className="duo-code" aria-label="Match code">{match.code}</p>
-        <Button onClick={() => void shareContent('Play Crumb Four with me on Snacktic', `Play Crumb Four with me on Snacktic. Open this link: ${duoJoinLink(match.code ?? '')} (or open Games, Play Together, and type ${match.code}).`)}>Send the link</Button>
+        {codesOk && (
+          <>
+            <p className="pt-small">Far away? They can type this code:</p>
+            <p className="duo-code" aria-label="Match code">{match.code}</p>
+            <Button onClick={() => void shareContent('Play Crumb Four with me on Snacktic', `Play Crumb Four with me on Snacktic. Open this link: ${duoJoinLink(match.code ?? '')} (or open Games, Play Together, and type ${match.code}).`)}>Send the link</Button>
+          </>
+        )}
         <Button variant="secondary" onClick={() => void cancelDuoMatch(id).then(() => navigate('/duo'))}>Cancel</Button>
-        <p className="pt-small">The code works for 3 minutes.</p>
+        <p className="pt-small">This QR works for 3 minutes.</p>
       </section>
     );
   }

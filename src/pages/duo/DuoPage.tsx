@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
-import { DUO_GAMES, getMyActiveDuoMatch, joinDuoMatch } from '../../features/duo';
+import { canUseCodes, DUO_GAMES, getMyActiveDuoMatch, joinDuoMatch } from '../../features/duo';
 import type { DuoMatch } from '../../features/duo';
 import { Button, EmptyState, TextField } from '../../shared/components';
 import { PtHost } from './PtHost';
@@ -12,6 +12,7 @@ export default function DuoPage() {
   const { profile } = useAuth();
   const [active, setActive] = useState<DuoMatch | null>(null);
   const [code, setCode] = useState('');
+  const [codesOk, setCodesOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const signedIn = Boolean(profile);
@@ -20,6 +21,7 @@ export default function DuoPage() {
     if (!signedIn) return;
     let alive = true;
     void getMyActiveDuoMatch().then((m) => alive && setActive(m));
+    void canUseCodes().then((ok) => alive && setCodesOk(ok));
     return () => { alive = false; };
   }, [signedIn]);
 
@@ -67,13 +69,17 @@ export default function DuoPage() {
           </li>
         ))}
       </ul>
-      <details className="pt-more">
-        <summary>Got a code from a friend?</summary>
-        <div className="pt-code">
-          <TextField label="Their 6-digit code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-          <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
-        </div>
-      </details>
+      {codesOk ? (
+        <details className="pt-more">
+          <summary>Got a code from a friend?</summary>
+          <div className="pt-code">
+            <TextField label="Their 6-digit code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+            <Button disabled={busy || code.length !== 6} onClick={() => void join()}>Join</Button>
+          </div>
+        </details>
+      ) : (
+        <p className="pt-small">Playing with a friend? Pick a game, then let them scan your QR code. Typing a code unlocks with a special badge.</p>
+      )}
       {error && <p role="alert" className="pt-error">{error}</p>}
       <details className="pt-more">
         <summary>The rules</summary>

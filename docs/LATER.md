@@ -67,3 +67,6 @@ Goal: make two-player games a reason to meet in person. By default a match can o
 - Helper badge: post announcements and billboards only (no rewards or other admin pages). Admin transfer: old holder loses access only after the new holder accepts.
 - Video ads: first = YouTube link embed pasted by owner. Later = Cloudflare R2 uploads (10 GB free, no egress fee), 15 s / ~10 MB limit, owner approves. Not Supabase storage (1 GB).
 - Server-side per-user interest profile (currently device-only).
+
+## Next (owner's order): daily per-person behaviour summaries
+Each phone sends one small summary a day (counts only); server keeps a profile per person (interests, time per section, reward types liked, notification response), downloadable monthly group report. Personalise feed/rewards/ads from it, plus average profile for new users and occasional random picks. Needs a line in Terms/Privacy that usage is collected, and the profile must be deleted with the account. Separate from "analysis" (what was clicked/viewed/played).

@@ -692,3 +692,9 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - SQL 064: badge types with abilities, limits (serial numbers, server-enforced), claim, pass on (receiver must accept, 100-day lock before it can move again), owner take-back for badges marked reclaimable, activity log, `has_ability()` for server checks. Admin badge = admin access, Helper badge = content editor access (Billboards and Events); existing admins/editors receive their badge automatically. Seeds: Admin, Helper, Ambassador (10), Playmate.
 - App: pop-up to claim a badge, "My special badges" on Profile (abilities in plain words, pass on, accept/decline), admin "Special badges" page (types, give by email, take back, who holds what, activity).
 - Not yet wired: Playmate auto-award (20 different QR matches) and hiding the typed code for non-holders; Helper announcements access (editor role still sees Billboards and Events only).
+
+## Update 105 — badges finished (SQL 065)
+- A badge not claimed within 3 days is withdrawn (goes back to the owner, logged). Can be given by email or username; offered badges also show in Profile with a Claim button.
+- Play Together: joining by scanning the QR is the normal way; typing a code needs the Playmate ability (`can_use_codes`). Playing 20 different people by QR offers the Playmate badge automatically.
+- Helper (content editor) can also manage Announcements.
+- `robots.txt` asks AI/scraper bots to stay out (but lets them read `llms.txt`); `llms.txt` is a short description for AI assistants. Real blocking needs Cloudflare's "Block AI bots" switch.

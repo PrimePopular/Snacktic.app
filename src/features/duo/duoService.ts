@@ -49,7 +49,13 @@ export const DUO_GAMES: DuoGameInfo[] = [
 ];
 
 export const createDuoMatch = () => call('duo_create');
-export const joinDuoMatch = (code: string) => call('duo_join', { p_code: code.trim() });
+/** `via` is 'qr' when the code came from scanning a friend's QR, and 'code' when it was typed (typing needs the Playmate badge). */
+export const joinDuoMatch = (code: string, via: 'qr' | 'code' = 'code') => call('duo_join', { p_code: code.trim(), p_via: via });
+/** Can this person type a code to join? Only badge holders can; everyone else scans. */
+export async function canUseCodes(): Promise<boolean> {
+  const { data, error } = await client().rpc('can_use_codes');
+  return !error && data === true;
+}
 export const getDuoMatch = (id: string) => call('duo_get', { p_id: id });
 export const duoMove = (id: string, column: number) => call('duo_move', { p_id: id, p_col: column });
 export const duoClaimTimeout = (id: string) => call('duo_claim_timeout', { p_id: id });

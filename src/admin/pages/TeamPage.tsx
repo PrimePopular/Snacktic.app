@@ -71,7 +71,7 @@ export function TeamPage() {
       } else {
         setMessage({
           kind: 'ok',
-          text: role === 'admin' ? `${data} is now a helper admin.` : role === 'editor' ? `${data} is now a content editor (Billboards and Events only).` : `${data} no longer has admin access.`,
+          text: role === 'admin' ? `${data} is now a helper admin.` : role === 'editor' ? `${data} is now a content editor (Billboards, Events and Announcements only).` : `${data} no longer has admin access.`,
         });
         if (role !== 'student') setEmail('');
         await load();
@@ -97,7 +97,7 @@ export function TeamPage() {
       <div>
         <h1 id="team-heading">Team</h1>
         <p className="text-secondary">
-          Helper admins can manage content such as announcements, events and Billboards. Content editors can manage only Billboards and Events. Neither can see students or change points.
+          Helper admins can manage content such as announcements, events and Billboards. Content editors can manage only Billboards, Events and Announcements. Neither can see students or change points.
         </p>
       </div>
 

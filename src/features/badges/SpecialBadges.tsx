@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../authentication';
 import { Medal } from '../gallery';
 import { Button, Card, TextField } from '../../shared/components';
-import { abilityLabel, cancelBadgeTransfer, getMySpecialBadges, respondBadgeTransfer, transferSpecialBadge } from './badgeService';
+import { abilityLabel, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, respondBadgeTransfer, transferSpecialBadge } from './badgeService';
 import type { MySpecialBadges, SpecialBadge } from './badgeService';
 import './badges.css';
 
@@ -37,7 +37,8 @@ export function SpecialBadges() {
 
   if (!profile || !data) return null;
   const held = data.badges.filter((b) => b.status === 'active');
-  if (held.length === 0 && data.incoming.length === 0) return null;
+  const offered = data.badges.filter((b) => b.status === 'offered');
+  if (held.length === 0 && data.incoming.length === 0 && offered.length === 0) return null;
 
   function locked(b: SpecialBadge): string | null {
     return b.lockedUntil && Date.parse(b.lockedUntil) > Date.now() ? dateFormat.format(new Date(b.lockedUntil)) : null;
@@ -55,6 +56,18 @@ export function SpecialBadges() {
             <div className="special-badge__actions">
               <Button disabled={busy} onClick={() => void run(() => respondBadgeTransfer(t.id, true), 'The badge is yours now.')}>Accept</Button>
               <Button variant="secondary" disabled={busy} onClick={() => void run(() => respondBadgeTransfer(t.id, false), 'You said no thanks.')}>No thanks</Button>
+            </div>
+          </div>
+        </div>
+      ))}
+      {offered.map((b) => (
+        <div key={b.id} className="special-badge special-badge--incoming">
+          <Medal emoji={b.emoji} color={b.color} seed={b.slug} size={48} label={b.name} />
+          <div className="special-badge__body">
+            <strong>You were given the {b.name} badge</strong>
+            <p className="text-secondary text-small">Claim it{b.expiresAt ? ` before ${dateFormat.format(new Date(b.expiresAt))}` : ' within 3 days'}, or it goes back.</p>
+            <div className="special-badge__actions">
+              <Button disabled={busy} onClick={() => void run(() => claimSpecialBadge(b.id), 'The badge is yours.')}>Claim badge</Button>
             </div>
           </div>
         </div>

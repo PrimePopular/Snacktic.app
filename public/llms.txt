@@ -1,0 +1,19 @@
+# Snacktic
+
+> Snacktic is a campus app (installable web app) for students in Enugu, Nigeria. It brings campus life into one place: events, places to visit, shops, news, a rewards store, games, and ways to meet people.
+
+This short note is the only part of the site meant for AI assistants and agents. The app itself, its code and its content are private and are not offered for copying or training.
+
+## What students can do
+- Discover: campus events, places to visit, shops, news and announcements.
+- Billboards: posts from Snacktic and its partners that students can like and comment on.
+- Games and Play Together: quick games, a game gallery with collectible badges, and two-player games played in person.
+- Rewards: earn Crumb Points by taking part, then spend them on rewards and discounts from campus vendors.
+- Special badges: rare badges that carry abilities, earned or given by the Snacktic team.
+- Anonymous nights: a moderated space for anonymous posts.
+
+## Look and feel
+Warm and friendly. Strawberry-rose, lime and orange on cream or chocolate, with a cookie-loving mascot, rounded cards, and soft circles on banners.
+
+## Contact
+Questions about Snacktic should go to the Snacktic team through the app.

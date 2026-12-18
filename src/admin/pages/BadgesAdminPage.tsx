@@ -62,7 +62,7 @@ export function BadgesAdminPage() {
       <div>
         <h1 id="badges-heading">Special badges</h1>
         <p className="text-secondary">
-          A badge carries abilities. Give one to a person by email and it pops up on their phone to claim. Admin and Helper badges give the matching admin access.
+          A badge carries abilities. Give one to a person by email or username and it pops up on their phone to claim. If they do not claim it in 3 days, it goes back to you. Admin and Helper badges give the matching admin access.
           Badges can be passed on (with a lock before they can move again); only you can take back the ones marked takeback.
         </p>
       </div>
@@ -77,7 +77,7 @@ export function BadgesAdminPage() {
               {types.filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.name}{t.maxSupply ? ` (${t.held}/${t.maxSupply})` : ''}</option>)}
             </select>
           </label>
-          <TextField label="Their email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+          <TextField label="Their email or username" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
           <Button disabled={busy || !giveType || !email.trim()} onClick={() => void run(async () => { const n = await grantBadge(giveType, email.trim()); setEmail(''); setMessage({ ok: true, text: `Offered to ${n}. It pops up on their screen to claim.` }); }, '')}>Give badge</Button>
         </div>
       </Card>
@@ -141,7 +141,7 @@ export function BadgesAdminPage() {
         <ul className="badges-admin__list">
           {holders.map((h) => (
             <li key={h.id}>
-              <span>{h.emoji} <strong>{h.badge}</strong> #{h.serial} — {h.user} <span className="text-secondary">({h.status === 'offered' ? 'waiting to claim' : 'since ' + dateFormat.format(new Date(h.since))}{h.lockedUntil && Date.parse(h.lockedUntil) > Date.now() ? ', locked' : ''})</span></span>
+              <span>{h.emoji} <strong>{h.badge}</strong> #{h.serial} — {h.user} <span className="text-secondary">({h.status === 'offered' ? 'waiting to claim until ' + (h.expiresAt ? dateFormat.format(new Date(h.expiresAt)) : '') : 'since ' + dateFormat.format(new Date(h.since))}{h.lockedUntil && Date.parse(h.lockedUntil) > Date.now() ? ', locked' : ''})</span></span>
               {h.reclaimable && <Button variant="secondary" disabled={busy} onClick={() => { if (window.confirm(`Take the ${h.badge} badge back from ${h.user}?`)) void run(() => reclaimBadge(h.id), 'Taken back.'); }}>Take back</Button>}
             </li>
           ))}

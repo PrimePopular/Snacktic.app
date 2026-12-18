@@ -15,7 +15,7 @@ export default function DuoJoinPage({ code }: { code: string }) {
   useEffect(() => {
     if (!signedIn || tried.current) return;
     tried.current = true;
-    joinDuoMatch(code)
+    joinDuoMatch(code, 'qr')
       .then((m) => navigate(`/duo/${m.id}`))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Could not join that match.'));
   }, [signedIn, code]);

@@ -47,6 +47,7 @@ export function BadgeOffer() {
             <ul className="special-badge__abilities">{offer.abilities.map((a) => <li key={a}>{abilityLabel(a)}</li>)}</ul>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
+          <p className="text-secondary text-small">Claim it within 3 days, or it goes back.</p>
           <Button onClick={() => void claim()} disabled={busy}>Claim badge</Button>
           <Button variant="secondary" onClick={() => setOffer(null)}>Later</Button>
         </div>

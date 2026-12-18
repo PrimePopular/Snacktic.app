@@ -15,6 +15,7 @@ export interface SpecialBadge {
   limited: boolean;
   maxSupply: number | null;
   pendingTo: string | null;
+  expiresAt: string | null;
 }
 export interface IncomingTransfer { id: string; badge: string; emoji: string; color: string; slug: string; serial: number; from: string }
 export interface MySpecialBadges { badges: SpecialBadge[]; incoming: IncomingTransfer[] }
@@ -23,7 +24,7 @@ export interface BadgeType {
   id: string; slug: string; name: string; description: string; emoji: string; color: string; grantsRole: 'admin' | 'editor' | null;
   abilities: string[]; maxSupply: number | null; transferable: boolean; reclaimable: boolean; lockDays: number; requirementNote: string; active: boolean; held: number;
 }
-export interface BadgeHolder { id: string; typeId: string; badge: string; emoji: string; user: string; serial: number; status: string; since: string; lockedUntil: string | null; reclaimable: boolean }
+export interface BadgeHolder { id: string; typeId: string; badge: string; emoji: string; user: string; serial: number; status: string; since: string; lockedUntil: string | null; reclaimable: boolean; expiresAt: string | null }
 export interface BadgeActivityRow { at: string; user: string | null; badge: string | null; ability: string; note: string }
 
 /** What each ability lets a badge holder do, in plain words. Shown to the holder and to the owner. */

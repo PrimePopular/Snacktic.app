@@ -121,8 +121,8 @@ function Dashboard({ role }: { role: Role }) {
   const owner = isOwnerRole(role);
   const editor = isEditorRole(role);
   // A content editor sees only Billboards and Events. Admins see Content. The owner sees everything.
-  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' : owner || !s.ownerOnly));
-  const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'billboards' : 'announcements');
+  const available = sections.filter((s) => (editor ? s.id === 'billboards' || s.id === 'events' || s.id === 'announcements' : owner || !s.ownerOnly));
+  const [tab, setTab] = useState<Tab>(owner ? 'students' : editor ? 'announcements' : 'announcements');
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<Section['group'] | null>(null);
   useOverscrollSpring('.admin-main');

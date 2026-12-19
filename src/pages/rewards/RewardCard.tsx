@@ -1,4 +1,4 @@
-import { isDiscountLive, isOfferLive, priceOf } from '../../features/bonus';
+import { isDiscountLive, isEarlyOnly, isOfferLive, priceOf } from '../../features/bonus';
 import { CardArt } from '../../features/feed';
 import { productTypeLabels } from '../../features/points';
 import type { Reward } from '../../features/points';
@@ -76,7 +76,7 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
           {price.toLocaleString()} pts
           {(bonus || discount !== null) && <span className="reward-card__was">{reward.costPoints.toLocaleString()}</span>}
         </span>
-        {soldOut ? <span className="reward-card__tag">Sold out</span> : bonus ? <span className="reward-card__tag reward-card__tag--bonus">Bonus</span> : discount !== null ? <span className="reward-card__tag reward-card__tag--bonus">{discount}% off</span> : reward.kind === 'digital' && <span className="reward-card__tag">{productTypeLabels[reward.productType]}</span>}
+        {soldOut ? <span className="reward-card__tag">Sold out</span> : bonus ? <span className="reward-card__tag reward-card__tag--bonus">Bonus</span> : discount !== null ? <span className="reward-card__tag reward-card__tag--bonus">{isEarlyOnly(reward) ? `Early Bird ${discount}% off` : `${discount}% off`}</span> : reward.kind === 'digital' && <span className="reward-card__tag">{productTypeLabels[reward.productType]}</span>}
       </div>
       <div className="reward-card__body">
         <h3>{reward.name}</h3>

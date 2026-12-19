@@ -12,6 +12,7 @@ import { useAuth } from '../authentication';
 import { syncNewsLike } from './newsService';
 import { newsTopic } from './topics';
 import './news.css';
+import { trackOpen } from '../badges/badgeService';
 
 const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -59,6 +60,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
   function openSource(e: MouseEvent<HTMLElement>) {
     if (!link || (e.target as HTMLElement).closest('a, button, iframe')) return;
     recordTopic(topic, 2);
+    trackOpen('news', item.id);
     window.open(link, '_blank', 'noopener,noreferrer');
   }
 

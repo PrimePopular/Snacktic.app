@@ -1,4 +1,5 @@
 import { supabase } from '../../services/database';
+import { setEarlyAccess } from '../bonus/bonus';
 
 export interface SpecialBadge {
   id: string;
@@ -50,6 +51,7 @@ export async function getMySpecialBadges(): Promise<MySpecialBadges> {
   if (!supabase) return { badges: [], incoming: [] };
   try {
     const out = await call<MySpecialBadges | null>('my_special_badges');
+    applyBadgeAbilities(out?.badges ?? []);
     return out ?? { badges: [], incoming: [] };
   } catch {
     // Until supabase/064 has been run there is nothing to show.
@@ -87,4 +89,27 @@ export function perksOf(b: { grantsRole: 'admin' | 'editor' | null; abilities: s
     if (!list.includes(text)) list.push(text);
   }
   return list;
+}
+
+/** Tell the app whether this person holds a badge with early access to discounts. Called whenever badges load. */
+export function applyBadgeAbilities(badges: SpecialBadge[]): void {
+  setEarlyAccess(badges.some((b) => b.status === 'active' && b.abilities.includes('early_discounts')));
+}
+
+const SEEN_KEY = 'snacktic.opened';
+/**
+ * The first person ever to open something earns the Early Bird badge. A phone reports each thing only once, so this costs almost
+ * nothing; the server decides who was first (and ignores admins and second accounts on one phone).
+ */
+export function trackOpen(kind: 'event' | 'place' | 'shop' | 'news' | 'reward' | 'billboard' | 'game', id: string): void {
+  if (!supabase || !id) return;
+  const key = `${kind}:${id}`;
+  try {
+    const seen: string[] = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[];
+    if (seen.includes(key)) return;
+    localStorage.setItem(SEEN_KEY, JSON.stringify([key, ...seen].slice(0, 400)));
+  } catch {
+    /* storage unavailable: report anyway, the server only keeps the first */
+  }
+  void supabase.rpc('record_open', { p_kind: kind, p_item: id }).then(() => announceBadgesChanged(), () => undefined);
 }

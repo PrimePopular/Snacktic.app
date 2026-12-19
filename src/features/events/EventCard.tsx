@@ -5,6 +5,7 @@ import type { DetailLink } from '../feed';
 import { googleMapsUrl, linkLabel, phoneHref, safeLink } from '../../shared/url';
 import { getRewardSettings } from '../points';
 import { recordInterest } from '../recommendations';
+import { trackOpen } from '../badges/badgeService';
 import { beginEventOpen, claimEventPoints, eventImageUrl, eventRewarded, rememberEventRewarded } from './eventsService';
 import type { EventCategory, EventItem } from './events.types';
 import { trackPageX } from '../page-x/pageXService';
@@ -112,6 +113,7 @@ export function EventCard({ event, category }: EventCardProps) {
         onShare={() => void actions.share()}
         onOpen={() => {
           recordInterest(event.categoryId, 2);
+          trackOpen('event', event.id);
           setOpen(true);
         }}
       />

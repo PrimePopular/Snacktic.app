@@ -1,5 +1,6 @@
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { endsText, isDiscountLive, isOfferLive, priceOf } from '../../features/bonus';
+import { trackOpen } from '../../features/badges/badgeService';
 import { CardArt } from '../../features/feed';
 import { productTypeLabels, useRewardView } from '../../features/points';
 import type { Reward } from '../../features/points';
@@ -27,6 +28,8 @@ export interface RewardDetailsProps {
 export function RewardDetails({ reward, balance, ownedUrl, suspended, eligible, claimed, onClose, onGet }: RewardDetailsProps) {
   const titleId = useId();
   useRewardView(reward ? reward.id : null);
+  const rewardId = reward ? reward.id : null;
+  useEffect(() => { if (rewardId) trackOpen('reward', rewardId); }, [rewardId]);
 
   return (
     <Modal open={reward !== null} onClose={onClose} labelledBy={titleId} grow>

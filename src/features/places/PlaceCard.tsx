@@ -5,6 +5,7 @@ import { pictureUrl } from '../../services/pictures';
 import { googleMapsUrl, linkLabel, phoneHref, safeLink } from '../../shared/url';
 import type { EventCategory } from '../events';
 import { recordInterest } from '../recommendations';
+import { trackOpen } from '../badges/badgeService';
 import type { Place } from './places.types';
 
 const PLACE_TAG: ContentTag = { kind: 'place', label: 'PLACES TO VISIT' };
@@ -51,6 +52,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
         onOpen={() => {
+          trackOpen('place', place.id);
           recordInterest(place.categoryId, 2);
           setOpen(true);
         }}

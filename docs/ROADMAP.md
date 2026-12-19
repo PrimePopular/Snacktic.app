@@ -727,3 +727,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 ## Update 112 — Founder badge (SQL 070)
 - Badge names/ids are cleaned automatically (spaces, capitals, symbols no longer break the slug check); the id is filled in from the name.
 - One-of-one Founder badge (👑, cannot be passed on or taken back) created and given to the owner account.
+
+## Update 113 — Early Bird (SQL 071)
+- First person ever to open an event, place, shop, story or reward is offered the Early Bird badge (once per person; admins/editors/owner and second accounts on the same phone never earn it). A phone reports each item once.
+- Early Bird holders see/buy discounted rewards 48 hours before the discount's start date; their card says "Early Bird 20% off". Schedule discounts with a start date in the rewards admin to use it.
+- Not tracked yet: billboards and games (to add).

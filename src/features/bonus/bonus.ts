@@ -7,10 +7,23 @@ export function isOfferLive(reward: Reward, now = Date.now()): boolean {
   return reward.stock === null || reward.stock > 0;
 }
 
+/** Early Bird holders see discounts this many hours before they open to everyone (the server uses the same 48). */
+export const EARLY_HOURS = 48;
+let earlyAccess = false;
+export function setEarlyAccess(on: boolean): void {
+  earlyAccess = on;
+}
+
+/** Is a discount showing for this person only because they hold the Early Bird badge (it has not opened to everyone yet)? */
+export function isEarlyOnly(reward: Reward, now = Date.now()): boolean {
+  return earlyAccess && !reward.isBonus && reward.discountPercent !== null && Boolean(reward.discountStartsAt) && new Date(reward.discountStartsAt as string).getTime() > now && isDiscountLive(reward, now);
+}
+
 /** Is an ordinary percentage discount running right now (inside its dates)? */
 export function isDiscountLive(reward: Reward, now = Date.now()): boolean {
   if (reward.isBonus || reward.discountPercent === null) return false;
-  if (reward.discountStartsAt && new Date(reward.discountStartsAt).getTime() > now) return false;
+  const head = earlyAccess ? EARLY_HOURS * 3_600_000 : 0;
+  if (reward.discountStartsAt && new Date(reward.discountStartsAt).getTime() - head > now) return false;
   if (reward.discountEndsAt && new Date(reward.discountEndsAt).getTime() <= now) return false;
   return true;
 }

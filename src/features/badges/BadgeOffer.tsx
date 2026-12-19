@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useAuth } from '../authentication';
 import { Medal } from '../gallery';
 import { Button, Modal } from '../../shared/components';
-import { announceBadgesChanged, claimSpecialBadge, getMySpecialBadges, perksOf } from './badgeService';
+import { announceBadgesChanged, BADGES_CHANGED, claimSpecialBadge, getMySpecialBadges, perksOf } from './badgeService';
 import type { SpecialBadge } from './badgeService';
 import './badges.css';
 
@@ -18,8 +18,10 @@ export function BadgeOffer() {
   useEffect(() => {
     if (!userId) return;
     let alive = true;
-    void getMySpecialBadges().then((d) => { if (alive) setOffer(d.badges.find((b) => b.status === 'offered') ?? null); });
-    return () => { alive = false; };
+    const load = () => { void getMySpecialBadges().then((d) => { if (alive) setOffer((cur) => cur ?? d.badges.find((b) => b.status === 'offered') ?? null); }); };
+    load();
+    window.addEventListener(BADGES_CHANGED, load);
+    return () => { alive = false; window.removeEventListener(BADGES_CHANGED, load); };
   }, [userId]);
 
   async function claim() {

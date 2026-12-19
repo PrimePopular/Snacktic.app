@@ -723,3 +723,7 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 ## Update 111 — hidden owner (SQL 069)
 - `profiles.hidden`: the owner's account is hidden by default; hidden accounts are left out of the team list admins can see ("The team" tab for admins) and the Find a Friend leaderboard. Emails are shown only to the owner (Students, Team) — except order/redemption details an admin needs to deliver, so order with a front account.
 - Plan (not built): a "master admin" front account with most owner powers; simplest route is giving that front account the owner role (is_owner() is role-based) while the real account stays hidden.
+
+## Update 112 — Founder badge (SQL 070)
+- Badge names/ids are cleaned automatically (spaces, capitals, symbols no longer break the slug check); the id is filled in from the name.
+- One-of-one Founder badge (👑, cannot be passed on or taken back) created and given to the owner account.

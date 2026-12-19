@@ -103,8 +103,8 @@ export function BadgesAdminPage() {
         <Card>
           <h2>{draft.slug && types.some((t) => t.slug === draft.slug) ? 'Edit badge' : 'New badge'}</h2>
           <div className="badges-admin__form">
-            <TextField label="Short id (letters, numbers, dashes)" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value })} />
-            <TextField label="Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <TextField label="Short id (made from the name)" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') })} />
+            <TextField label="Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value, slug: types.some((t) => t.slug === draft.slug) ? draft.slug : e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') })} />
             <TextField label="What it is (people see this)" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
             <TextField label="Symbol" value={draft.emoji} onChange={(e) => setDraft({ ...draft, emoji: e.target.value })} />
             <TextField label="Colour (like #f28c28)" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} />

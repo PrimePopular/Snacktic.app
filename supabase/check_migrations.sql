@@ -59,4 +59,5 @@ select
   to_regprocedure('public.badge_offer(uuid, uuid)') is not null as "066 Team roles are badges",
   exists (select 1 from pg_proc where proname = 'my_special_badges' and prosrc like '%grantsRole%') as "067 Badge details",
   exists (select 1 from public.app_settings where key = 'playmate_threshold') as "068 Playmate threshold",
-  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'hidden') as "069 Hidden owner, team list";
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'hidden') as "069 Hidden owner, team list",
+  exists (select 1 from public.badge_types where slug = 'founder') as "070 Founder badge";

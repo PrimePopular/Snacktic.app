@@ -81,3 +81,13 @@ First person ever to open a given thing (event, place, post, reward, game...) ea
 
 ## Owner privacy (111 chat)
 Other places that show usernames and might need `not hidden`: billboard likes/comments, Anonymous (pen names already), duo opponent names, rewards orders (emails). Master admin: front account with owner role; real account hidden. Owner badge idea: a one-of-one "Founder" badge (hidden from lists) — owner wants to hold badges too.
+
+## Added in update 114 (owner ideas, December)
+- **Holiday gift tree**: before Christmas/Easter/birthdays a person opens a "tree" (or egg basket) link; friends leave a wrapped gift (choose box shape, material, stripes, colour, ribbon) with a message, name optional/anonymous, opens only on the day. Notification a week before each holiday; sharing on status recruits people; maybe points/rewards as gifts. Keep it sweet and simple.
+- **Gamer badge**: play 30 different games.
+- **Streak badge (epic)**: 100 days in a row. Alerts admins (not admins' own); admin gives a free reward or picks from a list.
+- **Inviter badges** (hidden, 3 tiers: bronze 100, silver 500, gold/platinum 1000 invites via QR) with bonus points (1000 / 5000 / 10000).
+- **Very long games** (levels 1–500, revealed gradually) for points and ads.
+- Billboard circle icon glitches (circle↔square) when scrolling past at the bottom of Home.
+- Page X icon still weak.
+- Early Bird for billboards: not tracked (cannot tell who "opened" one).

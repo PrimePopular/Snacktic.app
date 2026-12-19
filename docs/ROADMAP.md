@@ -732,3 +732,7 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - First person ever to open an event, place, shop, story or reward is offered the Early Bird badge (once per person; admins/editors/owner and second accounts on the same phone never earn it). A phone reports each item once.
 - Early Bird holders see/buy discounted rewards 48 hours before the discount's start date; their card says "Early Bird 20% off". Schedule discounts with a start date in the rewards admin to use it.
 - Not tracked yet: billboards and games (to add).
+
+## Update 114 — Early Bird for games
+- Opening any game (arcade or gallery) now counts for Early Bird, once per phone per game. No SQL needed (071 already accepts `game`).
+- Plain-words label for the `early_discounts` ability.

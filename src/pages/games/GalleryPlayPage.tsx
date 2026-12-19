@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { trackOpen } from '../../features/badges/badgeService';
 import { navigate } from '../../core/router';
 import { useAuth } from '../../features/authentication';
 import { listGalleryGames, Medal, reportGalleryLevel } from '../../features/gallery';
@@ -20,6 +21,8 @@ export default function GalleryPlayPage({ id }: { id: string }) {
     void listGalleryGames().then((all) => alive && setGame(all.find((g) => g.id === id) ?? null));
     return () => { alive = false; };
   }, [id, user?.id]);
+
+  useEffect(() => { trackOpen('game', id); }, [id]);
 
   if (game === undefined) return <Loading label="Opening your game" />;
   if (game === null) return <EmptyState title="That game isn't available" action={<Button to="/gallery">Back to the gallery</Button>}>It may have been switched off.</EmptyState>;

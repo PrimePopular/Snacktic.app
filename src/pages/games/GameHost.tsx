@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { navigate } from '../../core/router';
 import { AdSlot } from '../../features/ads';
 import { useAuth } from '../../features/authentication';
+import { trackOpen } from '../../features/badges/badgeService';
 import { RetryPicker } from '../../games/shared/RetryPicker';
 import { recordSpeedWin, submitGameResult } from '../../features/points';
 import type { AwardOutcome } from '../../features/points';
@@ -82,6 +83,9 @@ export function GameHost({ id }: { id: string }) {
   const [start, setStart] = useState<GameProps['start']>(undefined);
   const [problem, setProblem] = useState<string | null>(null);
   const [speedPoints, setSpeedPoints] = useState(0);
+
+  // First person to play a game earns the Early Bird badge (the server decides; once per phone per game).
+  useEffect(() => { trackOpen('game', id); }, [id]);
 
   const isDaily = Boolean(result && game?.modes?.find((m) => m.id === result.mode)?.dailyChallenge);
   // A single-mode game leaves `mode` out, so fall back to the same 'default' the points service uses.

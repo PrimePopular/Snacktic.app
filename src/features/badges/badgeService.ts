@@ -33,6 +33,7 @@ export interface BadgeActivityRow { at: string; user: string | null; badge: stri
 export const ABILITY_LABELS: Record<string, string> = {
   post_announcements: 'Post announcements',
   post_billboards: 'Post billboards',
+  early_discounts: 'See reward discounts 2 days before everyone else',
   remote_play: 'Share a code to play Play Together from far away',
 };
 export const abilityLabel = (a: string) => ABILITY_LABELS[a] ?? a;

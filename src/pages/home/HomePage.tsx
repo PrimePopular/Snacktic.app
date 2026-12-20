@@ -14,7 +14,7 @@ import { EventCard, listCategories, listUpcomingEvents } from '../../features/ev
 import type { EventCategory, EventItem } from '../../features/events';
 import { listLivePlaces, PlaceCard } from '../../features/places';
 import type { Place } from '../../features/places';
-import { getAffinities, getTopicAffinities, rankForHome } from '../../features/recommendations';
+import { getAffinities, getTopicAffinities, loadInterestSeed, rankForHome } from '../../features/recommendations';
 import { isFullCard, listNews, NewsCard, NewsUpdate, pairUp, rankNews } from '../../features/news';
 import { FeaturedRewards } from './FeaturedRewards';
 import type { NewsItem } from '../../features/news';
@@ -173,6 +173,8 @@ export default function HomePage() {
         listNews(40).catch(() => [] as NewsItem[]),
         listCategories('event'),
         listCategories('place'),
+        // Starting point from the server profile (never blocks the feed).
+        loadInterestSeed(),
       ]);
       setState({
         kind: 'ready',

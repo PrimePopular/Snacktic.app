@@ -744,3 +744,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - Notification taps counted (service worker v7).
 - Privacy notice now says usage is collected.
 - Still to do: use the profile to personalise feed/rewards/ads; ad audience (general / students / vendors).
+
+## Update 116 — Personalised feed from the server profile
+- A new phone or new account now starts from the person's own server profile (their interest categories), or, if none yet, the average of everyone (gentle weights). Once the phone has learned its own interests it takes over. Guests keep the plain order. Every 4th card is still a deliberate surprise.
+- No SQL (uses 072).
+- Ads and rewards matched to profile come with the vendor update (ads need audience/categories first).

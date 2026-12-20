@@ -1,4 +1,4 @@
-export { getAffinities, recordInterest } from './interests';
+export { getAffinities, loadInterestSeed, recordInterest } from './interests';
 export { rankForHome } from './rank';
 export type { Rankable } from './rank';
 export { isSaved, readSavedNews, rememberSavedNews, savedKey, savedKeys, toggleSaved } from './saved';

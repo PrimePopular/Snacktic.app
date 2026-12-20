@@ -4,6 +4,8 @@
  * that kind of event. Old interest fades with a half-life of two weeks, so the feed follows
  * changing tastes. Owned by the Home developer.
  */
+import { noteInterest } from '../behaviour/collector';
+
 const KEY = 'snacktic.interests';
 export const HALF_LIFE_DAYS = 14;
 const DAY_MS = 86_400_000;
@@ -41,6 +43,7 @@ export function decayed(entry: Entry, now: number): number {
 /** Adds interest in a category. Weights used: open details 2, tap a filter 1, tap a contact button 3. */
 export function recordInterest(categoryId: number | null, weight: number, now: number = Date.now()): void {
   if (categoryId === null) return;
+  noteInterest(`cat:${categoryId}`);
   const data = read();
   const key = String(categoryId);
   const previous = data[key] ? decayed(data[key], now) : 0;

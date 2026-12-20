@@ -736,3 +736,11 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 ## Update 114 — Early Bird for games
 - Opening any game (arcade or gallery) now counts for Early Bird, once per phone per game. No SQL needed (071 already accepts `game`).
 - Plain-words label for the `early_discounts` ability.
+
+## Update 115 — Behaviour profiles (SQL 072)
+- Each signed-in phone keeps counts (seconds per section, things opened by kind, games, interest tags, notification taps) and sends ONE summary per finished day (`submit_behaviour`, counted once per day, never for the hidden owner).
+- Server keeps a short profile per person (`behaviour_profiles`, audience student/vendor ready), deleted with the account; `my_behaviour_profile`, `behaviour_average` (for new people) and `delete_my_behaviour` exist for the personalised feed (next step).
+- Owner tab "How people use it": group totals, "N people did this", CSV download. No names.
+- Notification taps counted (service worker v7).
+- Privacy notice now says usage is collected.
+- Still to do: use the profile to personalise feed/rewards/ads; ad audience (general / students / vendors).

@@ -1,5 +1,6 @@
 import { supabase } from '../../services/database';
 import { setEarlyAccess } from '../bonus/bonus';
+import { noteGame, noteOpen } from '../behaviour/collector';
 
 export interface SpecialBadge {
   id: string;
@@ -103,6 +104,8 @@ const SEEN_KEY = 'snacktic.opened';
  * nothing; the server decides who was first (and ignores admins and second accounts on one phone).
  */
 export function trackOpen(kind: 'event' | 'place' | 'shop' | 'news' | 'reward' | 'billboard' | 'game', id: string): void {
+  noteOpen(kind);
+  if (kind === 'game') noteGame(id);
   if (!supabase || !id) return;
   const key = `${kind}:${id}`;
   try {

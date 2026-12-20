@@ -280,3 +280,15 @@ html[data-theme='dark'] .admin-shell { --bg-page: #14101c; --border: #3a2f5c; }
 .admin-welcome { --color-chocolate: #35231f; --text-primary: #35231f; --text-secondary: #6b5448; --border: #e6d9c8; }
 .admin-welcome * { color: inherit; }
 .admin-welcome .btn--primary { color: #35231f; }
+
+/* How people use it (owner report) */
+.behaviour { display: grid; gap: var(--space-4, 16px); }
+.behaviour__ranges { display: flex; flex-wrap: wrap; gap: 8px; }
+.behaviour__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.behaviour__facts strong { display: block; font-size: 1.6rem; }
+.behaviour__facts span { color: var(--text-secondary); font-size: 0.85rem; }
+.behaviour__bars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.behaviour__bars li { display: grid; grid-template-columns: minmax(70px, 28%) 1fr; gap: 4px 10px; align-items: center; }
+.behaviour__track { height: 10px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; }
+.behaviour__track span { display: block; height: 100%; border-radius: 999px; background: var(--color-orange); }
+.behaviour__num { grid-column: 1 / -1; color: var(--text-secondary); font-size: 0.8rem; }

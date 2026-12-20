@@ -10,7 +10,7 @@
  *  - Pictures from storage are kept (up to a limit) so they load fast and use less data.
  *  - Changing VERSION below discards all saved files on the next visit.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `snacktic-shell-${VERSION}`;
 const RUNTIME = `snacktic-runtime-${VERSION}`;
 const IMAGES = `snacktic-images-${VERSION}`;
@@ -147,15 +147,18 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
   const target = new URL(`/#${link}`, self.location.origin).href;
+  // Tell the app a notification was tapped (counted in the daily summary). A cold start carries ?from=push instead.
+  const coldTarget = new URL(`/?from=push#${link}`, self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       for (const client of windows) {
         if ('focus' in client) {
+          client.postMessage({ type: 'snacktic-notif-tap' });
           client.navigate(target).catch(() => {});
           return client.focus();
         }
       }
-      return self.clients.openWindow(target);
+      return self.clients.openWindow(coldTarget);
     }),
   );
 });

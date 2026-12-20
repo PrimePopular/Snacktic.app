@@ -7,6 +7,7 @@ import { InviteClaimer } from '../features/invites';
 import InviteLandingPage from '../pages/invites/InviteLandingPage';
 import { SignupStrip } from '../features/authentication';
 import { BadgeOffer } from '../features/badges';
+import { BehaviourTracker } from '../features/behaviour';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
 import TreasurePage from '../pages/treasure/TreasurePage';
@@ -164,6 +165,7 @@ export default function App() {
       <PushPrompt />
       <Onboarding ready={!splash} />
       <BadgeOffer />
+      <BehaviourTracker />
       <FindFriendTag />
       <PageXLauncher />
       <main id="main-content" className="app-main" tabIndex={-1}>

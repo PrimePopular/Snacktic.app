@@ -23,6 +23,7 @@ export default function PrivacyPage() {
             <li>Invites: if you open a friend's Find a Friend invite link, we remember who invited you, so they can earn their points.</li>
             <li>Support and feedback: what you write when you report a problem or send an idea, an optional screenshot, your phone and browser type, and the app version. You can also send a report without an account.</li>
             <li>Ads: we count how many people see and tap each ad. These are plain totals. For a signed-in student we also note which ads they have already been paid for, so nobody is paid twice.</li>
+            <li>Usage is collected: once a day your phone sends a small summary of counts, such as which sections you used and for how long, what kinds of things you opened and which games you played. It never includes anything you type or any message. We use it to show you more of what you like. You can ask us to delete it, and it is deleted with your account.</li>
             <li>If you stay a guest: your game scores stay on your own device only.</li>
           </ul>
         </section>

@@ -62,4 +62,5 @@ select
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'hidden') as "069 Hidden owner, team list",
   exists (select 1 from public.badge_types where slug = 'founder') as "070 Founder badge",
   to_regclass('public.first_opens') is not null as "071 Early Bird",
-  to_regclass('public.behaviour_profiles') is not null as "072 Behaviour profiles";
+  to_regclass('public.behaviour_profiles') is not null as "072 Behaviour profiles",
+  to_regclass('public.vendors') is not null as "073 Vendors";

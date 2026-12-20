@@ -8,6 +8,7 @@ import InviteLandingPage from '../pages/invites/InviteLandingPage';
 import { SignupStrip } from '../features/authentication';
 import { BadgeOffer } from '../features/badges';
 import { BehaviourTracker } from '../features/behaviour';
+import { VendorApp } from '../vendor/VendorApp';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
 import TreasurePage from '../pages/treasure/TreasurePage';
@@ -123,6 +124,7 @@ function splashAlreadyShown(): boolean {
 export default function App() {
   const path = useRoutePath();
   usePendingResultsSync();
+  const auth = useAuth();
   useOverscrollSpring('.app-main');
   // The opening animation plays once each time the app is opened (not again while moving around).
   const [splash, setSplash] = useState(() => !splashAlreadyShown());
@@ -130,6 +132,16 @@ export default function App() {
   // The admin dashboard is its own app, separate from the student shell.
   if (path === '/admin' || path.startsWith('/admin/')) {
     return <AdminApp />;
+  }
+
+  // Vendors get their own screen, not the student app.
+  if (auth.status === 'signed-in' && auth.profile?.role === 'vendor') {
+    return (
+      <>
+        <BehaviourTracker />
+        <VendorApp />
+      </>
+    );
   }
 
   return (

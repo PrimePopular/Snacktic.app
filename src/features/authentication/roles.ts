@@ -16,5 +16,5 @@ export function isOwnerRole(role: Role): boolean {
 }
 
 export function roleLabel(role: Role): string {
-  return role === 'owner' ? 'Owner' : role === 'admin' ? 'Admin' : role === 'editor' ? 'Content editor' : 'Student';
+  return role === 'owner' ? 'Owner' : role === 'admin' ? 'Admin' : role === 'editor' ? 'Content editor' : role === 'vendor' ? 'Vendor' : 'Student';
 }

@@ -42,6 +42,7 @@ import { StudentsPage } from './pages/StudentsPage';
 import { TeamPage } from './pages/TeamPage';
 import { BadgesAdminPage } from './pages/BadgesAdminPage';
 import { BehaviourAdminPage } from './pages/BehaviourAdminPage';
+import { VendorsAdminPage } from './pages/VendorsAdminPage';
 import { AdminTeamViewPage } from './pages/AdminTeamViewPage';
 import './admin.css';
 
@@ -53,7 +54,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges' | 'teamview' | 'behaviour';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges' | 'teamview' | 'behaviour' | 'vendors';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -99,6 +100,7 @@ const sections: Section[] = [
   { id: 'teamview', label: 'The team', group: 'People', hint: 'See who else is an admin with you.' },
   { id: 'badges', label: 'Special badges', group: 'People', ownerOnly: true, hint: 'Badges that carry abilities: give, take back, and see what holders do.' },
   { id: 'behaviour', label: 'How people use it', group: 'People', ownerOnly: true, hint: 'Group totals from daily usage summaries: busiest sections, games, notifications. No names.' },
+  { id: 'vendors', label: 'Vendors', group: 'People', ownerOnly: true, hint: 'Make a vendor account and link their ads. Vendors see only their own ad numbers.' },
   { id: 'feedback', label: 'Feedback', group: 'People', hint: 'What students sent in: bugs, ideas and questions.' },
   { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
   { id: 'findfriend', label: 'Find a Friend', group: 'Games', ownerOnly: true, hint: 'Challenges where students scan each other to earn Friend Points.' },
@@ -196,6 +198,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'team' && owner && <TeamPage />}
       {tab === 'badges' && owner && <BadgesAdminPage />}
       {tab === 'behaviour' && owner && <BehaviourAdminPage />}
+      {tab === 'vendors' && owner && <VendorsAdminPage />}
       {tab === 'teamview' && !owner && <AdminTeamViewPage />}
       {tab === 'rewards' && <RewardsAdminPage />}
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}

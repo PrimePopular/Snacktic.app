@@ -749,3 +749,9 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - A new phone or new account now starts from the person's own server profile (their interest categories), or, if none yet, the average of everyone (gentle weights). Once the phone has learned its own interests it takes over. Guests keep the plain order. Every 4th card is still a deliberate surprise.
 - No SQL (uses 072).
 - Ads and rewards matched to profile come with the vendor update (ads need audience/categories first).
+
+## Update 117 — Vendor accounts, step 1 (SQL 073)
+- Owner tab "Vendors": make an existing account a vendor (team accounts refused), link/unlink ads, remove.
+- A vendor sees a separate screen (no student app): accepts the partnership terms once, then "My ads" with views, people reached, taps, tap rate and a daily chart for only their own ads. Never student identities or points.
+- Vendors also feed behaviour profiles as audience 'vendor'.
+- Next (step 2): vouchers with unique codes, WhatsApp message, vendor verify/redeem, vendor tour, reports with screenshots, ad audience (students / vendors / all).

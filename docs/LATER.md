@@ -91,3 +91,8 @@ Other places that show usernames and might need `not hidden`: billboard likes/co
 - Billboard circle icon glitches (circle↔square) when scrolling past at the bottom of Home.
 - Page X icon still weak.
 - Early Bird for billboards: not tracked (cannot tell who "opened" one).
+
+## Added in update 118 (owner ideas)
+- **School**: choose/type your school on your profile → unlocks a School badge → unlocks searching for people (see their profile: badges, last game played, recent activity only if they allow, online status; no following). Later a feed per school (do not mix with the party rule). The "web of friends" builds on this.
+- **Vendors see what's popular**: top events (most opened/liked), top games, top ads. Needs per-item open counts (count unique phones in `record_open`).
+- **Mascot animation**: one running-toward-camera-with-cookie clip arrives from the owner (white background; remove it, e.g. colour-key/flood fill, or the owner uses a background remover).

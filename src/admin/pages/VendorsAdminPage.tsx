@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listAllAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
-import { ownerMakeVendor, ownerRemoveVendor, ownerSetAdVendor, ownerVendors } from '../../features/vendors';
-import type { OwnerVendor } from '../../features/vendors';
+import { ownerMakeVendor, ownerOffers, ownerRemoveVendor, ownerSaveOffer, ownerSetAdVendor, ownerSetOfferActive, ownerVendors } from '../../features/vendors';
+import type { OwnerOffer, OwnerVendor } from '../../features/vendors';
 import { Button, Card, Loading, SelectField, TextField } from '../../shared/components';
 
 /** Owner only: turn an account into a vendor, and link ads to them. The vendor then sees only their own ad numbers. */
 export function VendorsAdminPage() {
   const [vendors, setVendors] = useState<OwnerVendor[] | null>(null);
   const [ads, setAds] = useState<Ad[]>([]);
+  const [offers, setOffers] = useState<OwnerOffer[]>([]);
+  const [draft, setDraft] = useState<{ vendor: string; title: string; details: string; discount: string; days: string; max: string } | null>(null);
   const [email, setEmail] = useState('');
   const [business, setBusiness] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -17,9 +19,10 @@ export function VendorsAdminPage() {
 
   const load = useCallback(async () => {
     try {
-      const [v, a] = await Promise.all([ownerVendors(), listAllAds()]);
+      const [v, a, o] = await Promise.all([ownerVendors(), listAllAds(), ownerOffers().catch(() => [] as OwnerOffer[])]);
       setVendors(v);
       setAds(a);
+      setOffers(o);
     } catch (e) {
       setVendors([]);
       setMessage(`${e instanceof Error ? e.message : 'Could not load vendors.'} Has supabase/073_vendors.sql been run?`);
@@ -70,6 +73,30 @@ export function VendorsAdminPage() {
               <option value="">Choose an ad…</option>
               {free.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
             </SelectField>
+          )}
+          <h3>Offers for students</h3>
+          {offers.filter((o) => o.vendorId === v.userId).map((o) => (
+            <p key={o.offerId} className="text-small">
+              <strong>{o.title}</strong>{o.discount ? ` · ${o.discount}` : ''} · {o.claimed} taken, {o.used} used{o.active ? '' : ' · paused'}{' '}
+              <Button variant="secondary" disabled={busy} onClick={() => void run(() => ownerSetOfferActive(o.offerId, !o.active), o.active ? 'Offer paused.' : 'Offer live again.')}>{o.active ? 'Pause' : 'Resume'}</Button>
+            </p>
+          ))}
+          {draft?.vendor === v.userId ? (
+            <div>
+              <TextField label="Offer title (for example: Any large pizza)" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <TextField label="Discount shown on the card (for example: 20% off)" value={draft.discount} onChange={(e) => setDraft({ ...draft, discount: e.target.value })} />
+              <TextField label="Details (optional)" value={draft.details} onChange={(e) => setDraft({ ...draft, details: e.target.value })} />
+              <TextField label="Runs for how many days (blank = no end)" inputMode="numeric" value={draft.days} onChange={(e) => setDraft({ ...draft, days: e.target.value.replace(/\D/g, '') })} />
+              <TextField label="Most vouchers to give out (blank = no limit)" inputMode="numeric" value={draft.max} onChange={(e) => setDraft({ ...draft, max: e.target.value.replace(/\D/g, '') })} />
+              <Button disabled={busy || !draft.title.trim()} onClick={() => void run(async () => {
+                const ends = draft.days ? new Date(Date.now() + Number(draft.days) * 86400000).toISOString() : null;
+                await ownerSaveOffer(v.userId, draft.title.trim(), draft.details.trim(), draft.discount.trim(), ends, draft.max ? Number(draft.max) : null);
+                setDraft(null);
+              }, 'Offer added. Students see it on Home under "Student deals".')}>Add offer</Button>
+              <Button variant="secondary" onClick={() => setDraft(null)}>Cancel</Button>
+            </div>
+          ) : (
+            <Button variant="secondary" onClick={() => setDraft({ vendor: v.userId, title: '', details: '', discount: '', days: '30', max: '' })}>Add an offer</Button>
           )}
           <Button variant="secondary" disabled={busy} onClick={() => { if (window.confirm(`Remove ${v.business} as a vendor? Their account becomes a normal student account.`)) void run(() => ownerRemoveVendor(v.userId), 'Vendor removed.'); }}>Remove vendor</Button>
         </Card>

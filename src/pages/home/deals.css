@@ -1,0 +1,13 @@
+.deals { display: grid; gap: 8px; margin-bottom: 16px; }
+.deals__title { margin: 0; font-size: 1.05rem; }
+.deals__row { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; }
+.deals__row li { flex: 0 0 auto; scroll-snap-align: start; }
+.deals__card { display: grid; gap: 4px; text-align: left; width: 200px; min-height: 120px; padding: 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--color-chocolate); font: inherit; cursor: pointer; }
+.deals__discount { align-self: start; padding: 2px 10px; border-radius: 999px; background: var(--color-orange); color: #35231f; font-weight: 700; font-size: 0.8rem; }
+.deals__biz { color: var(--text-secondary); font-size: 0.85rem; }
+.deals__chip { justify-self: start; padding: 2px 8px; border-radius: 999px; background: var(--bg-sunken); font-size: 0.75rem; }
+.deals__sheet { display: grid; gap: 12px; padding: 20px; }
+.deals__sheet h2 { margin: 0; }
+.deals__big { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.deals__code { margin: 0; padding: 14px; text-align: center; font-size: 1.8rem; font-weight: 800; letter-spacing: 0.12em; border-radius: 14px; background: var(--bg-sunken); border: 2px dashed var(--border); user-select: all; }
+.deals__error { margin: 0; color: var(--color-rose); }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/authentication';
-import { acceptVendorTerms, getMyVendor, getVendorAdDaily, getVendorAds } from '../features/vendors';
-import type { MyVendor, VendorAd, VendorDay } from '../features/vendors';
-import { Button, Card, EmptyState, Loading } from '../shared/components';
+import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, getVendorOffers, redeemVoucher } from '../features/vendors';
+import type { CheckedVoucher, MyVendor, VendorAd, VendorDay, VendorOffer } from '../features/vendors';
+import { Button, Card, EmptyState, Loading, TextField } from '../shared/components';
 import './vendor.css';
 
 const RANGES = [{ days: 7, label: '7 days' }, { days: 30, label: '30 days' }, { days: 90, label: '90 days' }];
@@ -21,6 +21,40 @@ function Terms({ onAccept }: { onAccept: () => void }) {
         <li>If you refuse an agreed discount or do not deliver, you can be removed from the program.</li>
       </ul>
       <Button disabled={busy} onClick={() => { setBusy(true); onAccept(); }}>I agree</Button>
+    </Card>
+  );
+}
+
+function VoucherDesk({ onChanged }: { onChanged: () => void }) {
+  const [code, setCode] = useState('');
+  const [found, setFound] = useState<CheckedVoucher | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function look() {
+    setBusy(true); setMessage(null); setFound(null);
+    try { setFound(await checkVoucher(code)); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not check that code.'); } finally { setBusy(false); }
+  }
+  async function use() {
+    if (!found) return;
+    setBusy(true);
+    try { await redeemVoucher(found.code); setFound(await checkVoucher(found.code)); setMessage('Marked as used.'); onChanged(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not mark it used.'); } finally { setBusy(false); }
+  }
+  return (
+    <Card className="vendor__desk">
+      <h2>Check a voucher</h2>
+      <p className="text-secondary text-small">A student shows you a code like SNK-ABC234. Look it up, give the discount, then mark it used.</p>
+      <TextField label="Voucher code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" />
+      <Button disabled={busy || code.trim().length < 4} onClick={() => void look()}>Check</Button>
+      {message && <p role="status" className="text-secondary">{message}</p>}
+      {found && (
+        <div className={`vendor__found vendor__found--${found.status}`}>
+          <strong>{found.status === 'valid' ? 'Valid voucher' : found.status === 'used' ? 'Already used' : 'Expired'}</strong>
+          <span>{found.title}{found.discount ? ` · ${found.discount}` : ''}</span>
+          <span className="text-secondary text-small">For {found.username}</span>
+          {found.status === 'valid' && <Button disabled={busy} onClick={() => void use()}>Mark as used</Button>}
+        </div>
+      )}
     </Card>
   );
 }
@@ -60,6 +94,9 @@ export function VendorApp() {
   const [vendor, setVendor] = useState<MyVendor | null | undefined>(undefined);
   const [days, setDays] = useState(30);
   const [ads, setAds] = useState<VendorAd[] | null>(null);
+  const [offers, setOffers] = useState<VendorOffer[]>([]);
+  const loadOffers = () => { getVendorOffers().then(setOffers, () => setOffers([])); };
+  useEffect(() => { if (vendor?.termsAccepted) loadOffers(); }, [vendor?.termsAccepted]);
 
   useEffect(() => { getMyVendor().then(setVendor, () => setVendor(null)); }, []);
   useEffect(() => {
@@ -85,6 +122,20 @@ export function VendorApp() {
         {vendor && !vendor.termsAccepted && <Terms onAccept={() => void acceptVendorTerms().then(() => setVendor({ ...vendor, termsAccepted: true }))} />}
         {vendor?.termsAccepted && (
           <>
+            <VoucherDesk onChanged={loadOffers} />
+            {offers.length > 0 && (
+              <Card>
+                <h2>My offers</h2>
+                <ul className="vendor__offers">
+                  {offers.map((o) => (
+                    <li key={o.offerId}>
+                      <strong>{o.title}</strong>
+                      <span className="text-secondary text-small">{o.discount ? `${o.discount} · ` : ''}{o.claimed} taken · {o.used} used{o.active ? '' : ' · paused'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
             <h1>My ads</h1>
             <p className="text-secondary">How your ads are doing on Snacktic, updated live.</p>
             <div className="vendor__ranges" role="group" aria-label="Time range">

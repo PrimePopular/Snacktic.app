@@ -9,3 +9,10 @@
 .vendor__facts span { color: var(--text-secondary); font-size: 0.85rem; }
 .vendor__chart { display: flex; align-items: flex-end; gap: 3px; height: 70px; margin-top: 14px; }
 .vendor__chart span { flex: 1; min-width: 3px; background: var(--color-orange); border-radius: 3px 3px 0 0; }
+.vendor__desk { display: grid; gap: 10px; }
+.vendor__desk h2, .vendor__main h2 { margin: 0; }
+.vendor__found { display: grid; gap: 4px; padding: 12px; border-radius: 14px; border: 2px solid var(--border); background: var(--bg-sunken); }
+.vendor__found--valid { border-color: var(--color-pistachio); }
+.vendor__found--used, .vendor__found--expired { border-color: var(--color-rose); }
+.vendor__offers { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.vendor__offers li { display: grid; gap: 2px; }

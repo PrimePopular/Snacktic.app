@@ -86,3 +86,15 @@ export function rankForHome<T extends Rankable>(
   }
   return result;
 }
+
+/**
+ * Someone who has not shown their own taste yet (a guest, or a brand new account) never opens on a party. The first few cards come
+ * from other categories; parties follow. Once a person has their own interests, this does nothing.
+ */
+export function keepPartiesBack<T extends Rankable>(items: readonly T[], partyCategoryIds: ReadonlySet<number>, lead = 4): T[] {
+  if (partyCategoryIds.size === 0) return [...items];
+  const isParty = (i: T) => i.categoryId !== null && partyCategoryIds.has(i.categoryId);
+  const front = items.filter((i) => !isParty(i)).slice(0, lead);
+  const taken = new Set(front);
+  return [...front, ...items.filter((i) => !taken.has(i))];
+}

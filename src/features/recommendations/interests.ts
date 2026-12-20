@@ -102,3 +102,10 @@ export function getAffinities(now: number = Date.now()): Map<number, number> {
   for (const v of out.values()) total += v;
   return total < 1 && seed && seed.size > 0 ? new Map(seed) : out;
 }
+
+/** True once this phone has learned something about the person's own taste. */
+export function hasOwnInterests(now: number = Date.now()): boolean {
+  let total = 0;
+  for (const entry of Object.values(read())) total += decayed(entry, now);
+  return total >= 1;
+}

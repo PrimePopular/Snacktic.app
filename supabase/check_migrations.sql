@@ -63,4 +63,5 @@ select
   exists (select 1 from public.badge_types where slug = 'founder') as "070 Founder badge",
   to_regclass('public.first_opens') is not null as "071 Early Bird",
   to_regclass('public.behaviour_profiles') is not null as "072 Behaviour profiles",
-  to_regclass('public.vendors') is not null as "073 Vendors";
+  to_regclass('public.vendors') is not null as "073 Vendors",
+  to_regclass('public.vouchers') is not null as "074 Vendor vouchers";

@@ -17,7 +17,6 @@ import type { Place } from '../../features/places';
 import { getAffinities, getTopicAffinities, hasOwnInterests, keepPartiesBack, loadInterestSeed, rankForHome } from '../../features/recommendations';
 import { isFullCard, listNews, NewsCard, NewsUpdate, pairUp, rankNews } from '../../features/news';
 import { FeaturedRewards } from './FeaturedRewards';
-import { DealsRow } from './DealsRow';
 import type { NewsItem } from '../../features/news';
 import { Link } from '../../core/router';
 import { isDatabaseConfigured } from '../../services/database';
@@ -248,7 +247,7 @@ export default function HomePage() {
     if (slot.kind === 'nudge') return <li key={slot.key}><NudgeCard nudge={slot.nudge} /></li>;
     if (slot.kind === 'news') return <li key={slot.key}><NewsUpdate items={slot.items} /></li>;
     if (slot.kind === 'newsfull') return <li key={slot.key}><NewsCard item={slot.item} /></li>;
-    if (slot.kind === 'featured') return <li key={slot.key}><DealsRow /><FeaturedRewards /></li>;
+    if (slot.kind === 'featured') return <li key={slot.key}><FeaturedRewards /></li>;
     const entry = slot.entry;
     return (
       <li key={entry.id}>

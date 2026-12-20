@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/authentication';
-import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, getVendorOffers, redeemVoucher } from '../features/vendors';
-import type { CheckedVoucher, MyVendor, VendorAd, VendorDay, VendorOffer } from '../features/vendors';
+import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, redeemVoucher, requestEndReward, getVendorRewards } from '../features/vendors';
+import type { CheckedVoucher, MyVendor, VendorAd, VendorDay, VendorReward } from '../features/vendors';
 import { Button, Card, EmptyState, Loading, TextField } from '../shared/components';
 import './vendor.css';
 
@@ -15,8 +15,9 @@ function Terms({ onAccept }: { onAccept: () => void }) {
     <Card className="vendor__terms">
       <h2>Partnership terms</h2>
       <ul>
-        <li>You give Snacktic students the discount we agreed. Students pay you directly. Snacktic never handles the money.</li>
-        <li>You honour every voucher that is real and not used yet, and you tell us when your stock runs out.</li>
+        <li>Snacktic lists your reward in its store and students buy it with Crumb Points. Students then pay you directly, at the discount we agreed. Snacktic never handles the money.</li>
+        <li>You honour every real voucher that has not been used, and you check each code on this screen.</li>
+        <li>Your reward stays in the store for the agreed time (usually 30 days). If you must stop earlier, you ask with a reason and the Snacktic team decides.</li>
         <li>In return, Snacktic runs your ad for the agreed time.</li>
         <li>If you refuse an agreed discount or do not deliver, you can be removed from the program.</li>
       </ul>
@@ -50,11 +51,54 @@ function VoucherDesk({ onChanged }: { onChanged: () => void }) {
       {found && (
         <div className={`vendor__found vendor__found--${found.status}`}>
           <strong>{found.status === 'valid' ? 'Valid voucher' : found.status === 'used' ? 'Already used' : 'Expired'}</strong>
-          <span>{found.title}{found.discount ? ` · ${found.discount}` : ''}</span>
+          <span>{found.title}</span>
           <span className="text-secondary text-small">For {found.username}</span>
           {found.status === 'valid' && <Button disabled={busy} onClick={() => void use()}>Mark as used</Button>}
         </div>
       )}
+    </Card>
+  );
+}
+
+function MyRewards({ rewards, onChanged }: { rewards: VendorReward[]; onChanged: () => void }) {
+  const [asking, setAsking] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (rewards.length === 0) return null;
+  async function send(id: string) {
+    setBusy(true); setMessage(null);
+    try {
+      const r = await requestEndReward(id, reason);
+      setMessage(r === 'ended' ? 'That reward has ended.' : 'Request sent. The Snacktic team will reply.');
+      setAsking(null); setReason(''); onChanged();
+    } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not send that.'); } finally { setBusy(false); }
+  }
+  return (
+    <Card>
+      <h2>My rewards</h2>
+      <p className="text-secondary text-small">Rewards Snacktic shows in its store for you. Students buy them with points, then send you their code.</p>
+      <ul className="vendor__offers">
+        {rewards.map((r) => (
+          <li key={r.rewardId}>
+            <strong>{r.title}</strong>
+            <span className="text-secondary text-small">
+              {r.bought} bought · {r.used} used{r.stock !== null ? ` · ${r.stock} left` : ''}{r.active ? '' : ' · ended'}
+              {r.active && r.liveUntil ? ` · stays up until ${dayFmt.format(new Date(r.liveUntil))}` : ''}
+            </span>
+            {r.active && !r.endRequested && asking !== r.rewardId && <Button variant="secondary" onClick={() => setAsking(r.rewardId)}>Ask to end this reward</Button>}
+            {r.endRequested && <span className="text-secondary text-small">You asked to end this. Waiting for the Snacktic team.</span>}
+            {asking === r.rewardId && (
+              <div className="vendor__ask">
+                <TextField label="Why does it need to end?" value={reason} onChange={(e) => setReason(e.target.value)} />
+                <Button disabled={busy || reason.trim().length < 5} onClick={() => void send(r.rewardId)}>Send</Button>
+                <Button variant="secondary" onClick={() => setAsking(null)}>Cancel</Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {message && <p role="status" className="text-secondary">{message}</p>}
     </Card>
   );
 }
@@ -94,9 +138,9 @@ export function VendorApp() {
   const [vendor, setVendor] = useState<MyVendor | null | undefined>(undefined);
   const [days, setDays] = useState(30);
   const [ads, setAds] = useState<VendorAd[] | null>(null);
-  const [offers, setOffers] = useState<VendorOffer[]>([]);
-  const loadOffers = () => { getVendorOffers().then(setOffers, () => setOffers([])); };
-  useEffect(() => { if (vendor?.termsAccepted) loadOffers(); }, [vendor?.termsAccepted]);
+  const [rewards, setRewards] = useState<VendorReward[]>([]);
+  const loadRewards = () => { getVendorRewards().then(setRewards, () => setRewards([])); };
+  useEffect(() => { if (vendor?.termsAccepted) loadRewards(); }, [vendor?.termsAccepted]);
 
   useEffect(() => { getMyVendor().then(setVendor, () => setVendor(null)); }, []);
   useEffect(() => {
@@ -122,20 +166,8 @@ export function VendorApp() {
         {vendor && !vendor.termsAccepted && <Terms onAccept={() => void acceptVendorTerms().then(() => setVendor({ ...vendor, termsAccepted: true }))} />}
         {vendor?.termsAccepted && (
           <>
-            <VoucherDesk onChanged={loadOffers} />
-            {offers.length > 0 && (
-              <Card>
-                <h2>My offers</h2>
-                <ul className="vendor__offers">
-                  {offers.map((o) => (
-                    <li key={o.offerId}>
-                      <strong>{o.title}</strong>
-                      <span className="text-secondary text-small">{o.discount ? `${o.discount} · ` : ''}{o.claimed} taken · {o.used} used{o.active ? '' : ' · paused'}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )}
+            <VoucherDesk onChanged={loadRewards} />
+            <MyRewards rewards={rewards} onChanged={loadRewards} />
             <h1>My ads</h1>
             <p className="text-secondary">How your ads are doing on Snacktic, updated live.</p>
             <div className="vendor__ranges" role="group" aria-label="Time range">

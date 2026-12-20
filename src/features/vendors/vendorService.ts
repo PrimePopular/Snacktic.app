@@ -30,35 +30,44 @@ export async function getVendorAdDaily(adId: string, days: number): Promise<Vend
 }
 
 // Owner
-export interface OwnerVendor { userId: string; username: string; email: string; business: string; whatsapp: string; termsAccepted: boolean; ads: { id: string; title: string }[] }
+export interface OwnerVendor { userId: string; username: string; email: string; business: string; whatsapp: string; termsAccepted: boolean; ads: { id: string; title: string }[]; rewards: { id: string; title: string; active: boolean; liveUntil: string | null }[] }
 export async function ownerVendors(): Promise<OwnerVendor[]> {
-  const rows = await call<{ user_id: string; username: string; email: string; business: string; whatsapp: string; terms_accepted_at: string | null; ads: { id: string; title: string }[] }[]>('owner_vendors');
-  return (rows ?? []).map((r) => ({ userId: r.user_id, username: r.username, email: r.email, business: r.business, whatsapp: r.whatsapp, termsAccepted: Boolean(r.terms_accepted_at), ads: r.ads ?? [] }));
+  const rows = await call<{ user_id: string; username: string; email: string; business: string; whatsapp: string; terms_accepted_at: string | null; ads: { id: string; title: string }[]; rewards: { id: string; title: string; active: boolean; liveUntil: string | null }[] }[]>('owner_vendors');
+  return (rows ?? []).map((r) => ({ userId: r.user_id, username: r.username, email: r.email, business: r.business, whatsapp: r.whatsapp, termsAccepted: Boolean(r.terms_accepted_at), ads: r.ads ?? [], rewards: r.rewards ?? [] }));
 }
 export const ownerMakeVendor = (email: string, business: string, whatsapp: string) => call<string>('owner_make_vendor', { p_email: email, p_business: business, p_whatsapp: whatsapp });
 export const ownerRemoveVendor = (userId: string) => call<void>('owner_remove_vendor', { p_user: userId });
 export const ownerSetAdVendor = (adId: string, vendorId: string | null) => call<void>('owner_set_ad_vendor', { p_ad: adId, p_vendor: vendorId });
 
-// ---- Offers and vouchers
-export interface Deal { offerId: string; business: string; title: string; details: string; discount: string; endsAt: string | null; spotsLeft: number | null; myCode: string | null; myStatus: 'unused' | 'used' | 'expired' | null }
-export interface Voucher { code: string; business: string; whatsapp: string; title: string; discount: string; expiresAt: string }
-export interface VendorOffer { offerId: string; title: string; discount: string; endsAt: string | null; active: boolean; claimed: number; used: number }
-export interface CheckedVoucher { code: string; title: string; discount: string; username: string; status: 'valid' | 'used' | 'expired'; expiresAt: string; usedAt: string | null }
-export interface OwnerOffer { offerId: string; vendorId: string; business: string; title: string; discount: string; endsAt: string | null; active: boolean; claimed: number; used: number }
+// ---- Vendor rewards and vouchers
+export interface Voucher { code: string; title: string; business: string; whatsapp: string; status: 'unused' | 'used' | 'expired'; expiresAt: string }
+export interface VendorReward { rewardId: string; title: string; active: boolean; liveUntil: string | null; stock: number | null; bought: number; used: number; endRequested: boolean }
+export interface CheckedVoucher { code: string; title: string; username: string; status: 'valid' | 'used' | 'expired'; expiresAt: string; usedAt: string | null }
+export interface EndRequest { requestId: string; rewardId: string; reward: string; business: string; reason: string; liveUntil: string | null; createdAt: string }
 
 type Row = Record<string, string | number | boolean | null>;
 
-export async function listDeals(): Promise<Deal[]> {
-  const rows = await call<Row[]>('list_offers');
-  return (rows ?? []).map((r) => ({
-    offerId: String(r.offer_id), business: String(r.business), title: String(r.title), details: String(r.details ?? ''), discount: String(r.discount ?? ''),
-    endsAt: (r.ends_at as string | null) ?? null, spotsLeft: r.spots_left === null ? null : Number(r.spots_left),
-    myCode: (r.my_code as string | null) ?? null, myStatus: (r.my_status as Deal['myStatus']) ?? null,
-  }));
+/** Which rewards are vendor vouchers. Cached for a minute; quietly empty if the database update has not been run. */
+let idsCache: { at: number; ids: Set<string> } | null = null;
+export async function vendorRewardIds(): Promise<Set<string>> {
+  if (idsCache && Date.now() - idsCache.at < 60_000) return idsCache.ids;
+  let ids = new Set<string>();
+  try {
+    const { data, error } = await client().rpc('vendor_reward_ids');
+    if (!error && Array.isArray(data)) ids = new Set(data as string[]);
+  } catch { /* not set up yet */ }
+  idsCache = { at: Date.now(), ids };
+  return ids;
 }
-export async function claimVoucher(offerId: string): Promise<Voucher> {
-  const v = await call<{ code: string; business: string; whatsapp: string; title: string; discount: string; expiresAt: string }>('claim_voucher', { p_offer: offerId });
-  return { code: v.code, business: v.business, whatsapp: v.whatsapp ?? '', title: v.title, discount: v.discount ?? '', expiresAt: v.expiresAt };
+
+export async function buyVendorVoucher(rewardId: string): Promise<Voucher> {
+  const v = await call<{ code: string; title: string; business: string; whatsapp: string; expiresAt: string }>('buy_vendor_voucher', { p_reward: rewardId });
+  idsCache = null;
+  return { code: v.code, title: v.title, business: v.business, whatsapp: v.whatsapp ?? '', status: 'unused', expiresAt: v.expiresAt };
+}
+export async function listMyVouchers(): Promise<Voucher[]> {
+  const rows = await call<Row[]>('my_vouchers');
+  return (rows ?? []).map((r) => ({ code: String(r.code), title: String(r.title), business: String(r.business ?? ''), whatsapp: String(r.whatsapp ?? ''), status: r.status as Voucher['status'], expiresAt: String(r.expires_at) }));
 }
 
 /** A WhatsApp link that opens a chat with the vendor and a message already written. Nigerian numbers starting with 0 become +234. */
@@ -68,24 +77,24 @@ export function whatsappLink(number: string, message: string): string | null {
   if (digits.length < 8) return null;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
-export const voucherMessage = (v: { code: string; title: string }) => `Hello! I got a voucher on Snacktic for "${v.title}". My code is ${v.code}.`;
+export const voucherMessage = (v: { code: string; title: string }) => `Hello! I got your voucher on Snacktic: "${v.title}". My code is ${v.code}.`;
 
-export async function getVendorOffers(): Promise<VendorOffer[]> {
-  const rows = await call<Row[]>('vendor_my_offers');
-  return (rows ?? []).map((r) => ({ offerId: String(r.offer_id), title: String(r.title), discount: String(r.discount ?? ''), endsAt: (r.ends_at as string | null) ?? null, active: Boolean(r.active), claimed: Number(r.claimed), used: Number(r.used) }));
+export async function getVendorRewards(): Promise<VendorReward[]> {
+  const rows = await call<Row[]>('vendor_my_rewards');
+  return (rows ?? []).map((r) => ({ rewardId: String(r.reward_id), title: String(r.title), active: Boolean(r.active), liveUntil: (r.live_until as string | null) ?? null, stock: r.stock === null ? null : Number(r.stock), bought: Number(r.bought), used: Number(r.used), endRequested: Boolean(r.end_requested) }));
 }
+export const requestEndReward = (rewardId: string, reason: string) => call<'ended' | 'requested'>('vendor_request_end', { p_reward: rewardId, p_reason: reason });
 export async function checkVoucher(code: string): Promise<CheckedVoucher> {
   const rows = await call<Row[]>('vendor_check_voucher', { p_code: code });
   const r = rows?.[0];
-  if (!r) throw new Error('No voucher with that code for your offers');
-  return { code: String(r.code), title: String(r.title), discount: String(r.discount ?? ''), username: String(r.username), status: r.status as CheckedVoucher['status'], expiresAt: String(r.expires_at), usedAt: (r.used_at as string | null) ?? null };
+  if (!r) throw new Error('No voucher with that code for your rewards');
+  return { code: String(r.code), title: String(r.title), username: String(r.username), status: r.status as CheckedVoucher['status'], expiresAt: String(r.expires_at), usedAt: (r.used_at as string | null) ?? null };
 }
 export const redeemVoucher = (code: string) => call<string>('vendor_redeem_voucher', { p_code: code });
 
-export const ownerSaveOffer = (vendorId: string, title: string, details: string, discount: string, endsAt: string | null, max: number | null) =>
-  call<string>('owner_save_offer', { p_vendor: vendorId, p_title: title, p_details: details, p_discount: discount, p_ends: endsAt, p_max: max });
-export const ownerSetOfferActive = (offerId: string, active: boolean) => call<void>('owner_set_offer_active', { p_offer: offerId, p_active: active });
-export async function ownerOffers(): Promise<OwnerOffer[]> {
-  const rows = await call<Row[]>('owner_offers');
-  return (rows ?? []).map((r) => ({ offerId: String(r.offer_id), vendorId: String(r.vendor_id), business: String(r.business), title: String(r.title), discount: String(r.discount ?? ''), endsAt: (r.ends_at as string | null) ?? null, active: Boolean(r.active), claimed: Number(r.claimed), used: Number(r.used) }));
+export const ownerSetRewardVendor = (rewardId: string, vendorId: string | null, days: number) => call<void>('owner_set_reward_vendor', { p_reward: rewardId, p_vendor: vendorId, p_days: days });
+export async function ownerEndRequests(): Promise<EndRequest[]> {
+  const rows = await call<Row[]>('owner_end_requests');
+  return (rows ?? []).map((r) => ({ requestId: String(r.request_id), rewardId: String(r.reward_id), reward: String(r.reward), business: String(r.business), reason: String(r.reason), liveUntil: (r.live_until as string | null) ?? null, createdAt: String(r.created_at) }));
 }
+export const ownerResolveEndRequest = (requestId: string, approve: boolean) => call<void>('owner_resolve_end_request', { p_request: requestId, p_approve: approve });

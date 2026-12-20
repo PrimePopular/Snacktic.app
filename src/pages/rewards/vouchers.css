@@ -1,0 +1,10 @@
+.voucher-sheet { display: grid; gap: 12px; padding: 20px; }
+.voucher-sheet h2 { margin: 0; }
+.voucher-sheet p { margin: 0; }
+.voucher-sheet__code { padding: 14px; text-align: center; font-size: 1.8rem; font-weight: 800; letter-spacing: 0.12em; border-radius: 14px; background: var(--bg-sunken); border: 2px dashed var(--border); user-select: all; }
+.my-vouchers { display: grid; gap: 8px; margin: 0 0 16px; }
+.my-vouchers h2 { margin: 0; font-size: 1.05rem; }
+.my-vouchers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.my-vouchers button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--color-chocolate); font: inherit; cursor: pointer; }
+.my-vouchers__status { justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: var(--bg-sunken); font-size: 0.75rem; font-weight: 600; }
+.my-vouchers__status--unused { background: var(--color-pistachio-soft); }

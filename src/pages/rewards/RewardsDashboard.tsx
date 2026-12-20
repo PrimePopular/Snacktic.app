@@ -9,6 +9,9 @@ import { getBonusStatus, isOfferLive, NO_BONUS, priceOf, forgetBonusStatus } fro
 import type { BonusStatus } from '../../features/bonus';
 import { listDeliveryLocations, requestDeliveryLocation } from '../../features/delivery';
 import type { DeliveryLocation } from '../../features/delivery';
+import { buyVendorVoucher } from '../../features/vendors';
+import type { Voucher } from '../../features/vendors';
+import { MyVouchers, VoucherSheet } from './VoucherSheet';
 import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategories, listRewards, redeemReward } from '../../features/points';
 import type { Reward, RewardCategory } from '../../features/points';
 import { FpBadge, useLiveFindFriend } from '../../features/find-a-friend';
@@ -60,6 +63,8 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const [buyError, setBuyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
+  const [voucher, setVoucher] = useState<Voucher | null>(null);
+  const [voucherKey, setVoucherKey] = useState(0);
   const [placeId, setPlaceId] = useState('');
   const [asking, setAsking] = useState(false);
   const [askText, setAskText] = useState('');
@@ -168,6 +173,16 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
     setBuyError(null);
     setBusy(true);
     try {
+      if (buying.vendorVoucher) {
+        const got = await buyVendorVoucher(buying.id);
+        playCoin();
+        setBuying(null);
+        setVoucher(got);
+        setVoucherKey((n) => n + 1);
+        await load();
+        setBusy(false);
+        return;
+      }
       if (buying.kind === 'digital') {
         const book = await buyDigitalReward(buying.id);
         trackPageX('reward_buy');
@@ -250,6 +265,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       </section>
 
       <FpBadge />
+      <MyVouchers refreshKey={voucherKey} />
       {liveChallenge && (
         <div className="fps-entry">
           <Button to="/fp-store">Open the Friend Points store</Button>
@@ -403,6 +419,8 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
           </div>
         )}
       </Modal>
+
+      <VoucherSheet voucher={voucher} onClose={() => setVoucher(null)} fresh />
 
       <Modal open={opened !== null} onClose={() => setOpened(null)} labelledBy={openedTitleId}>
         {opened && (

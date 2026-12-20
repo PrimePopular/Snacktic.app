@@ -756,8 +756,9 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - Vendors also feed behaviour profiles as audience 'vendor'.
 - Next (step 2): vouchers with unique codes, WhatsApp message, vendor verify/redeem, vendor tour, reports with screenshots, ad audience (students / vendors / all).
 
-## Update 118 — Vendor vouchers (SQL 074) + parties never first
-- Owner creates an offer for a vendor (title, discount text, days, max vouchers); pause/resume. Students see "Student deals" on Home, tap "Get my voucher": one unique code (SNK-XXXXXX) per offer, plus a WhatsApp button with the message already written. Voucher valid 14 days or until the offer ends.
-- Vendor screen: "Check a voucher" (code → valid/used/expired, student username → Mark as used) and "My offers" (taken / used).
-- Guests and brand-new accounts never open on a party (first 4 cards come from other categories).
-- Still to do: vendors see what's popular (events, games, ads); student report with screenshot when a vendor does not deliver; ad audience; vendor tour (last).
+## Update 119 — Vendor rewards in YOUR store (SQL 075; skip 074)
+- Corrects update 118. The Rewards store stays the owner's: make the reward as usual (picture, description, price, stock, limit per person), then Admin > Vendors > "Link a reward". Students see it in the Rewards store (Digital tab) and buy it with Crumb Points. They get one unique code (SNK-XXXXXX) and a WhatsApp button to the vendor with the message written. Buying again is allowed unless the reward has a per-person limit. "My vouchers" on the Rewards page keeps every code.
+- Vendor: "Check a voucher" (paste the code the student sent → valid/used/expired + student username → Mark as used), "My rewards" (bought / used / stock / stays up until), "Ask to end this reward" with a reason. Before the agreed time the owner decides (Admin > Vendors shows requests); after it, it ends at once.
+- A linked reward must stay up 30 days by default (the owner sets the days when linking). Vouchers stay valid 60 days after purchase, even if the reward ends.
+- Update 118's "Student deals" on Home is removed. Parties never first (guests and new accounts) stays.
+- Still to do: vendors see what's popular; student report with screenshot; ad audience; vendor tour (last).

@@ -4,6 +4,7 @@
  * transactions are only created by trusted database functions (gift_points, redeem_reward, ...).
  * Everything here asks the database to do it, and the database checks the rules.
  */
+import { vendorRewardIds } from '../vendors/vendorService';
 import { supabase } from '../../services/database';
 import { removePicture } from '../../services/pictures';
 import type { AdminRedemption, DigitalPurchase, PointsTransaction, Redemption, RedemptionStatus, Reward, TransactionKind } from './points.types';
@@ -160,7 +161,10 @@ export async function listRewards(): Promise<Reward[]> {
   if (error) ({ data, error } = await run(BONUS_COLUMNS));
   if (error) ({ data, error } = await run(BASE_COLUMNS));
   if (error) throw failure(error.message);
-  return ((data ?? []) as unknown as RewardRow[]).map(rewardFromRow);
+  const rewards = ((data ?? []) as unknown as RewardRow[]).map(rewardFromRow);
+  // Vendor vouchers show up with the digital rewards (nothing to deliver), and are bought differently.
+  const vouchers = await vendorRewardIds();
+  return rewards.map((r): Reward => (vouchers.has(r.id) ? { ...r, kind: 'digital', productType: 'voucher', vendorVoucher: true } : r));
 }
 
 export async function giftPoints(username: string, amount: number): Promise<void> {

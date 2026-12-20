@@ -46,6 +46,8 @@ export interface Reward {
   categoryId: string | null;
   /** Offered at half price in Page X (needs supabase/044). */
   pageX: boolean;
+  /** A voucher from a vendor: bought with points, then the student shows the code to the vendor (needs supabase/075). */
+  vendorVoucher?: boolean;
 }
 
 export type ProductType = 'item' | 'ebook' | 'novel' | 'coupon' | 'gift_card' | 'voucher' | 'subscription' | 'template' | 'download' | 'other';

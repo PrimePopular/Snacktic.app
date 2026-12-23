@@ -15,7 +15,7 @@ const statusLabel: Record<Redemption['status'], string> = {
 };
 
 /** Points activity, orders and digital rewards. Each part opens on tap and loads only then, so Profile stays short and quick. */
-export function MyActivity() {
+export function MyActivity({ bare = false }: { bare?: boolean }) {
   const [history, setHistory] = useState<PointsTransaction[] | null>(null);
   const [orders, setOrders] = useState<Redemption[] | null>(null);
   const [books, setBooks] = useState<DigitalPurchase[] | null>(null);
@@ -31,10 +31,12 @@ export function MyActivity() {
     setError('Could not load this. Check your connection and try again.');
   }
 
+  const Wrap = bare ? 'div' : Card;
+  const Inner = bare ? 'div' : 'details';
   return (
-    <Card className="account-section my-activity">
-      <details className="my-activity__all">
-      <summary><strong>My activity</strong> <span className="text-secondary text-small">points, games completed, orders, digital rewards</span></summary>
+    <Wrap className={bare ? 'my-activity' : 'account-section my-activity'}>
+      <Inner className="my-activity__all">
+      {!bare && <summary><strong>My activity</strong> <span className="text-secondary text-small">points, games completed, orders, digital rewards</span></summary>}
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -132,7 +134,7 @@ export function MyActivity() {
           </ul>
         )}
       </details>
-      </details>
-    </Card>
+      </Inner>
+    </Wrap>
   );
 }

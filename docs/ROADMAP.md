@@ -772,3 +772,6 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - Fixed: on phones 360px wide or narrower the top bar was too wide and the round profile button was cut off (both looks). Tighter spacing and smaller controls on narrow phones; the share button hides below 340px.
 - New look (still behind Profile > Appearance > "New look"): floating rounded bottom bar, frosted top bar with an orange ring on the profile button, bigger/heavier page titles, taller glossier banners, 26px card corners with depth instead of outlines (light mode), taller bolder buttons with a lit orange, segmented tab switcher, snapping rails, soft page fade-in.
 - No SQL.
+
+## Update 125 – Profile redesign (Snack Pass)
+Signed-in Profile rebuilt from the owner's UI skill: the "Snack Pass" ticket (tilts and catches light under the finger, avatar squashes on tap, points are the biggest thing, perforated stub with Spend points / Send points), two big tiles (My activity, Saved events) that open a sheet under the pass, badges, invite, anonymous nights, install. Your details moved into Settings and account. Navigation and other pages untouched. Guest profile (sign-up) not redesigned yet.

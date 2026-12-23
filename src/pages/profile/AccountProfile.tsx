@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link } from '../../core/router';
-import { isAdminRole, roleLabel, useAuth } from '../../features/authentication';
+import { isAdminRole, useAuth } from '../../features/authentication';
 import { SpecialBadges } from '../../features/badges';
-import { Button, Card, CheckboxField, PageHeader } from '../../shared/components';
+import { Button, Card, CheckboxField } from '../../shared/components';
 import { InstallCard } from '../../pwa/install';
 import { DetailsForm } from './DetailsForm';
 import { PushSettings } from '../../features/push';
 import { appVersionLabel } from '../../shared/version';
 import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
+import { ProfilePass } from './ProfilePass';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
 import { ThemePicker } from './ThemeChoice';
@@ -19,6 +20,7 @@ export function AccountProfile() {
   const auth = useAuth();
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [panel, setPanel] = useState<'send' | 'activity' | null>(null);
   const profile = auth.profile;
 
   if (!profile) return null;
@@ -31,20 +33,10 @@ export function AccountProfile() {
     if (!result.ok) setMessage(result.message);
   }
 
+  const doorOpen = panel !== null;
   return (
-    <>
-      <PageHeader title="Profile" />
-
-      <Card tone="dark" className="account-hero">
-        <span className="avatar" aria-hidden="true">
-          {profile.username.charAt(0).toUpperCase()}
-        </span>
-        <div className="account-hero__text">
-          <h2>{profile.username}</h2>
-          {auth.email && <p className="account-hero__email">{auth.email}</p>}
-          {isAdminRole(profile.role) && <span className="badge">{roleLabel(profile.role)}</span>}
-        </div>
-      </Card>
+    <div className="pf">
+      <ProfilePass onSend={() => setPanel(panel === 'send' ? null : 'send')} sendOpen={panel === 'send'} />
 
       {profile.suspended && (
         <p className="form-error" role="alert">
@@ -52,24 +44,32 @@ export function AccountProfile() {
         </p>
       )}
 
+      {doorOpen && (
+        <section className="pf-sheet" aria-label={panel === 'send' ? 'Send points' : 'My activity'}>
+          <div className="pf-sheet__head">
+            <h2>{panel === 'send' ? 'Send points to a friend' : 'My activity'}</h2>
+            <button type="button" className="pf-x" onClick={() => setPanel(null)} aria-label="Close">×</button>
+          </div>
+          {panel === 'send' ? <SendPoints /> : <MyActivity bare />}
+        </section>
+      )}
+
+      <div className="pf-tiles">
+        <button type="button" className="pf-tile pf-tile--a" aria-expanded={panel === 'activity'} onClick={() => setPanel(panel === 'activity' ? null : 'activity')}>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+          <strong>My activity</strong>
+          <span>Points, orders, games</span>
+        </button>
+        <Link to="/saved" className="pf-tile pf-tile--b">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.500 12 21 12 21Z" /></svg>
+          <strong>Saved events</strong>
+          <span>With reminders</span>
+        </Link>
+      </div>
+
       <SpecialBadges />
       <AnonProfileRow />
-      <Link to="/saved" className="anon-row anon-row--plain">
-        <span className="anon-row__title">Saved events</span>
-        <span className="anon-row__sub">Events you hearted, with reminders before they start.</span>
-      </Link>
-
-      <Card className="account-section">
-        <details className="settings-fold">
-          <summary>Send points to a friend</summary>
-          <div className="settings-fold__body">
-            <SendPoints />
-          </div>
-        </details>
-      </Card>
       <InviteCard />
-      <MyActivity />
-      <DetailsForm />
 
       <InstallCard />
 
@@ -77,6 +77,7 @@ export function AccountProfile() {
         <details className="settings-fold">
           <summary>Settings and account</summary>
           <div className="settings-fold__body">
+            <DetailsForm />
             <CheckboxField
               checked={profile.marketingOptIn}
               disabled={saving}
@@ -128,6 +129,6 @@ export function AccountProfile() {
           Sign out
         </Button>
       </div>
-    </>
+    </div>
   );
 }

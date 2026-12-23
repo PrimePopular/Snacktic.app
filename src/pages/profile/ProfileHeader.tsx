@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import { Link } from '../../core/router';
+import { isAdminRole, roleLabel, useAuth } from '../../features/authentication';
+import { getMySpecialBadges } from '../../features/badges/badgeService';
+import { listMyBadges } from '../../features/gallery';
+import { getBalance, POINTS_CHANGED_EVENT } from '../../features/points';
+import { getMyInvite } from '../../features/invites/inviteService';
+import { useCountUp } from '../../shared/useCountUp';
+import { bannerCss, uploadAvatar } from './profileLook';
+import type { MyLook } from './profileLook';
+
+/**
+ * The top of the profile. One big picture, your name under it, a line about you, three small numbers and two buttons.
+ * Everything about you sits around the picture; the page below is only what you do with it.
+ */
+export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook; onEdit: () => void; onSend: () => void; sendOpen: boolean }) {
+  const { profile } = useAuth();
+  const [balance, setBalance] = useState<number | null>(null);
+  const [badgeCount, setBadgeCount] = useState<number | null>(null);
+  const [joined, setJoined] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const counted = useCountUp(balance);
+  const file = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = () => { getBalance().then((v) => active && setBalance(v)).catch(() => undefined); };
+    load();
+    window.addEventListener(POINTS_CHANGED_EVENT, load);
+    void Promise.all([getMySpecialBadges(), listMyBadges()]).then(([s, g]) => active && setBadgeCount(s.badges.length + g.length)).catch(() => undefined);
+    void getMyInvite().then((i) => active && i.enabled && setJoined(i.joined)).catch(() => undefined);
+    return () => { active = false; window.removeEventListener(POINTS_CHANGED_EVENT, load); };
+  }, []);
+
+  if (!profile) return null;
+
+  async function pick(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f || !profile) return;
+    setBusy(true);
+    setError('');
+    const problem = await uploadAvatar(profile.id, f);
+    setBusy(false);
+    if (problem) setError(problem);
+  }
+
+  const initial = profile.username.charAt(0).toUpperCase();
+  return (
+    <header className="pf-head">
+      <div className="pf-banner" style={{ background: bannerCss(look.banner, profile.username) }} aria-hidden="true" />
+      <div className="pf-who">
+        <div className="pf-photo">
+          <span className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`}>
+            {look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : <span aria-hidden="true">{initial}</span>}
+          </span>
+          <button type="button" className="pf-cam" onClick={() => file.current?.click()} aria-label="Change profile picture" disabled={busy}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></svg>
+          </button>
+          <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void pick(e)} />
+        </div>
+        <h1>{profile.username}</h1>
+        {isAdminRole(profile.role) && <span className="pf-tag">{roleLabel(profile.role)}</span>}
+        <p className={look.bio ? 'pf-bio' : 'pf-bio pf-bio--empty'}>
+          {look.bio || <button type="button" className="link-button" onClick={onEdit}>Add a short line about you</button>}
+        </p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+
+        <ul className="pf-stats" aria-label="Your numbers">
+          <li><Link to="/rewards" className="pf-stat"><strong>{balance === null ? '–' : counted.value.toLocaleString()}</strong><small>points</small></Link></li>
+          <li><span className="pf-stat"><strong>{badgeCount ?? '–'}</strong><small>badges</small></span></li>
+          {joined !== null && <li><span className="pf-stat"><strong>{joined}</strong><small>friends joined</small></span></li>}
+        </ul>
+
+        <div className="pf-actions">
+          <button type="button" className="pf-btn pf-btn--main" onClick={onEdit}>Edit profile</button>
+          <button type="button" className="pf-btn" aria-expanded={sendOpen} onClick={onSend}>Send points</button>
+        </div>
+      </div>
+    </header>
+  );
+}

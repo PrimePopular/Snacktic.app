@@ -231,3 +231,94 @@ html[data-theme='dark'] .pf-tile:active { box-shadow: 0 0 0 #a24fd8; }
 @media (prefers-reduced-motion: reduce) {
   .pf-pass, .pf-avatar, .pf-sheet { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================================================
+   Profile redesign, whole page (update 126). One system under the pass:
+   every block is either a shelf (badges) or a row in a grouped list (friends, settings). Same chip, same row height, same press.
+   ========================================================================== */
+.pf { gap: 18px; }
+/* The page arrives once, top to bottom. No other motion on load. */
+.pf > * { animation: pf-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+.pf > :nth-child(2) { animation-delay: .06s; } .pf > :nth-child(3) { animation-delay: .1s; } .pf > :nth-child(4) { animation-delay: .14s; }
+.pf > :nth-child(5) { animation-delay: .18s; } .pf > :nth-child(6) { animation-delay: .22s; } .pf > :nth-child(n + 7) { animation-delay: .26s; }
+.pf > .pf-pass { animation: pf-drop .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+
+/* Daily reward: sits right under the pass as the "today" strip, same outline and corner language. */
+.pf .daily { margin: 0; border-radius: 24px; border: 3px solid #35231f; box-shadow: 0 5px 0 #35231f; }
+html[data-theme='dark'] .pf .daily { border-color: #f4e7d3; box-shadow: 0 5px 0 #a24fd8; }
+
+/* Badges: a shelf, not a card. Medals sit on a line. */
+.pf .badges-row { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; display: grid; gap: 10px; }
+.pf .badges-row__head strong { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.pf .badges-row__list { gap: 14px; padding: 6px 4px 14px; background: linear-gradient(var(--border), var(--border)) left bottom / 100% 4px no-repeat; scroll-snap-type: x proximity; }
+.pf .badges-row__list li { scroll-snap-align: start; }
+/* Empty shelf: three dashed spots waiting for medals. */
+.pf .badges-row__empty { display: block; padding: 0 0 14px; background: linear-gradient(var(--border), var(--border)) left bottom / 100% 4px no-repeat; font-size: var(--text-sm); }
+.pf .badges-row__empty::before { content: ""; display: block; margin-bottom: 10px; height: 58px; background:
+  radial-gradient(circle at 29px 50%, transparent 24px, var(--border) 25px 27px, transparent 28px),
+  radial-gradient(circle at 99px 50%, transparent 24px, var(--border) 25px 27px, transparent 28px),
+  radial-gradient(circle at 169px 50%, transparent 24px, var(--border) 25px 27px, transparent 28px); background-repeat: no-repeat; }
+.pf .badges-row > .link-button { justify-self: start; font-weight: 800; }
+
+/* Grouped lists: one rounded block, rows separated by lines. */
+.pf-list { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 24px; background: var(--bg-surface); border: 2.5px solid var(--pf-line, var(--border)); overflow: hidden; }
+html[data-look='pop'] .pf-list { --pf-line: var(--pop-ink); box-shadow: 0 5px 0 var(--pop-shadow); }
+.pf-list > li, .pf-list > .pf-row, .pf-list > .anon-row { border-top: 2px solid var(--border); }
+.pf-list > :first-child { border-top: 0; }
+
+.pf-row, .pf-fold > summary { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; }
+.pf-row__t { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.pf-row__t strong { font-family: var(--font-heading); font-size: 1.02rem; font-weight: 800; letter-spacing: -.01em; }
+.pf-row__t small { font-size: var(--text-xs); color: var(--text-secondary); font-weight: 600; }
+
+/* The chip. */
+.pf-ico { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; border: 2.5px solid #35231f; color: #35231f; box-shadow: 0 3px 0 #35231f; background: #ffb347; }
+html[data-theme='dark'] .pf-ico { border-color: #f4e7d3; box-shadow: 0 3px 0 #a24fd8; }
+.pf-ico--b { background: #f6a5ab; } .pf-ico--c { background: #c9b4ff; } .pf-ico--d { background: var(--color-pistachio); }
+.pf-row--invite .pf-ico { background: var(--color-pistachio); }
+
+.pf-mini { flex: none; min-height: 40px; padding: 0 14px; border-radius: 14px; border: 2.5px solid #35231f; background: #35231f; color: #ffb347; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 rgb(53 35 31 / .35); transition: transform .1s, box-shadow .1s; }
+html[data-theme='dark'] .pf-mini { background: #ffb347; color: #35231f; border-color: #f4e7d3; box-shadow: 0 3px 0 #a24fd8; }
+.pf-mini:active { transform: translateY(3px); box-shadow: none; }
+.pf-mini--ok { background: var(--color-pistachio); color: #35231f; }
+
+/* Rows that open. A chevron turns; the body fades in. */
+.pf-fold > summary { cursor: pointer; list-style: none; transition: background-color .15s; }
+.pf-fold > summary::-webkit-details-marker { display: none; }
+.pf-fold > summary::after { content: ''; flex: none; width: 10px; height: 10px; border-right: 3px solid var(--text-secondary); border-bottom: 3px solid var(--text-secondary); transform: rotate(-45deg); transition: transform .2s; margin-right: 4px; }
+.pf-fold[open] > summary::after { transform: rotate(45deg); }
+.pf-fold > summary:active { background: var(--bg-sunken); }
+.pf-fold[open] > summary { background: var(--bg-sunken); }
+.pf-fold__body { display: grid; gap: var(--space-3); padding: 6px 16px 18px; background: var(--bg-sunken); animation: pf-fade .25s ease both; }
+.pf-fold__body .card, .pf-fold__body .install-card { box-shadow: none; border: 0; background: transparent; padding: 0; }
+.pf-fold__body .account-section h3 { display: none; }
+.pf-links { list-style: none; margin: 0; padding: 0; display: grid; }
+.pf-links li { border-top: 2px solid var(--border); }
+.pf-links li:first-child { border-top: 0; }
+.pf-links a, .pf-links .link-button { display: flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--text-primary); text-decoration: none; }
+
+/* Anonymous nights stops being a dark slab: it is a row like the others, with the night tint only on its chip. */
+.pf .anon-row { margin: 0; border-radius: 0; box-shadow: none !important; border: 0; background: transparent; color: var(--text-primary); display: grid; grid-template-columns: 42px 1fr; gap: 4px 14px; padding: 12px 16px; align-items: center; }
+.pf .anon-row::before { content: '\1F319'; grid-row: 1 / span 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; border: 2.5px solid #35231f; background: #1b1530; box-shadow: 0 3px 0 #35231f; font-size: 1.15rem; }
+html[data-theme='dark'] .pf .anon-row::before { border-color: #f4e7d3; box-shadow: 0 3px 0 #a24fd8; }
+.pf .anon-row__title { font-family: var(--font-heading); font-size: 1.02rem; letter-spacing: -.01em; }
+.pf .anon-row__sub { opacity: 1; color: var(--text-secondary); font-weight: 600; font-size: var(--text-xs); }
+.pf .anon-row__toggle { grid-column: 2; font-size: var(--text-sm); }
+.pf .anon-row--open .anon-row__sub { color: var(--color-orange); font-weight: 800; }
+html[data-look='pop'] .pf .anon-row { transform: none; }
+
+/* The end of the page: two equal full-width buttons and the version. */
+.pf-end { display: grid; gap: 12px; justify-items: stretch; padding-bottom: 8px; }
+.pf-end .btn { width: 100%; }
+.pf-end p { text-align: center; margin: 4px 0 0; }
+
+@keyframes pf-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pf > *, .pf-fold__body { animation: none !important; } }
+
+/* Inside the grouped lists the rows are flat: no second outline, whatever look is on. */
+html[data-look] .pf-list .anon-row,
+html[data-look] .pf-fold__body .card,
+html[data-look] .pf-fold__body .card--default,
+html[data-look] .pf-fold__body .account-section { border: 0 !important; box-shadow: none !important; border-radius: 0; background: transparent; padding-inline: 0; transform: none; }
+html[data-look] .pf-list .anon-row { padding-inline: 16px; border-top: 2px solid var(--border) !important; }
+html[data-look] .pf-list > :first-child.anon-row { border-top: 0 !important; }

@@ -775,3 +775,6 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 
 ## Update 125 – Profile redesign (Snack Pass)
 Signed-in Profile rebuilt from the owner's UI skill: the "Snack Pass" ticket (tilts and catches light under the finger, avatar squashes on tap, points are the biggest thing, perforated stub with Spend points / Send points), two big tiles (My activity, Saved events) that open a sheet under the pass, badges, invite, anonymous nights, install. Your details moved into Settings and account. Navigation and other pages untouched. Guest profile (sign-up) not redesigned yet.
+
+## Update 126 – Profile redesign, whole page
+Second pass using the owner's ui-interaction-design skill (problems listed, fixed section by section). One system under the Snack Pass: daily reward under the pass, tiles, badges as a shelf (ghost medals when empty), Invite + Anonymous nights as rows, settings grouped into five rows that open in place (Your details, Notifications, Look and sound, Get the app, Help and about), full-width admin/sign-out, version. Tour and legal links moved into Help and about for signed-in users. Page arrives top to bottom once. Navigation untouched.

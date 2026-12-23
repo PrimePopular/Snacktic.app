@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Button, Card } from '../../shared/components';
 import { getMyInvite, inviteLink } from './inviteService';
 import type { MyInvite } from './inviteService';
 
@@ -33,11 +32,16 @@ export function InviteCard() {
   }
 
   return (
-    <Card>
-      <h2>Invite friends</h2>
-      <p className="text-secondary">{invite.joined} joined</p>
-      <Button className={copied ? 'btn--ok' : ''} onClick={() => void share()}>{copied ? '✓ Link copied' : 'Share my link'}</Button>
-      {note && <p role="status">{note}</p>}
-    </Card>
+    <div className="pf-row pf-row--invite">
+      <span className="pf-ico" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.500 20c.5-4 3.200-6 6.500-6s6 2 6.500 6M17 5v6M14 8h6" /></svg>
+      </span>
+      <span className="pf-row__t">
+        <strong>Invite friends</strong>
+        <small>{invite.joined === 1 ? '1 friend joined' : `${invite.joined} friends joined`}</small>
+        {note && <small role="status">{note}</small>}
+      </span>
+      <button type="button" className={`pf-mini${copied ? ' pf-mini--ok' : ''}`} onClick={() => void share()}>{copied ? '✓ Copied' : 'Share link'}</button>
+    </div>
   );
 }

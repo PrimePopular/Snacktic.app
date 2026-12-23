@@ -41,13 +41,19 @@ export default function ProfilePage() {
 
   return (
     <>
-      {auth.status === 'signed-in' ? <AccountProfile /> : <GuestProfile />}
-      <DailyReward variant="full" />
-      <p className="help-tour">
-        <Button variant="secondary" onClick={openOnboarding}>
-          Take the Snacktic tour
-        </Button>
-      </p>
+      {auth.status === 'signed-in' ? (
+        <AccountProfile />
+      ) : (
+        <>
+          <GuestProfile />
+          <DailyReward variant="full" />
+          <p className="help-tour">
+            <Button variant="secondary" onClick={openOnboarding}>
+              Take the Snacktic tour
+            </Button>
+          </p>
+        </>
+      )}
     </>
   );
 }

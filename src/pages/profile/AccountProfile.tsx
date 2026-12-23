@@ -44,13 +44,38 @@ function Fold({ icon, title, sub, children }: { icon: ReactNode; title: string; 
   );
 }
 
+/** A place held for something that is planned but not built. Honest label, no pretending. */
+function Soon({ tone, d, title, sub }: { tone: 'a' | 'b' | 'c' | 'd'; d: string; title: string; sub: string }) {
+  return (
+    <li>
+      <div className="pf-row pf-row--soon">
+        <Ico tone={tone} d={d} />
+        <span className="pf-row__t"><strong>{title}</strong><small>{sub}</small></span>
+        <span className="pf-soon">Soon</span>
+      </div>
+    </li>
+  );
+}
+
+function Empty({ d, title, sub }: { d: string; title: string; sub: string }) {
+  return (
+    <div className="pf-empty">
+      <span className="pf-empty__ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>
+      <strong>{title}</strong>
+      <p>{sub}</p>
+      <span className="pf-soon">Soon</span>
+    </div>
+  );
+}
+
 /** What a signed-in student sees: the pass, today's reward, quick places, badges, friends, then settings grouped by what they are for. */
 export function AccountProfile() {
   const auth = useAuth();
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [panel, setPanel] = useState<'send' | 'edit' | null>(null);
-  const [tab, setTab] = useState<'overview' | 'badges' | 'activity' | 'settings'>('overview');
+  const [tab, setTab] = useState<'overview' | 'posts' | 'games' | 'badges' | 'settings'>('overview');
+  const [sub, setSub] = useState<'posts' | 'reposts' | 'saved'>('posts');
   const profile = auth.profile;
   const look = useMyLook(profile?.id);
 
@@ -64,7 +89,7 @@ export function AccountProfile() {
     if (!result.ok) setMessage(result.message);
   }
 
-  const tabs: [typeof tab, string][] = [['overview', 'Overview'], ['badges', 'Badges'], ['activity', 'Activity'], ['settings', 'Settings']];
+  const tabs: [typeof tab, string][] = [['overview', 'About'], ['posts', 'Posts'], ['games', 'Games'], ['badges', 'Badges'], ['settings', 'Settings']];
 
   return (
     <div className="pf">
@@ -100,17 +125,45 @@ export function AccountProfile() {
               <InviteCard />
               <AnonProfileRow />
             </div>
+            <ul className="pf-list" aria-label="Your activity">
+              <Fold icon={<Ico tone="a" d="M3 12h4l3-8 4 16 3-8h4" />} title="My activity" sub="Points, orders, games, rewards">
+                <MyActivity bare />
+              </Fold>
+            </ul>
             <ul className="pf-list" aria-label="Quick links">
               <li><Link to="/saved" className="pf-row pf-row--link"><Ico tone="b" d="M12 21s-7-4.500-9.500-9A5.500 5.500 0 0 1 12 6a5.500 5.500 0 0 1 9.500 6C19 16.500 12 21 12 21Z" /><span className="pf-row__t"><strong>Saved events</strong><small>With reminders</small></span></Link></li>
+              <Soon tone="c" d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h3v3h-3ZM20 14v6h-3" title="Connections" sub="Scan a friend's QR code to link up" />
+              <Soon tone="a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700Z" title="Customise your profile" sub="Themes, frames and effects from Rewards" />
               <li><Link to="/rewards" className="pf-row pf-row--link"><Ico tone="d" d="M20 12v9H4v-9M2 7h20v5H2ZM12 21V7M12 7H7.500a2.500 2.500 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7Z" /><span className="pf-row__t"><strong>Rewards</strong><small>Spend your points</small></span></Link></li>
             </ul>
           </>
         )}
+        {tab === 'posts' && (
+          <>
+            <div className="pf-seg" role="group" aria-label="Posts">
+              {([['posts', 'Posts'], ['reposts', 'Reposts'], ['saved', 'Saved']] as const).map(([k, l]) => (
+                <button key={k} type="button" aria-pressed={sub === k} onClick={() => setSub(k)}>{l}</button>
+              ))}
+            </div>
+            {sub === 'posts' && <Empty d="M4 5h16v11H8l-4 4Z" title="Your posts will live here" sub="Billboards is becoming a feed where you can post, and everything you post shows up on your profile." />}
+            {sub === 'reposts' && <Empty d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" title="Your reposts will live here" sub="Repost posts, events and games. Anyone who opens your profile can see them." />}
+            {sub === 'saved' && <Empty d="M6 3h12v18l-6-4-6 4Z" title="Only you can see Saved" sub="Save posts to read later. Nobody else can see what you save." />}
+          </>
+        )}
+        {tab === 'games' && (
+          <ul className="pf-list" aria-label="Games">
+            <Soon tone="d" d="M6 12h4M8 10v4M15 13h.01M18 11h.01M17.500 6h-11A4.500 4.500 0 0 0 2 10.500v1A4.500 4.500 0 0 0 6.500 16c1.500 0 2-.7 3-2h5c1 1.300 1.500 2 3 2a4.500 4.500 0 0 0 4.500-4.500v-1A4.500 4.500 0 0 0 17.500 6Z" title="Recently played" sub="The games you played last" />
+            <Soon tone="a" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" title="Personal bests" sub="Your top score in each game" />
+            <Soon tone="b" d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" title="Share a high score" sub="Challenge friends and start a local leaderboard" />
+          </ul>
+        )}
         {tab === 'badges' && <SpecialBadges />}
-        {tab === 'activity' && <MyActivity bare />}
         {tab === 'settings' && (
           <>
             <ul className="pf-list" aria-label="Settings">
+              <Soon tone="b" d="M3 10l9-6 9 6v2H3ZM5 12v7M9 12v7M15 12v7M19 12v7M3 20h18" title="Your campus" sub="See more from your school first" />
+              <Soon tone="c" d="M4 6h16M7 12h10M10 18h4" title="Your feed" sub="Choose what Home shows you" />
+              <Soon tone="d" d="M12 5c-5 0-9 4.500-10 7 1 2.500 5 7 10 7s9-4.500 10-7c-1-2.500-5-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" title="Interests on your profile" sub="Pick what people can see" />
               <Fold icon={<Ico tone="a" d="M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />} title="Your details" sub="Nickname and WhatsApp number">
                 <DetailsForm />
               </Fold>

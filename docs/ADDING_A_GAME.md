@@ -47,8 +47,6 @@ window.parent.postMessage(
 );
 ```
 
-
-
 - `score`: the whole-number score the game calculated.
 - `seconds`: how long the round took, in seconds.
 - To go back to the Games page without a result, send `{ source: 'snacktic-game', type: 'exit' }`.

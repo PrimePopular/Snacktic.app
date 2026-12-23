@@ -7,6 +7,7 @@ import './core/app.css';
 import './shared/components/components.css';
 import './styles/responsive.css';
 import './styles/polish.css';
+import './styles/pop.css';
 import App from './core/App';
 import { ErrorBoundary } from './core/ErrorBoundary';
 import { AuthProvider } from './features/authentication';

@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Sticker look (update 124). Everything is scoped to html[data-look='pop'].
+   Idea: the app is a sheet of snack stickers. Thick ink outline, a hard offset shadow, and a real "press down" when you tap.
+   Light: chocolate ink on warm paper. Dark: cream outlines with grape/orange offset shadows on deep plum.
+   Only existing colour tokens are used.
+   ========================================================================== */
+html[data-look='pop'] {
+  --pop-ink: #35231f;
+  --pop-line: 2.5px;
+  --pop-lift: 4px;
+  --pop-shadow: var(--pop-ink);
+  --pop-paper: #fff6e6;
+  --pop-dot: rgb(53 35 31 / 0.11);
+  --pop-ease: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --pop-r: 20px;
+}
+html[data-look='pop'][data-theme='dark'] {
+  --pop-ink: #f4e7d3;
+  --pop-shadow: #a24fd8;
+  --pop-dot: rgb(244 231 211 / 0.08);
+  --pop-paper: #1d1530;
+}
+
+/* Paper with a faint dot grid. */
+html[data-look='pop'] body {
+  background-image: radial-gradient(var(--pop-dot) 1.4px, transparent 1.6px);
+  background-size: 18px 18px;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-look='pop']:not([data-theme='dark']) body { background-color: var(--pop-paper); }
+html[data-look='pop'] .app-main { font-weight: 500; }
+
+/* Type: loud, heavy, tight. */
+html[data-look='pop'] .app-main h1 { font-size: 2.15rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+html[data-look='pop'] .app-main h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; }
+
+/* Section headings get a hand-drawn squiggle instead of a bar. */
+html[data-look='pop'] .featured__head h2,
+html[data-look='pop'] .market-heading,
+html[data-look='pop'] #classic-heading,
+html[data-look='pop'] #events-heading {
+  display: inline-block; padding-bottom: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4' fill='none' stroke='%23ff8a3d' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left bottom / 24px 8px;
+}
+html[data-look='pop'] .featured__head a {
+  padding: 6px 14px; border-radius: 999px; border: var(--pop-line) solid var(--pop-ink); background: var(--bg-surface);
+  box-shadow: 0 3px 0 var(--pop-shadow); text-decoration: none; font-weight: 800;
+  transition: transform .12s, box-shadow .12s;
+}
+html[data-look='pop'] .featured__head a:active { transform: translateY(3px); box-shadow: 0 0 0 var(--pop-shadow); }
+
+/* Stickers: every card-like thing. */
+html[data-look='pop'] .card--default,
+html[data-look='pop'] .feed-card,
+html[data-look='pop'] .ad-card,
+html[data-look='pop'] .bonus-card,
+html[data-look='pop'] .event-card,
+html[data-look='pop'] .duo-card,
+html[data-look='pop'] .badge-card,
+html[data-look='pop'] .reward-card,
+html[data-look='pop'] .slot-card,
+html[data-look='pop'] .install-card,
+html[data-look='pop'] .anon-row,
+html[data-look='pop'] .empty-state,
+html[data-look='pop'] .featured__card {
+  border: var(--pop-line) solid var(--pop-ink);
+  border-radius: var(--pop-r);
+  box-shadow: 0 var(--pop-lift) 0 var(--pop-shadow);
+  transition: transform .14s var(--pop-ease), box-shadow .14s var(--pop-ease);
+}
+html[data-look='pop'] .feed-card:active,
+html[data-look='pop'] .ad-card:active,
+html[data-look='pop'] .bonus-card:active,
+html[data-look='pop'] .event-card:active,
+html[data-look='pop'] .reward-card--tap:active,
+html[data-look='pop'] .featured__card:active,
+html[data-look='pop'] .slot-card:active { transform: translateY(var(--pop-lift)); box-shadow: 0 0 0 var(--pop-shadow); }
+@media (hover: hover) {
+  html[data-look='pop'] .feed-card:hover,
+  html[data-look='pop'] .bonus-card:hover,
+  html[data-look='pop'] .event-card:hover,
+  html[data-look='pop'] .reward-card--tap:hover,
+  html[data-look='pop'] .featured__card:hover { transform: translateY(-3px) rotate(-0.4deg); box-shadow: 0 7px 0 var(--pop-shadow); }
+}
+html[data-look='pop'] .feed-card__media, html[data-look='pop'] .ad-card__media, html[data-look='pop'] .bonus-card__media { border-radius: 14px; border: 2px solid var(--pop-ink); }
+html[data-look='pop'] .featured__rail > li > *, html[data-look='pop'] .market-rail > li > * { box-shadow: 0 var(--pop-lift) 0 var(--pop-shadow); }
+html[data-look='pop'] .featured__rail, html[data-look='pop'] .market-rail { padding: 4px 6px 12px; scroll-snap-type: x mandatory; }
+html[data-look='pop'] .featured__rail > li, html[data-look='pop'] .market-rail > li { scroll-snap-align: start; }
+
+/* Banners: flat, loud, outlined, with a stamp-like offset. */
+html[data-look='pop'] .page-header--banner.page-header--banner,
+html[data-look='pop'] .games-hero.games-hero,
+html[data-look='pop'] .balance-hero.balance-hero,
+html[data-look='pop'] .account-hero.account-hero,
+html[data-look='pop'] .weather-card.weather-card {
+  border: 3px solid var(--pop-ink); border-radius: 28px; padding-block: 24px;
+  box-shadow: 0 6px 0 var(--pop-shadow);
+}
+html[data-look='pop'] .page-header--banner h1, html[data-look='pop'] .games-hero h1 { font-size: 2.5rem; letter-spacing: -0.05em; transform: rotate(-1.2deg); transform-origin: left center; }
+html[data-look='pop'] .weather-card.weather-card { flex-wrap: wrap; row-gap: 10px; }
+html[data-look='pop'] .weather-card__text { flex: 1 1 60%; }
+html[data-look='pop'] .weather-card__use { margin-left: 0; }
+
+/* Buttons: chunky keys. They sink when pressed. */
+html[data-look='pop'] .btn {
+  min-height: 52px; padding-inline: 26px; font-weight: 800; letter-spacing: -0.01em; border-radius: 16px;
+  border: var(--pop-line) solid var(--pop-ink); box-shadow: 0 5px 0 var(--pop-shadow);
+  transition: transform .1s, box-shadow .1s;
+}
+html[data-look='pop'] .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--pop-shadow); }
+html[data-look='pop'] .btn--primary { background: var(--color-orange); color: #35231f; }
+html[data-look='pop'] .btn--primary:hover { background: #ff9a55; }
+html[data-look='pop'] .btn--secondary { background: var(--bg-surface); color: var(--text-primary); }
+html[data-look='pop'] .btn:disabled { box-shadow: 0 2px 0 var(--pop-shadow); transform: translateY(3px); opacity: .55; }
+
+/* Chips, tags and the points counter: stickers, tilted a little. */
+html[data-look='pop'] .points-chip { border: var(--pop-line) solid var(--pop-ink); box-shadow: 0 3px 0 var(--pop-shadow); font-weight: 800; }
+html[data-look='pop'] .content-tag, html[data-look='pop'] .cross-teaser__tag, html[data-look='pop'] .slot-card__tag, html[data-look='pop'] .featured__tag, html[data-look='pop'] .reward-card__tag {
+  border: 2px solid var(--pop-ink); font-weight: 800; transform: rotate(-3deg); box-shadow: 0 2px 0 var(--pop-shadow);
+}
+
+/* Tabs: a pill track with a solid orange thumb. */
+html[data-look='pop'] .app-main [role='tablist'] { padding: 5px; border-radius: 999px; gap: 4px; border: var(--pop-line) solid var(--pop-ink); background: var(--bg-surface); box-shadow: 0 4px 0 var(--pop-shadow); }
+html[data-look='pop'] .app-main [role='tab'] { border-radius: 999px; font-weight: 800; }
+html[data-look='pop'] .app-main [role='tab'][aria-selected='true'] { background: var(--color-orange); color: #35231f; box-shadow: none; }
+html[data-look='pop'] .market-tab--on { background: var(--color-orange); color: #35231f; border: 2px solid var(--pop-ink); }
+
+/* Form fields. */
+html[data-look='pop'] .field__control { border: var(--pop-line) solid var(--pop-ink); border-radius: 14px; box-shadow: 0 3px 0 var(--pop-shadow); }
+
+/* Top bar: solid paper with an ink underline. */
+html[data-look='pop'] .top-bar { background: var(--bg-page); border-bottom: var(--pop-line) solid var(--pop-ink); box-shadow: none; }
+html[data-look='pop'] .top-bar .avatar-button { box-shadow: 0 0 0 2.5px var(--pop-ink), 0 4px 0 2.5px var(--pop-shadow); }
+
+/* Pop-ups slide up as a big sticker sheet. */
+html[data-look='pop'] .modal { border: 3px solid var(--pop-ink); border-radius: 28px; box-shadow: 0 8px 0 var(--pop-shadow); }
+
+/* Keyboard focus. */
+html[data-look='pop'] :where(a, button, [role='button'], input, select, textarea):focus-visible { outline: 3px dashed var(--color-orange); outline-offset: 3px; }
+
+/* Phone: the bottom bar is a chunky dock, the current tab is an orange pill. */
+@media (max-width: 899px) {
+  html[data-look='pop'] .app-shell { padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 28px); }
+  html[data-look='pop'] .app-nav {
+    left: 10px; right: 10px; bottom: calc(var(--safe-bottom) + 12px); height: var(--nav-height); padding-bottom: 0;
+    background: var(--bg-surface); border: 3px solid var(--pop-ink); border-radius: 26px;
+    box-shadow: 0 6px 0 var(--pop-shadow);
+  }
+  html[data-look='pop'] .app-nav__link { color: var(--text-primary); font-weight: 800; }
+  html[data-look='pop'] .app-nav__icon { color: var(--text-primary); }
+  html[data-look='pop'] .app-nav__link[aria-current='page'] .app-nav__icon {
+    background: var(--color-orange); color: #35231f; border: 2px solid var(--pop-ink); border-radius: 16px; box-shadow: 0 3px 0 var(--pop-shadow); transform: translateY(-4px) rotate(-4deg);
+  }
+}
+@media (min-width: 900px) {
+  html[data-look='pop'] .app-nav { border-right: 3px solid var(--pop-ink); }
+}
+
+/* Pages pop in once when opened: a little overshoot, then still. */
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+html[data-look='pop'] .app-main > * { animation: pop-in .38s var(--pop-ease) both; }
+html[data-look='pop'] .app-main > *:nth-child(2) { animation-delay: .04s; }
+html[data-look='pop'] .app-main > *:nth-child(3) { animation-delay: .08s; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-look='pop'] *, html[data-look='pop'] *::before, html[data-look='pop'] *::after { animation: none !important; transition: none !important; }
+}

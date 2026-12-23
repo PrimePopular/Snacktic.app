@@ -767,3 +767,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - One new stylesheet, `src/styles/polish.css`, scoped to `html[data-look='polish']`. Same colours and layout; adds soft card depth, one corner family, button press feedback, a clearer current tab, accent bars on section headings, pill "See all", a roomier weather card, gentle entrance for the first feed items (off for reduced-motion), a consistent focus ring, a faint warm glow at the top of pages.
 - On by default. Profile > Appearance > "New look" switches back to the classic look (saved on the device). To remove the layer for everyone: delete the `import './styles/polish.css'` line in `src/main.tsx`.
 - No SQL.
+
+## Update 123 — New look, bolder pass + narrow-phone fix
+- Fixed: on phones 360px wide or narrower the top bar was too wide and the round profile button was cut off (both looks). Tighter spacing and smaller controls on narrow phones; the share button hides below 340px.
+- New look (still behind Profile > Appearance > "New look"): floating rounded bottom bar, frosted top bar with an orange ring on the profile button, bigger/heavier page titles, taller glossier banners, 26px card corners with depth instead of outlines (light mode), taller bolder buttons with a lit orange, segmented tab switcher, snapping rails, soft page fade-in.
+- No SQL.

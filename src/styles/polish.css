@@ -127,3 +127,82 @@ html[data-look='polish'] .featured__head a:active { transform: scale(0.96); }
 /* Rail tiles (featured and "just added") get the same soft depth as cards. */
 html[data-look='polish'] .featured__rail > li > *,
 html[data-look='polish'] .market-rail > li > * { box-shadow: var(--polish-shadow-1); }
+
+/* ==========================================================================
+   Pass 2 (update 123): the bolder part. Still only colours from the brand palette, still all behind data-look='polish'.
+   ========================================================================== */
+
+/* --- Floating bottom bar (phones). It hovers above the page with its own rounded edge, and the page leaves room for it. --- */
+@media (max-width: 899px) {
+  html[data-look='polish'] .app-shell { padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 26px); }
+  html[data-look='polish'] .app-nav {
+    left: 10px; right: 10px; bottom: calc(var(--safe-bottom) + 10px);
+    height: var(--nav-height); padding-bottom: 0;
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--color-chocolate) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 18px 34px -12px rgb(36 24 21 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+  }
+  html[data-look='polish'][data-theme='dark'] .app-nav { background: #1d1530; box-shadow: 0 18px 34px -10px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.08) inset; }
+}
+
+/* --- Top bar: frosted, so the page glides under it. --- */
+html[data-look='polish'] .top-bar {
+  background: color-mix(in srgb, var(--bg-page) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+html[data-look='polish'] .top-bar .avatar-button { box-shadow: 0 0 0 2px var(--bg-page), 0 0 0 4px var(--color-orange); }
+html[data-look='polish'] .points-chip { box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 6px 14px -6px rgb(255 138 61 / 0.75); }
+
+/* --- Type: bigger, heavier page titles; calmer, smaller captions. --- */
+html[data-look='polish'] .app-main h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+html[data-look='polish'] .app-main h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+html[data-look='polish'] .app-main .text-secondary { letter-spacing: 0.005em; }
+
+/* --- Banners: taller, glossier, with a bigger title. Colours are the same ones as before. --- */
+html[data-look='polish'] .page-header--banner.page-header--banner,
+html[data-look='polish'] .games-hero.games-hero,
+html[data-look='polish'] .balance-hero.balance-hero {
+  border-radius: 28px;
+  padding-block: 22px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 16px 30px -14px rgb(0 0 0 / 0.45);
+}
+html[data-look='polish'] .page-header--banner h1,
+html[data-look='polish'] .games-hero h1 { font-size: 2.1rem; }
+html[data-look='polish'] .weather-card.weather-card { border-radius: 28px; padding-block: 18px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 16px 30px -14px rgb(0 0 0 / 0.4); }
+
+/* --- Cards: bigger corners, no hard outline in light mode, depth does the separating. --- */
+html[data-look='polish'] .card--default,
+html[data-look='polish'] .feed-card,
+html[data-look='polish'] .ad-card,
+html[data-look='polish'] .bonus-card,
+html[data-look='polish'] .event-card,
+html[data-look='polish'] .duo-card,
+html[data-look='polish'] .badge-card { border-radius: 26px; }
+html[data-look='polish']:not([data-theme='dark']) .card--default,
+html[data-look='polish']:not([data-theme='dark']) .feed-card,
+html[data-look='polish']:not([data-theme='dark']) .ad-card,
+html[data-look='polish']:not([data-theme='dark']) .event-card { border-color: transparent; box-shadow: var(--polish-shadow-2); }
+html[data-look='polish'] .feed-card__media, html[data-look='polish'] .ad-card__media, html[data-look='polish'] .bonus-card__media { border-radius: 20px; }
+
+/* --- Buttons: taller, bolder, and the orange gets a little richness (same orange, lit from above). --- */
+html[data-look='polish'] .btn { min-height: 50px; font-weight: 800; padding-inline: 26px; }
+html[data-look='polish'] .btn--primary { background: linear-gradient(180deg, #ff9d5c 0%, var(--accent) 55%, #f27a2a 100%); }
+html[data-look='polish'] .btn--primary:hover { background: linear-gradient(180deg, #ffab70 0%, #ff9248 60%, #f7843a 100%); }
+html[data-look='polish'] .btn--secondary { box-shadow: var(--polish-shadow-1); }
+
+/* --- Tabs: the switcher becomes a proper segmented control. --- */
+html[data-look='polish'] .app-main [role='tablist'] { padding: 5px; border-radius: 999px; gap: 4px; }
+html[data-look='polish'] .app-main [role='tab'] { border-radius: 999px; font-weight: 700; transition: background-color 0.25s var(--polish-ease), color 0.25s var(--polish-ease), box-shadow 0.25s var(--polish-ease); }
+
+/* --- Rails: tiles snap into place and the next one peeks in. --- */
+html[data-look='polish'] .featured__rail, html[data-look='polish'] .market-rail { scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding-bottom: 14px; }
+html[data-look='polish'] .featured__rail > li, html[data-look='polish'] .market-rail > li { scroll-snap-align: start; }
+
+/* --- Empty states: the mascot sits on a soft spotlight. --- */
+html[data-look='polish'] .empty-state { border-radius: 28px; box-shadow: var(--polish-shadow-1); }
+html[data-look='polish'] .empty-state h2, html[data-look='polish'] .empty-state h3 { font-weight: 800; }
+
+/* --- Pages fade in softly when you open them (opacity only, so nothing jumps). --- */
+@keyframes polish-fade { from { opacity: 0; } to { opacity: 1; } }
+html[data-look='polish'] .app-main > * { animation: polish-fade 0.3s var(--polish-ease) both; }

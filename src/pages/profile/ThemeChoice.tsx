@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { getTheme, setTheme } from '../../shared/theme';
 import type { ThemeChoice as Choice } from '../../shared/theme';
+import { getLook, setLook } from '../../shared/look';
 
 const icon = (path: ReactNode) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
@@ -15,6 +16,7 @@ const options: [Choice, string, ReactNode][] = [
 /** Appearance: light, dark, or the same as the phone. */
 export function ThemePicker() {
   const [value, setValue] = useState<Choice>(getTheme);
+  const [fresh, setFresh] = useState(getLook() === 'polish');
   return (
     <div className="theme-picker" role="group" aria-label="Appearance">
       <span className="theme-picker__label">Appearance</span>
@@ -26,6 +28,10 @@ export function ThemePicker() {
           </button>
         ))}
       </div>
+      <label className="theme-picker__look">
+        <input type="checkbox" checked={fresh} onChange={(e) => { setFresh(e.target.checked); setLook(e.target.checked ? 'polish' : 'classic'); }} />
+        <span>New look <small>Softer cards, smoother motion. Switch off to go back to the classic look.</small></span>
+      </label>
     </div>
   );
 }

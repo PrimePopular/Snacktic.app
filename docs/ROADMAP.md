@@ -762,3 +762,8 @@ Removed tap sound on event cards/saves; one banner family (Discover, Billboards,
 - A linked reward must stay up 30 days by default (the owner sets the days when linking). Vouchers stay valid 60 days after purchase, even if the reward ends.
 - Update 118's "Student deals" on Home is removed. Parties never first (guests and new accounts) stays.
 - Still to do: vendors see what's popular; student report with screenshot; ad audience; vendor tour (last).
+
+## Update 122 — New look (UI polish layer)
+- One new stylesheet, `src/styles/polish.css`, scoped to `html[data-look='polish']`. Same colours and layout; adds soft card depth, one corner family, button press feedback, a clearer current tab, accent bars on section headings, pill "See all", a roomier weather card, gentle entrance for the first feed items (off for reduced-motion), a consistent focus ring, a faint warm glow at the top of pages.
+- On by default. Profile > Appearance > "New look" switches back to the classic look (saved on the device). To remove the layer for everyone: delete the `import './styles/polish.css'` line in `src/main.tsx`.
+- No SQL.

@@ -6,6 +6,7 @@ import './styles/global.css';
 import './core/app.css';
 import './shared/components/components.css';
 import './styles/responsive.css';
+import './styles/polish.css';
 import App from './core/App';
 import { ErrorBoundary } from './core/ErrorBoundary';
 import { AuthProvider } from './features/authentication';
@@ -14,6 +15,7 @@ import { initTapFeedback } from './shared/tapFeedback';
 import { initTabGlide } from './shared/tabGlide';
 import { initLastTap } from './shared/lastTap';
 import { initTheme } from './shared/theme';
+import { applyLook } from './shared/look';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -26,6 +28,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 initTheme();
+applyLook();
 registerPwa();
 initTapFeedback();
 initTabGlide();

@@ -98,3 +98,9 @@ export async function ownerEndRequests(): Promise<EndRequest[]> {
   return (rows ?? []).map((r) => ({ requestId: String(r.request_id), rewardId: String(r.reward_id), reward: String(r.reward), business: String(r.business), reason: String(r.reason), liveUntil: (r.live_until as string | null) ?? null, createdAt: String(r.created_at) }));
 }
 export const ownerResolveEndRequest = (requestId: string, approve: boolean) => call<void>('owner_resolve_end_request', { p_request: requestId, p_approve: approve });
+
+// ---- Kept only so an old copy of src/pages/home/DealsRow.tsx (update 118) still compiles if a push left it behind.
+// Nothing uses these any more. Safe to delete together with DealsRow.tsx.
+export interface Deal { offerId: string; business: string; title: string; details: string; discount: string; endsAt: string | null; spotsLeft: number | null; myCode: string | null; myStatus: 'unused' | 'used' | 'expired' | null }
+export async function listDeals(): Promise<Deal[]> { return []; }
+export async function claimVoucher(_offerId: string): Promise<Voucher> { throw new Error('Vouchers are now bought in the Rewards store.'); }

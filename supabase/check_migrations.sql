@@ -71,4 +71,5 @@ select
   position('expire' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 or position('nobody can undo' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 as "079 Unclaimed points expire",
   to_regclass('public.snacktic_posters') is not null as "080 Snacktic account",
   to_regclass('public.snacktic_pool') is not null as "081 Snacktic pool and reposts",
-  to_regclass('public.feed_saves') is not null as "082 Threads, saves, profiles";
+  to_regclass('public.feed_saves') is not null as "082 Threads, saves, profiles",
+  exists (select 1 from information_schema.columns where table_name = 'feed_posts' and column_name = 'source_billboard') as "083 Billboards in the feed";

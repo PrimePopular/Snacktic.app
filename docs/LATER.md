@@ -96,3 +96,12 @@ Other places that show usernames and might need `not hidden`: billboard likes/co
 - **School**: choose/type your school on your profile → unlocks a School badge → unlocks searching for people (see their profile: badges, last game played, recent activity only if they allow, online status; no following). Later a feed per school (do not mix with the party rule). The "web of friends" builds on this.
 - **Vendors see what's popular**: top events (most opened/liked), top games, top ads. Needs per-item open counts (count unique phones in `record_open`).
 - **Mascot animation**: one running-toward-camera-with-cookie clip arrives from the owner (white background; remove it, e.g. colour-key/flood fill, or the owner uses a background remover).
+
+## Added 24 Dec (owner's list)
+- Load test: find how many people can use Snacktic at the same time before it slows or breaks (Supabase free tier and Cloudflare).
+- Dark mode unlocked by using the app at night (an unlock, not on by default).
+- Nickname and display name as two different things (username for finding you, display name for showing; email never shown).
+- "Midnight" purple glow as a buyable pack in Rewards (the dark purple look from before update 135). Anonymous nights keeps its purple.
+- Events: vertical card with a cropped preview, tap opens the whole event full screen with details that can be shown and hidden without scrolling. Admin event picture shape moves to 4:5 at the same time.
+- Ads: never cropped. The advertiser's picture shows as uploaded, vertical or wide. Same card shape as posts, with an Ad label.
+- A "you must be able to read it in light mode" pass on the feed once references are studied (screenshots saved in docs/reference/feed).

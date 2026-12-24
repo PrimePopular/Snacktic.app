@@ -279,3 +279,4 @@ html[data-look] .pf-list .anon-row::before { content: '\1F319'; grid-row: 1 / sp
 .pf-preview strong { font-family: var(--font-heading); font-size: 1.2rem; }
 button.pf-avatar { padding: 0; font-family: var(--font-heading); font-size: 3.4rem; font-weight: 800; color: #35231f; cursor: pointer; }
 button.pf-avatar:disabled { cursor: default; }
+button.pf-row--link { width: 100%; text-align: left; font: inherit; color: inherit; background: var(--bg-surface); }

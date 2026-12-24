@@ -1,4 +1,5 @@
 /** The feed ("Spread"). Part 1: posts with pictures and real views. See supabase/077_feed.sql. */
+import { pictureUrl } from '../../services/pictures';
 import { supabase } from '../../services/database';
 
 export interface SpreadPost {
@@ -38,7 +39,8 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   if (error) throw new Error(error.message.includes('function') ? 'The feed is not set up yet (supabase/077 has not been run).' : error.message);
   return data as T;
 }
-export const imageUrl = (path: string) => client().storage.from('feed').getPublicUrl(path).data.publicUrl;
+/** Pictures made by students live in the feed bucket. Old Billboard pictures keep their own place and start with "pic:". */
+export const imageUrl = (path: string) => (path.startsWith('pic:') ? pictureUrl(path.slice(4)) : client().storage.from('feed').getPublicUrl(path).data.publicUrl);
 
 interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;

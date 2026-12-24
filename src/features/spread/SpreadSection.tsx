@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from '../../core/router';
+import { Logo } from '../../shared/components';
 import { useAuth } from '../authentication';
 import { Composer } from './Composer';
 import { PersonHeader, OfficialHeader } from './PersonHeader';
@@ -40,6 +42,13 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const [kind, setKind] = useState<UserKind>('posts');
   const [refresh, setRefresh] = useState(0);
   const view = stack[stack.length - 1];
+  const feedMode = start === 'feed';
+  // While you are in the feed the page turns immersive: no top bar, a clean page, stars in dark mode.
+  useEffect(() => {
+    if (!feedMode) return undefined;
+    document.documentElement.dataset.section = 'feed';
+    return () => { delete document.documentElement.dataset.section; };
+  }, [feedMode]);
 
   const push = useCallback((v: View) => { setStack((s) => [...s, v]); setKind('posts'); window.history.pushState({ sp: true }, ''); window.scrollTo(0, 0); }, []);
   const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
@@ -98,7 +107,13 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   }
 
   return (
-    <>
+    <div className="sp-root">
+      {feedMode && <span className="sp-stars" aria-hidden="true" />}
+      {feedMode && (
+        <header className="sp-bar">
+          <Link to="/" className="sp-bar__logo" aria-label="Snacktic home"><Logo size={30} showWordmark /></Link>
+        </header>
+      )}
       {view.k === 'feed' && header}
       {view.k === 'feed' && profile && (
         <button type="button" className="sp-prompt" onClick={() => setWriting({ replyTo: null })}>
@@ -123,6 +138,6 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
           onPosted={() => { setWriting(null); setRefresh((n) => n + 1); }}
         />
       )}
-    </>
+    </div>
   );
 }

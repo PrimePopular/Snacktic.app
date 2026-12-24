@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useAuth } from '../authentication';
+import { Composer } from './Composer';
+import { PersonHeader, OfficialHeader } from './PersonHeader';
+import { PostList } from './PostList';
+import { ThreadView } from './ThreadView';
+import type { PostActions } from './PostCard';
+import { getSnackticProfile, listSpread, listUserPosts, settleSpread } from './spreadService';
+import type { SpreadPost, UserKind } from './spreadService';
+import './spread.css';
+
+type View = { k: 'feed' } | { k: 'official' } | { k: 'person'; id: string } | { k: 'thread'; id: string } | { k: 'mine' };
+
+function Tabs({ own, kind, onKind }: { own: boolean; kind: UserKind; onKind: (k: UserKind) => void }) {
+  const list: [UserKind, string][] = [['posts', 'Posts'], ['reposts', 'Reposts'], ...(own ? ([['saved', 'Saved']] as [UserKind, string][]) : [])];
+  return (
+    <div className="pf-seg sp-seg" role="group" aria-label="Show">
+      {list.map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => onKind(k)}>{l}</button>)}
+    </div>
+  );
+}
+
+const EMPTY: Record<UserKind, { title: string; text: string }> = {
+  posts: { title: 'No posts yet', text: 'Posts and responses show here.' },
+  reposts: { title: 'No reposts yet', text: 'Posts reposted from the timeline show here. Anyone who opens this profile can see them.' },
+  saved: { title: 'Nothing saved', text: 'Tap the bookmark on a post to keep it here. Only you can see what you save.' },
+};
+
+/**
+ * Everything about posts in one place: the timeline, a post with its thread, a person's page (posts, reposts, saved) and the Snacktic page.
+ * It keeps its own back stack so "back" always returns to where you were. `start="mine"` is your own list, used inside your profile.
+ */
+export function SpreadSection({ start = 'feed', extras = [], header = null }: { start?: 'feed' | 'mine'; extras?: ReactNode[]; header?: ReactNode }) {
+  const { profile } = useAuth();
+  const [stack, setStack] = useState<View[]>([start === 'mine' ? { k: 'mine' } : { k: 'feed' }]);
+  const [writing, setWriting] = useState<{ replyTo: SpreadPost | null } | null>(null);
+  const [canAs, setCanAs] = useState(false);
+  const [hideFab, setHideFab] = useState(false);
+  const [kind, setKind] = useState<UserKind>('posts');
+  const [refresh, setRefresh] = useState(0);
+  const view = stack[stack.length - 1];
+
+  const push = useCallback((v: View) => { setStack((s) => [...s, v]); setKind('posts'); window.history.pushState({ sp: true }, ''); window.scrollTo(0, 0); }, []);
+  const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
+  // The phone's back button goes back inside Spread first.
+  useEffect(() => {
+    const on = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
+  useEffect(() => { void settleSpread(); void getSnackticProfile().then((i) => setCanAs(i.canPost)); }, []);
+  useEffect(() => {
+    let last = window.scrollY;
+    const on = () => { const y = window.scrollY; if (Math.abs(y - last) < 8) return; setHideFab(y > last && y > 120); last = y; };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  const actions: PostActions = {
+    onOpen: (p) => push({ k: 'thread', id: p.id }),
+    onRespond: (p) => setWriting({ replyTo: p }),
+    onOpenSnacktic: () => push({ k: 'official' }),
+    onOpenPerson: (id) => { if (id) push({ k: 'person', id }); },
+  };
+
+  const loadFeed = useCallback((before?: string) => listSpread(before, false), []);
+  const loadOfficial = useCallback((before?: string) => listSpread(before, true), []);
+  const personId = view.k === 'person' ? view.id : profile?.id ?? '';
+  const loadPerson = useCallback((before?: string) => listUserPosts(personId, kind, before), [personId, kind]);
+
+  let body: ReactNode = null;
+  if (view.k === 'feed') {
+    body = <PostList key="feed" load={loadFeed} actions={actions} extras={extras} refreshKey={refresh} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
+  } else if (view.k === 'official') {
+    body = (
+      <>
+        <OfficialHeader onBack={back} isOwner={profile?.role === 'owner'} />
+        <PostList key="official" load={loadOfficial} actions={actions} refreshKey={refresh} empty={{ title: 'Nothing yet', text: 'Snacktic has not posted yet.' }} />
+      </>
+    );
+  } else if (view.k === 'thread') {
+    body = (
+      <>
+        <button type="button" className="sp-top" onClick={back}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><strong>Post</strong></button>
+        <ThreadView key={view.id} postId={view.id} actions={actions} refreshKey={refresh} onRespond={(p) => setWriting({ replyTo: p })} />
+      </>
+    );
+  } else if (profile) {
+    const own = view.k === 'mine' || view.id === profile.id;
+    body = (
+      <>
+        {view.k === 'person' && <PersonHeader userId={view.id} onBack={back} />}
+        <Tabs own={own} kind={kind} onKind={setKind} />
+        <PostList key={`${personId}-${kind}`} load={loadPerson} actions={actions} refreshKey={refresh} empty={EMPTY[kind]} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      {view.k === 'feed' && header}
+      {body}
+      {profile && view.k === 'feed' && (
+        <button type="button" className={`sp-fab${hideFab ? ' sp-fab--away' : ''}`} aria-label="Write a post" onClick={() => setWriting({ replyTo: null })}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
+      {writing && profile && (
+        <Composer
+          userId={profile.id}
+          name={profile.username || 'Student'}
+          avatarUrl={null}
+          canPostAsSnacktic={canAs}
+          replyTo={writing.replyTo}
+          onClose={() => setWriting(null)}
+          onPosted={() => { setWriting(null); setRefresh((n) => n + 1); }}
+        />
+      )}
+    </>
+  );
+}

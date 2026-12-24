@@ -154,3 +154,36 @@ html[data-look='pop'] .sp-fab { bottom: calc(var(--nav-height) + var(--safe-bott
 .sp-thumbs--big li { flex: 1 1 45%; }
 .sp-thumbs--big button { width: 34px; height: 34px; top: 8px; right: 8px; font-size: 20px; }
 .sp-act em { white-space: nowrap; }
+
+/* ---- Update 134: threads, people, five-item action row ---- */
+.sp-post__foot { max-width: none; margin-right: -4px; }
+.sp-post__foot .sp-act { flex: 0 1 auto; min-width: 44px; }
+.sp-act--reply:hover { color: var(--color-sky, #5aa9ff); }
+.sp-act--rt { color: var(--color-pistachio); }
+.sp-act--rt svg { stroke-width: 2.600; }
+.sp-act--save { flex: 0 0 auto; margin-left: 0; }
+.sp-act--saved { color: var(--color-orange); }
+.sp-act--on { color: var(--color-rose); }
+.sp-act { padding: 0 6px; }
+.sp-who { height: auto; }
+.sp-name:hover, .sp-who:hover + div .sp-name { text-decoration: underline; }
+.sp-post { cursor: default; }
+.sp-post[data-post-id] { cursor: pointer; }
+.sp-post--big .sp-post__body { font-size: 1.25rem; }
+.sp-thread__up .sp-post { padding-bottom: 14px; position: relative; }
+.sp-thread__up .sp-avatar { position: relative; }
+.sp-thread__up .sp-post::after { content: ''; position: absolute; left: 24px; top: 62px; bottom: -6px; width: 2px; background: var(--border); }
+.sp-replybar { margin: 10px 0; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-sunken); color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+.sp-thread__none { padding: 18px 4px; margin: 0; }
+.sp-top { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--text-primary); font: inherit; cursor: pointer; }
+.sp-seg { margin: 6px 0 4px; }
+.sp-avatar--xl { width: 88px; height: 88px; font-size: 2rem; border: 4px solid var(--bg-page); }
+.sp-prof__counts { font-size: var(--text-sm); }
+.sp-prof__edit { justify-self: start; margin-top: 6px; }
+.sp-prof__form { display: grid; gap: 8px; margin-top: 6px; }
+.sp-prof__form textarea { padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-sunken); color: var(--text-primary); font: inherit; }
+.sp-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-swatches button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+.sp-swatches button[aria-pressed='true'] { border-color: var(--text-primary); }
+.sp-post { align-items: start; }
+.sp-who { align-self: start; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; line-height: 0; }

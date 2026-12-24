@@ -16,7 +16,10 @@ export interface SpreadPost {
   /** A post from the Snacktic account. It has no author. */
   official: boolean;
   repostCount: number;
-  /** The post this one repeats, if it is a repost. */
+  replyCount: number;
+  myReposted: boolean;
+  mySaved: boolean;
+  /** The post this one answers, if it is a response. */
   orig: SpreadOriginal | null;
 }
 export interface SpreadOriginal { id: string; username: string; avatarUrl: string | null; body: string; images: string[]; official: boolean; gone: boolean }
@@ -41,25 +44,42 @@ interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;
   edited: boolean; mine: boolean; show_views: boolean; shown_views: number | null;
   generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean; official?: boolean;
-  repost_count?: number; orig_id?: string | null; orig_username?: string | null; orig_avatar?: string | null; orig_body?: string | null; orig_images?: string[] | null; orig_official?: boolean; orig_gone?: boolean;
+  repost_count?: number; reply_count?: number; my_reposted?: boolean; my_saved?: boolean; orig_id?: string | null; orig_username?: string | null; orig_avatar?: string | null; orig_body?: string | null; orig_images?: string[] | null; orig_official?: boolean; orig_gone?: boolean;
+}
+function mapRows(rows: Row[] | null): SpreadPost[] {
+  return (rows ?? []).map((r) => ({
+    id: r.id, authorId: r.author_id ?? '', username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
+    edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
+    generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open, official: !!r.official,
+    repostCount: r.repost_count ?? 0, replyCount: r.reply_count ?? 0, myReposted: !!r.my_reposted, mySaved: !!r.my_saved,
+    orig: r.orig_id ? { id: r.orig_id, username: r.orig_username ?? 'Student', avatarUrl: r.orig_avatar ?? null, body: r.orig_body ?? '', images: r.orig_images ?? [], official: !!r.orig_official, gone: !!r.orig_gone } : null,
+  }));
 }
 export async function listSpread(before?: string, official = false): Promise<SpreadPost[]> {
   let rows: Row[] | null;
   try {
     rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null, p_official: official });
   } catch (e) {
-    // supabase/080 has not been run yet: fall back to the older list so the feed still opens.
+    // an older database (before supabase/080) still has the two-argument list: use it so the feed opens.
     if (official || !(e instanceof Error) || !/feed_list|schema cache|not set up/i.test(e.message)) throw e;
     rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null });
   }
-  return (rows ?? []).map((r) => ({
-    id: r.id, authorId: r.author_id ?? '', username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
-    edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
-    generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open, official: !!r.official,
-    repostCount: r.repost_count ?? 0,
-    orig: r.orig_id ? { id: r.orig_id, username: r.orig_username ?? 'Student', avatarUrl: r.orig_avatar ?? null, body: r.orig_body ?? '', images: r.orig_images ?? [], official: !!r.orig_official, gone: !!r.orig_gone } : null,
-  }));
+  return mapRows(rows);
 }
+/** A post with the posts above it and the responses under it, in reading order. */
+export async function getThread(id: string): Promise<SpreadPost[]> { return mapRows(await call<Row[] | null>('feed_thread', { p_post: id })); }
+export type UserKind = 'posts' | 'reposts' | 'saved';
+export async function listUserPosts(userId: string, kind: UserKind, before?: string): Promise<SpreadPost[]> {
+  return mapRows(await call<Row[] | null>('feed_user_posts', { p_user: userId, p_kind: kind, p_before: before ?? null, p_limit: SPREAD_PAGE }));
+}
+export interface PublicProfile { userId: string; username: string; bio: string; banner: string | null; avatarUrl: string | null; posts: number; reposts: number }
+export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
+  const rows = await call<{ user_id: string; username: string; bio: string; banner: string | null; avatar_url: string | null; posts: number; reposts: number }[] | null>('feed_profile', { p_user: userId });
+  const r = rows?.[0];
+  return r ? { userId: r.user_id, username: r.username, bio: r.bio, banner: r.banner, avatarUrl: r.avatar_url, posts: r.posts, reposts: r.reposts } : null;
+}
+export const toggleRepost = (id: string) => call<boolean>('feed_toggle_repost', { p_post: id });
+export const toggleSave = (id: string) => call<boolean>('feed_toggle_save', { p_post: id });
 
 /** Shrinks a picture to at most 1080px wide and about 150 to 300 KB before it leaves the phone. */
 async function shrink(file: File): Promise<Blob> {
@@ -78,7 +98,7 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error('That picture is too big. Try a smaller one.');
 }
 
-export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, repostOf: string | null = null): Promise<void> {
+export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, replyTo: string | null = null): Promise<void> {
   const paths: string[] = [];
   for (const f of files.slice(0, 4)) {
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
@@ -90,7 +110,7 @@ export async function createSpreadPost(userId: string, body: string, files: File
   }
   const args: Record<string, unknown> = { p_body: body, p_images: paths };
   if (asSnacktic) args.p_as_snacktic = true;
-  if (repostOf) args.p_repost_of = repostOf;
+  if (replyTo) args.p_reply_to = replyTo;
   await call('feed_create_post', args);
 }
 

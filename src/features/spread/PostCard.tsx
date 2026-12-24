@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { POINTS_CHANGED_EVENT } from '../points';
-import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution } from './spreadService';
+import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
 
 /** "5m", "3h", "2d", or a date for older posts. */
@@ -30,7 +30,15 @@ function Official() {
   );
 }
 
-export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: SpreadPost; onChanged: () => void; onOpenSnacktic?: () => void; onRepost?: (p: SpreadPost) => void }) {
+export interface PostActions {
+  onOpen?: (p: SpreadPost) => void;
+  onRespond?: (p: SpreadPost) => void;
+  onOpenSnacktic?: () => void;
+  onOpenPerson?: (userId: string, name: string) => void;
+}
+const TIP_KEY = 'snacktic.spread.tipSeen';
+
+export function PostCard({ post, onChanged, onOpenSnacktic, onOpen, onRespond, onOpenPerson, big = false }: { post: SpreadPost; onChanged: () => void; big?: boolean } & PostActions) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(post.body);
@@ -45,10 +53,18 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: 
   async function give() {
     const undo = post.canUndo;
     await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)));
-    if (!undo) {
+    let seen = false;
+    try { seen = localStorage.getItem(TIP_KEY) === '1'; } catch { /* private mode */ }
+    if (!undo && !seen) {
+      try { localStorage.setItem(TIP_KEY, '1'); } catch { /* private mode */ }
       setTip("Your points went into this post's pool. The poster collects them later. Post something of your own to earn yours.");
-      window.setTimeout(() => setTip(''), 4200);
+      window.setTimeout(() => setTip(''), 6000);
     }
+  }
+
+  async function flip(fn: () => Promise<boolean>) {
+    setError('');
+    try { await fn(); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
   }
 
   async function run(fn: () => Promise<void>) {
@@ -57,17 +73,19 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: 
   }
 
   return (
-    <article className="sp-post" data-post-id={post.id}>
+    <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input')) onOpen(post); }}>
       {post.official ? (
         <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
       ) : (
-        <span className="sp-avatar" aria-hidden="true">
-          {post.avatarUrl ? <img src={post.avatarUrl} alt="" loading="lazy" /> : post.username.charAt(0).toUpperCase()}
-        </span>
+        <button type="button" className="sp-who" aria-label={`Open ${post.username}'s profile`} onClick={() => onOpenPerson?.(post.authorId, post.username)}>
+          <span className="sp-avatar" aria-hidden="true">
+            {post.avatarUrl ? <img src={post.avatarUrl} alt="" loading="lazy" /> : post.username.charAt(0).toUpperCase()}
+          </span>
+        </button>
       )}
       <div className="sp-post__main">
         <header className="sp-post__head">
-          {post.official ? <button type="button" className="sp-name" onClick={onOpenSnacktic}>Snacktic</button> : <strong>{post.username}</strong>}
+          {post.official ? <button type="button" className="sp-name" onClick={onOpenSnacktic}>Snacktic</button> : <button type="button" className="sp-name" onClick={() => onOpenPerson?.(post.authorId, post.username)}>{post.username}</button>}
           {post.official && <Official />}
           <span className="sp-post__time">{ago(post.createdAt)}{post.edited ? ' (edited)' : ''}</span>
           {post.mine && (
@@ -101,7 +119,7 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: 
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
         {post.orig && (
-          <div className="sp-quote">
+          <div className="sp-quote" role="note" aria-label="The post this answers">
             {post.orig.gone ? (
               <p className="text-secondary">This post is no longer available.</p>
             ) : (
@@ -119,11 +137,15 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: 
         )}
         {tip && <p className="sp-tip" role="status">{tip}</p>}
         <footer className="sp-post__foot">
-          <button type="button" className="sp-act sp-act--repost" aria-label={`Repost or reply. Reposted ${post.repostCount} times.`} disabled={!onRepost} onClick={() => onRepost?.(post)}>
+          <button type="button" className="sp-act sp-act--reply" aria-label={`Respond. ${post.replyCount} responses.`} onClick={() => onRespond?.(post)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L3 20.500l1.500-5.200A8 8 0 1 1 21 12Z" /></svg>
+            {post.replyCount > 0 ? nice(post.replyCount) : ''}
+          </button>
+          <button type="button" className={`sp-act sp-act--repost${post.myReposted ? ' sp-act--rt' : ''}`} aria-pressed={post.myReposted} aria-label={post.myReposted ? `Undo repost. Reposted ${post.repostCount} times.` : `Repost to your profile. Reposted ${post.repostCount} times.`} onClick={() => void flip(() => toggleRepost(post.id))}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
             {post.repostCount > 0 ? nice(post.repostCount) : ''}
           </button>
-          {post.mine ? (
+          {post.mine && !post.official ? (
             <span className="sp-act sp-act--static" title="Points this post has received"><Heart />{nice(post.generated)}</span>
           ) : (
             <button
@@ -141,9 +163,11 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: 
             <span className="sp-act sp-act--static" title="Views">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
               {nice(post.views)}
-              {post.mine && !post.showViews && <em> only you</em>}
             </span>
           ) : <span className="sp-act sp-act--static" aria-hidden="true" />}
+          <button type="button" className={`sp-act sp-act--save${post.mySaved ? ' sp-act--saved' : ''}`} aria-pressed={post.mySaved} aria-label={post.mySaved ? 'Remove from your saved posts' : 'Save this post. Only you can see it.'} onClick={() => void flip(() => toggleSave(post.id))}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill={post.mySaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z" /></svg>
+          </button>
         </footer>
         {post.mine && ((post.claimOpen && post.claimAmount > 0) || post.claimed) && (
           <div className="sp-claimrow">

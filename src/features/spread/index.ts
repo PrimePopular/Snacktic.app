@@ -1,3 +1,2 @@
-export { SpreadFeed } from './SpreadFeed';
-export { OfficialHeader } from './OfficialProfile';
+export { SpreadSection } from './SpreadSection';
 export * from './spreadService';

@@ -5,6 +5,7 @@ import { isAdminRole, useAuth } from '../../features/authentication';
 import { SpecialBadges } from '../../features/badges';
 import { DailyReward } from '../../features/daily';
 import { openOnboarding } from '../../features/onboarding';
+import { SpreadSection } from '../../features/spread';
 import { Button, CheckboxField } from '../../shared/components';
 import { InstallCard } from '../../pwa/install';
 import { DetailsForm } from './DetailsForm';
@@ -58,16 +59,6 @@ function Soon({ tone, d, title, sub }: { tone: 'a' | 'b' | 'c' | 'd'; d: string;
   );
 }
 
-function Empty({ d, title, sub }: { d: string; title: string; sub: string }) {
-  return (
-    <div className="pf-empty">
-      <span className="pf-empty__ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>
-      <strong>{title}</strong>
-      <p>{sub}</p>
-      <span className="pf-soon">Soon</span>
-    </div>
-  );
-}
 
 /** What a signed-in student sees: the pass, today's reward, quick places, badges, friends, then settings grouped by what they are for. */
 export function AccountProfile() {
@@ -76,7 +67,6 @@ export function AccountProfile() {
   const [saving, setSaving] = useState(false);
   const [panel, setPanel] = useState<'send' | 'edit' | null>(null);
   const [tab, setTab] = useState<'overview' | 'posts' | 'games' | 'badges' | 'settings'>('overview');
-  const [sub, setSub] = useState<'posts' | 'reposts' | 'saved'>('posts');
   const profile = auth.profile;
   const look = useMyLook(profile?.id);
 
@@ -139,18 +129,7 @@ export function AccountProfile() {
             </ul>
           </>
         )}
-        {tab === 'posts' && (
-          <>
-            <div className="pf-seg" role="group" aria-label="Posts">
-              {([['posts', 'Posts'], ['reposts', 'Reposts'], ['saved', 'Saved']] as const).map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={sub === k} onClick={() => setSub(k)}>{l}</button>
-              ))}
-            </div>
-            {sub === 'posts' && <Empty d="M4 5h16v11H8l-4 4Z" title="Your posts will live here" sub="Billboards is becoming a feed where you can post, and everything you post shows up on your profile." />}
-            {sub === 'reposts' && <Empty d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" title="Your reposts will live here" sub="Repost posts, events and games. Anyone who opens your profile can see them." />}
-            {sub === 'saved' && <Empty d="M6 3h12v18l-6-4-6 4Z" title="Only you can see Saved" sub="Save posts to read later. Nobody else can see what you save." />}
-          </>
-        )}
+        {tab === 'posts' && <SpreadSection start="mine" />}
         {tab === 'games' && (
           <ul className="pf-list" aria-label="Games">
             <Soon tone="d" d="M6 12h4M8 10v4M15 13h.01M18 11h.01M17.500 6h-11A4.500 4.500 0 0 0 2 10.500v1A4.500 4.500 0 0 0 6.500 16c1.500 0 2-.7 3-2h5c1 1.300 1.500 2 3 2a4.500 4.500 0 0 0 4.500-4.500v-1A4.500 4.500 0 0 0 17.500 6Z" title="Recently played" sub="The games you played last" />

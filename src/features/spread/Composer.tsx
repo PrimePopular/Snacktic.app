@@ -7,8 +7,8 @@ import type { SpreadPost } from './spreadService';
 const MAX = 500;
 
 /** Full-screen composer, like X: close on the left, Post on the right, your avatar and a big empty box, tools along the bottom. */
-export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, repost, onClose, onPosted }: {
-  userId: string; name: string; avatarUrl: string | null; canPostAsSnacktic: boolean; repost?: SpreadPost | null; onClose: () => void; onPosted: () => void;
+export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, onClose, onPosted }: {
+  userId: string; name: string; avatarUrl: string | null; canPostAsSnacktic: boolean; replyTo?: SpreadPost | null; onClose: () => void; onPosted: () => void;
 }) {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -42,13 +42,13 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, repost, o
     setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 4));
     e.target.value = '';
   }
-  const empty = text.trim() === '' && files.length === 0 && !repost;
+  const empty = text.trim() === '' && files.length === 0;
   async function post() {
     if (busy || empty) return;
     setBusy(true);
     setError('');
     try {
-      await createSpreadPost(userId, text, files, asSnacktic, repost ? (repost.orig?.id ?? repost.id) : null);
+      await createSpreadPost(userId, text, files, asSnacktic, replyTo ? replyTo.id : null);
       onPosted();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not post.');
@@ -71,7 +71,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, repost, o
           <span className="sp-avatar" aria-hidden="true">{avatarUrl ? <img src={avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</span>
         )}
         <div className="sp-sheet__col">
-          <textarea ref={box} value={text} maxLength={MAX} placeholder={repost ? 'Add your reply' : asSnacktic ? 'Post as Snacktic' : "What's happening?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
+          <textarea ref={box} value={text} maxLength={MAX} placeholder={replyTo ? 'Post your response' : asSnacktic ? 'Post as Snacktic' : "What's happening?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
           {files.length > 0 && (
             <ul className="sp-thumbs sp-thumbs--big"><li className="sp-shape-note">Any shape works. Your picture shows in its own shape.</li>
               {files.map((f, i) => (
@@ -82,10 +82,10 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, repost, o
               ))}
             </ul>
           )}
-          {repost && (
-            <div className="sp-quote">
-              <div className="sp-quote__who"><strong>{repost.official ? 'Snacktic' : repost.username}</strong></div>
-              {(repost.orig ? repost.orig.body : repost.body) && <p>{repost.orig ? repost.orig.body : repost.body}</p>}
+          {replyTo && (
+            <div className="sp-quote" role="note" aria-label="The post you are answering">
+              <div className="sp-quote__who">Responding to <strong>{replyTo.official ? 'Snacktic' : replyTo.username}</strong></div>
+              {replyTo.body && <p>{replyTo.body}</p>}
             </div>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}

@@ -15,7 +15,11 @@ export interface SpreadPost {
   claimOpen: boolean;
   /** A post from the Snacktic account. It has no author. */
   official: boolean;
+  repostCount: number;
+  /** The post this one repeats, if it is a repost. */
+  orig: SpreadOriginal | null;
 }
+export interface SpreadOriginal { id: string; username: string; avatarUrl: string | null; body: string; images: string[]; official: boolean; gone: boolean }
 export interface OwnerSpreadPost {
   id: string; username: string; body: string; createdAt: string; realViews: number; shownViews: number; boostTotal: number; boostDays: number;
   showViews: boolean; deleted: boolean; viewsFrom: number;
@@ -37,6 +41,7 @@ interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;
   edited: boolean; mine: boolean; show_views: boolean; shown_views: number | null;
   generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean; official?: boolean;
+  repost_count?: number; orig_id?: string | null; orig_username?: string | null; orig_avatar?: string | null; orig_body?: string | null; orig_images?: string[] | null; orig_official?: boolean; orig_gone?: boolean;
 }
 export async function listSpread(before?: string, official = false): Promise<SpreadPost[]> {
   let rows: Row[] | null;
@@ -51,6 +56,8 @@ export async function listSpread(before?: string, official = false): Promise<Spr
     id: r.id, authorId: r.author_id ?? '', username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
     edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
     generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open, official: !!r.official,
+    repostCount: r.repost_count ?? 0,
+    orig: r.orig_id ? { id: r.orig_id, username: r.orig_username ?? 'Student', avatarUrl: r.orig_avatar ?? null, body: r.orig_body ?? '', images: r.orig_images ?? [], official: !!r.orig_official, gone: !!r.orig_gone } : null,
   }));
 }
 
@@ -71,7 +78,7 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error('That picture is too big. Try a smaller one.');
 }
 
-export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false): Promise<void> {
+export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, repostOf: string | null = null): Promise<void> {
   const paths: string[] = [];
   for (const f of files.slice(0, 4)) {
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
@@ -81,7 +88,10 @@ export async function createSpreadPost(userId: string, body: string, files: File
     if (up.error) throw new Error(up.error.message.toLowerCase().includes('bucket') ? 'Pictures are not set up yet (run supabase/077).' : up.error.message);
     paths.push(path);
   }
-  await call('feed_create_post', asSnacktic ? { p_body: body, p_images: paths, p_as_snacktic: true } : { p_body: body, p_images: paths });
+  const args: Record<string, unknown> = { p_body: body, p_images: paths };
+  if (asSnacktic) args.p_as_snacktic = true;
+  if (repostOf) args.p_repost_of = repostOf;
+  await call('feed_create_post', args);
 }
 
 export const editSpreadPost = (id: string, body: string) => call<void>('feed_edit_post', { p_id: id, p_body: body });
@@ -130,3 +140,4 @@ export async function ownerSnackticPosters(): Promise<PosterRow[]> {
 }
 export const ownerSetSnackticPoster = (id: string, on: boolean) => call<void>('owner_set_snacktic_poster', { p_user: id, p_on: on });
 export const ownerSetSnackticProfile = (bio: string, banner: string) => call<void>('owner_set_snacktic_profile', { p_bio: bio, p_banner: banner });
+export const ownerSnackticPool = () => call<number>('owner_snacktic_pool');

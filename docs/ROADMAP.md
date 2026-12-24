@@ -796,3 +796,6 @@ One section: Billboards and Spread are merged and named Spread (nav label, page 
 
 ## Update 132
 Spread redesign. X-style rows; hearts replace the coin; one give per person per post (admins too; tap again within 3 minutes to take it back). Full-screen composer opened by a + button that shrinks while you scroll. Snacktic account (SQL 080): mascot avatar, Official tag, own profile page, owner picks which admins can post as it (admin > Spread), bio and banner editable there. Next: Rewards cosmetics shop plus an admin page to add cosmetics, reposts, saves, view payouts, ads, Anonymous timer.
+
+## Update 133
+Spread: heart moved to the middle of the action row (repost, heart, views) like X; a small message appears after giving ("your points went into this post's pool"). + button hides on scroll down and returns on scroll up. Pictures keep their own shape. Reposts: a repost is also a reply, shows the original underneath, counts shown. SQL 081: unclaimed points go to the Snacktic pool (owner sees the total in admin > Spread); deleting before the claim window still refunds givers. Cosmetics: `src/cosmetics` registry + `docs/COSMETICS_GUIDE.md` so John Paul can code items and send them. Service worker v8 so old phones drop stale saved files. Not done: Anonymous timer / events scheduler, Rewards shop wiring.

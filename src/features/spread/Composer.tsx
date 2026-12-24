@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createSpreadPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
+import type { SpreadPost } from './spreadService';
 
 const MAX = 500;
 
 /** Full-screen composer, like X: close on the left, Post on the right, your avatar and a big empty box, tools along the bottom. */
-export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, onClose, onPosted }: {
-  userId: string; name: string; avatarUrl: string | null; canPostAsSnacktic: boolean; onClose: () => void; onPosted: () => void;
+export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, repost, onClose, onPosted }: {
+  userId: string; name: string; avatarUrl: string | null; canPostAsSnacktic: boolean; repost?: SpreadPost | null; onClose: () => void; onPosted: () => void;
 }) {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -41,13 +42,13 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, onClose, 
     setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 4));
     e.target.value = '';
   }
-  const empty = text.trim() === '' && files.length === 0;
+  const empty = text.trim() === '' && files.length === 0 && !repost;
   async function post() {
     if (busy || empty) return;
     setBusy(true);
     setError('');
     try {
-      await createSpreadPost(userId, text, files, asSnacktic);
+      await createSpreadPost(userId, text, files, asSnacktic, repost ? (repost.orig?.id ?? repost.id) : null);
       onPosted();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not post.');
@@ -70,16 +71,22 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, onClose, 
           <span className="sp-avatar" aria-hidden="true">{avatarUrl ? <img src={avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</span>
         )}
         <div className="sp-sheet__col">
-          <textarea ref={box} value={text} maxLength={MAX} placeholder={asSnacktic ? 'Post as Snacktic' : "What's happening?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
+          <textarea ref={box} value={text} maxLength={MAX} placeholder={repost ? 'Add your reply' : asSnacktic ? 'Post as Snacktic' : "What's happening?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
           {files.length > 0 && (
-            <ul className="sp-thumbs sp-thumbs--big">
+            <ul className="sp-thumbs sp-thumbs--big"><li className="sp-shape-note">Any shape works. Your picture shows in its own shape.</li>
               {files.map((f, i) => (
                 <li key={`${f.name}${i}`}>
-                  <img src={urls[i]} alt="" />
+                  <img src={urls[i]} alt="Picture to post" />
                   <button type="button" aria-label="Remove picture" onClick={() => setFiles(files.filter((_, j) => j !== i))}>×</button>
                 </li>
               ))}
             </ul>
+          )}
+          {repost && (
+            <div className="sp-quote">
+              <div className="sp-quote__who"><strong>{repost.official ? 'Snacktic' : repost.username}</strong></div>
+              {(repost.orig ? repost.orig.body : repost.body) && <p>{repost.orig ? repost.orig.body : repost.body}</p>}
+            </div>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
         </div>

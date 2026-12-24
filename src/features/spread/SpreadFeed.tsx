@@ -16,7 +16,8 @@ export function SpreadFeed({ extras = [], official = false, onOpenSnacktic }: { 
   const [error, setError] = useState('');
   const [writing, setWriting] = useState(false);
   const [canAsSnacktic, setCanAsSnacktic] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
+  const [hideFab, setHideFab] = useState(false);
+  const [repost, setRepost] = useState<SpreadPost | null>(null);
   const seen = useRef(new Set<string>());
   const queue = useRef<string[]>([]);
 
@@ -34,12 +35,17 @@ export function SpreadFeed({ extras = [], official = false, onOpenSnacktic }: { 
   useEffect(() => { void settleSpread().then(() => load()); }, [load]);
   useEffect(() => { if (!official) void getSnackticProfile().then((i) => setCanAsSnacktic(i.canPost)); }, [official]);
 
-  // The + button shrinks while the page moves and pops back when it stops.
+  // The + button hides while you scroll down and comes back when you scroll up, like X.
   useEffect(() => {
-    let t = 0;
-    const on = () => { setScrolling(true); window.clearTimeout(t); t = window.setTimeout(() => setScrolling(false), 220); };
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setHideFab(y > last && y > 120);
+      last = y;
+    };
     window.addEventListener('scroll', on, { passive: true });
-    return () => { window.removeEventListener('scroll', on); window.clearTimeout(t); };
+    return () => window.removeEventListener('scroll', on);
   }, []);
 
   // Count views: watch each card, send them in small batches.
@@ -83,7 +89,7 @@ export function SpreadFeed({ extras = [], official = false, onOpenSnacktic }: { 
           <div className="sp-list">
             {posts.map((p, i) => (
               <Fragment key={p.id}>
-                <PostCard post={p} onChanged={() => void load()} onOpenSnacktic={onOpenSnacktic} />
+                <PostCard post={p} onChanged={() => void load()} onOpenSnacktic={onOpenSnacktic} onRepost={(x) => setRepost(x)} />
                 {/* a post from Snacktic after every 4 student posts */}
                 {extras.length > 0 && (i + 1) % 4 === 0 && (
                   <div className="sp-official">{extras[(Math.floor((i + 1) / 4) - 1) % extras.length]}</div>
@@ -95,18 +101,19 @@ export function SpreadFeed({ extras = [], official = false, onOpenSnacktic }: { 
         </>
       )}
       {profile && !official && (
-        <button type="button" className={`sp-fab${scrolling ? ' sp-fab--away' : ''}`} aria-label="Write a post" onClick={() => setWriting(true)}>
+        <button type="button" className={`sp-fab${hideFab ? ' sp-fab--away' : ''}`} aria-label="Write a post" onClick={() => setWriting(true)}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
       )}
-      {writing && profile && (
+      {(writing || repost) && profile && (
         <Composer
           userId={profile.id}
           name={profile.username || 'Student'}
           avatarUrl={null}
           canPostAsSnacktic={canAsSnacktic}
-          onClose={() => setWriting(false)}
-          onPosted={() => { setWriting(false); void load(); }}
+          repost={repost}
+          onClose={() => { setWriting(false); setRepost(null); }}
+          onPosted={() => { setWriting(false); setRepost(null); void load(); }}
         />
       )}
     </div>

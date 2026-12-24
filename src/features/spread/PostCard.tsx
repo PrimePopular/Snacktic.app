@@ -30,15 +30,25 @@ function Official() {
   );
 }
 
-export function PostCard({ post, onChanged, onOpenSnacktic }: { post: SpreadPost; onChanged: () => void; onOpenSnacktic?: () => void }) {
+export function PostCard({ post, onChanged, onOpenSnacktic, onRepost }: { post: SpreadPost; onChanged: () => void; onOpenSnacktic?: () => void; onRepost?: (p: SpreadPost) => void }) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(post.body);
   const [error, setError] = useState('');
+  const [tip, setTip] = useState('');
 
   async function points(fn: () => Promise<unknown>) {
     setError('');
     try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
+  }
+
+  async function give() {
+    const undo = post.canUndo;
+    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)));
+    if (!undo) {
+      setTip("Your points went into this post's pool. The poster collects them later. Post something of your own to earn yours.");
+      window.setTimeout(() => setTip(''), 4200);
+    }
   }
 
   async function run(fn: () => Promise<void>) {
@@ -90,7 +100,29 @@ export function PostCard({ post, onChanged, onOpenSnacktic }: { post: SpreadPost
           </div>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
+        {post.orig && (
+          <div className="sp-quote">
+            {post.orig.gone ? (
+              <p className="text-secondary">This post is no longer available.</p>
+            ) : (
+              <>
+                <div className="sp-quote__who">
+                  {post.orig.official ? <SnackticAvatar size={20} /> : <span className="sp-avatar sp-avatar--tiny" aria-hidden="true">{post.orig.avatarUrl ? <img src={post.orig.avatarUrl} alt="" /> : post.orig.username.charAt(0).toUpperCase()}</span>}
+                  <strong>{post.orig.username}</strong>
+                  {post.orig.official && <Official />}
+                </div>
+                {post.orig.body && <p>{post.orig.body}</p>}
+                {post.orig.images.length > 0 && <img className="sp-quote__pic" src={imageUrl(post.orig.images[0])} alt="" loading="lazy" />}
+              </>
+            )}
+          </div>
+        )}
+        {tip && <p className="sp-tip" role="status">{tip}</p>}
         <footer className="sp-post__foot">
+          <button type="button" className="sp-act sp-act--repost" aria-label={`Repost or reply. Reposted ${post.repostCount} times.`} disabled={!onRepost} onClick={() => onRepost?.(post)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
+            {post.repostCount > 0 ? nice(post.repostCount) : ''}
+          </button>
           {post.mine ? (
             <span className="sp-act sp-act--static" title="Points this post has received"><Heart />{nice(post.generated)}</span>
           ) : (
@@ -100,23 +132,25 @@ export function PostCard({ post, onChanged, onOpenSnacktic }: { post: SpreadPost
               disabled={post.myGiven > 0 && !post.canUndo}
               aria-pressed={post.myGiven > 0}
               aria-label={post.canUndo ? `Take back your points. This post has ${post.generated}.` : post.myGiven > 0 ? `You gave to this post. It has ${post.generated}.` : `Give points. This post has ${post.generated}.`}
-              onClick={() => void points(() => (post.canUndo ? takeBackContribution(post.id) : contributeToPost(post.id)))}
+              onClick={() => void give()}
             >
               <Heart filled={post.myGiven > 0} />{nice(post.generated)}
             </button>
           )}
-          {post.views !== null && (
+          {post.views !== null ? (
             <span className="sp-act sp-act--static" title="Views">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
               {nice(post.views)}
               {post.mine && !post.showViews && <em> only you</em>}
             </span>
-          )}
-          {post.mine && post.claimOpen && post.claimAmount > 0 && (
-            <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount}</button>
-          )}
-          {post.mine && post.claimed && <span className="sp-claimed">Claimed</span>}
+          ) : <span className="sp-act sp-act--static" aria-hidden="true" />}
         </footer>
+        {post.mine && ((post.claimOpen && post.claimAmount > 0) || post.claimed) && (
+          <div className="sp-claimrow">
+            {post.claimOpen && post.claimAmount > 0 && <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount} points</button>}
+            {post.claimed && <span className="sp-claimed">Claimed</span>}
+          </div>
+        )}
       </div>
     </article>
   );

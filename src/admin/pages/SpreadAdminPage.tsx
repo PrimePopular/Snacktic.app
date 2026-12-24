@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getSnackticProfile, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
+import { getSnackticProfile, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
 import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
 import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
@@ -16,6 +16,7 @@ export function SpreadAdminPage() {
   const [claimAfter, setClaimAfter] = useState('7');
   const [windowDays, setWindowDays] = useState('14');
   const [posters, setPosters] = useState<PosterRow[]>([]);
+  const [pool, setPool] = useState<number | null>(null);
   const [bio, setBio] = useState('');
   const [banner, setBanner] = useState('sunrise');
   const [total, setTotal] = useState<Record<string, string>>({});
@@ -34,6 +35,7 @@ export function SpreadAdminPage() {
   useEffect(() => { void load(); }, [load]);
   const loadPosters = useCallback(async () => {
     try { setPosters(await ownerSnackticPosters()); } catch { setPosters([]); }
+    try { setPool(await ownerSnackticPool()); } catch { setPool(null); }
     const info = await getSnackticProfile();
     setBio(info.bio);
     setBanner(info.banner);
@@ -63,6 +65,8 @@ export function SpreadAdminPage() {
       <Card>
         <h2>Snacktic account</h2>
         <p className="text-secondary">Snacktic is a pretend profile with the mascot as its picture. You can always post as it. Pick which admins can too. Nobody can tell who wrote a Snacktic post.</p>
+        <p><strong>Snacktic pool: {pool === null ? 'not set up yet (run supabase/081)' : `${pool} points`}</strong></p>
+        <p className="text-secondary">Points on posts nobody claimed in time land here. Only you can see this.</p>
         {posters.length === 0 && <p className="text-secondary">No admins yet (or supabase/080 has not been run).</p>}
         {posters.map((a) => (
           <div key={a.userId} className="sp-poster">

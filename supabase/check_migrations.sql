@@ -69,4 +69,5 @@ select
   to_regclass('public.feed_posts') is not null as "077 Feed posts",
   to_regclass('public.feed_contributions') is not null as "078 Feed contributions",
   position('expire' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 or position('nobody can undo' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 as "079 Unclaimed points expire",
-  to_regclass('public.snacktic_posters') is not null as "080 Snacktic account";
+  to_regclass('public.snacktic_posters') is not null as "080 Snacktic account",
+  to_regclass('public.snacktic_pool') is not null as "081 Snacktic pool and reposts";

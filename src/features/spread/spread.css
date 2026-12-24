@@ -43,3 +43,24 @@ html[data-look='pop'] .sp { --sp-ink: var(--pop-ink); --sp-w: 2.5px; --sp-sh: 0 
 html[data-look='pop'] .sp-switch { background: var(--bg-surface); border: 2.5px solid var(--pop-ink); box-shadow: 0 4px 0 var(--pop-shadow); }
 .sp-switch button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-weight: 800; cursor: pointer; }
 .sp-switch button[aria-pressed='true'] { background: var(--color-orange); color: #35231f; }
+
+/* Twitter-style timeline: flat rows with a line between them, in every look. */
+.sp-list { gap: 0; border-top: 1.5px solid var(--border); }
+.sp-post { border: 0; border-bottom: 1.5px solid var(--border); border-radius: 0; box-shadow: none; background: transparent; padding: 14px 4px; }
+html[data-look='pop'] .sp-list { border-top: 2.5px solid var(--pop-ink); }
+html[data-look='pop'] .sp-post { border: 0; border-bottom: 2px solid var(--border); box-shadow: none; }
+.sp-menu { right: 4px; }
+.sp-give, .sp-gen { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: transparent; color: var(--text-secondary); font: inherit; font-weight: 800; }
+.sp-give { cursor: pointer; transition: transform .12s; }
+.sp-give:active { transform: scale(.92); }
+.sp-give--on { color: #35231f; background: var(--color-orange); border-color: var(--color-orange); }
+.sp-gen { border-style: dashed; }
+.sp-undo, .sp-claim { min-height: 34px; padding: 0 12px; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; }
+.sp-undo { border: 1.5px solid var(--border); background: var(--bg-sunken); color: var(--text-primary); }
+.sp-claim { border: 0; background: var(--color-pistachio); color: #35231f; }
+.sp-claimed { font-size: var(--text-xs); }
+.sp-post__foot { flex-wrap: wrap; }
+.sp-tap { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-tap button { min-width: 48px; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; }
+.sp-tap button[aria-pressed='true'] { background: var(--color-orange); color: #35231f; border-color: var(--color-orange); }
+.sp-tap input { min-height: 44px; width: 130px; padding: 0 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; }

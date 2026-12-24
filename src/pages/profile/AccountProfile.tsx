@@ -18,6 +18,7 @@ import { useMyLook } from './profileLook';
 import { SendPoints } from './SendPoints';
 import { SoundToggle } from './SoundToggle';
 import { ThemePicker } from './ThemeChoice';
+import { TapAmount } from './TapAmount';
 import { AnonProfileRow } from '../../features/anonymous/AnonHome';
 
 /** One small line icon in a coloured chip. Every row on this page uses the same chip, so the page reads as one system. */
@@ -166,6 +167,9 @@ export function AccountProfile() {
               <Soon tone="d" d="M12 5c-5 0-9 4.500-10 7 1 2.500 5 7 10 7s9-4.500 10-7c-1-2.500-5-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" title="Interests on your profile" sub="Pick what people can see" />
               <Fold icon={<Ico tone="a" d="M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />} title="Your details" sub="Nickname and WhatsApp number">
                 <DetailsForm />
+              </Fold>
+              <Fold icon={<Ico tone="d" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v10M9.500 9.500h4a1.800 1.800 0 0 1 0 3.600h-3a1.800 1.800 0 0 0 0 3.600H15" />} title="Points per tap" sub="How much you give when you appreciate a post">
+                <TapAmount />
               </Fold>
               <Fold icon={<Ico tone="b" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a1.900 1.900 0 0 0 3.400 0" />} title="Notifications" sub="Phone alerts and email news">
                 <CheckboxField checked={profile.marketingOptIn} disabled={saving} onChange={(e) => void toggleNews(e.target.checked)}>

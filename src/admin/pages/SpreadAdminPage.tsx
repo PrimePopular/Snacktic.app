@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ownerSpreadBoost, ownerSpreadOverview, ownerSpreadViewsFrom } from '../../features/spread';
+import { ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
 import type { OwnerSpreadPost } from '../../features/spread';
 import { Button, Card, Loading, TextField } from '../../shared/components';
 
@@ -11,6 +11,9 @@ export function SpreadAdminPage() {
   const [posts, setPosts] = useState<OwnerSpreadPost[] | null>(null);
   const [message, setMessage] = useState('');
   const [from, setFrom] = useState('0');
+  const [maxTap, setMaxTap] = useState('10');
+  const [claimAfter, setClaimAfter] = useState('7');
+  const [windowDays, setWindowDays] = useState('14');
   const [total, setTotal] = useState<Record<string, string>>({});
   const [days, setDays] = useState<Record<string, string>>({});
 
@@ -39,6 +42,11 @@ export function SpreadAdminPage() {
         <p className="text-secondary">Real views are what students actually opened. Shown views add your boost on top, rising slowly. Views never pay points yet.</p>
         <TextField label="Show a post's view count to others from" type="number" value={from} onChange={(e) => setFrom(e.target.value)} hint="0 shows it always. Below this number only the poster sees it." />
         <Button onClick={() => void run(() => ownerSpreadViewsFrom(Number(from) || 0), 'Saved.')}>Save</Button>
+        <h3>Points rules</h3>
+        <TextField label="Most a student can give in one tap" type="number" value={maxTap} onChange={(e) => setMaxTap(e.target.value)} hint="Admins and you can give any amount, from your own balance." />
+        <TextField label="A post can be claimed after (days)" type="number" value={claimAfter} onChange={(e) => setClaimAfter(e.target.value)} />
+        <TextField label="Days to claim before points go back to the givers" type="number" value={windowDays} onChange={(e) => setWindowDays(e.target.value)} />
+        <Button onClick={() => void run(() => ownerSpreadRules(Number(maxTap) || 10, Number(claimAfter) || 7, Number(windowDays) || 14), 'Rules saved.')}>Save rules</Button>
         {message && <p role="status">{message}</p>}
       </Card>
       {posts.length === 0 && <p className="text-secondary">No posts yet.</p>}

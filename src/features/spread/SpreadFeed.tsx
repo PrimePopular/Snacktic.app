@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useAuth } from '../authentication';
 import { Button, EmptyState, Loading } from '../../shared/components';
 import { PostCard } from './PostCard';
-import { createSpreadPost, listSpread, recordSpreadViews, SPREAD_PAGE } from './spreadService';
+import { createSpreadPost, listSpread, recordSpreadViews, settleSpread, SPREAD_PAGE } from './spreadService';
 import type { SpreadPost } from './spreadService';
 import './spread.css';
 
@@ -31,7 +31,7 @@ export function SpreadFeed() {
       setError(e instanceof Error ? e.message : 'Could not load the feed.');
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void settleSpread().then(() => load()); }, [load]);
 
   // Count views: watch each card, send them in small batches.
   useEffect(() => {

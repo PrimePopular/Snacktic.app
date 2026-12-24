@@ -36,6 +36,10 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
 
   return (
     <form className="pf-edit" onSubmit={(e) => void submit(e)} noValidate>
+      <div className="pf-preview" style={{ background: bannerCss(banner, me.username) }} aria-hidden="true">
+        <span className="pf-preview__dot">{(nickname || me.username).charAt(0).toUpperCase()}</span>
+        <strong>{nickname || me.username}</strong>
+      </div>
       <TextField label="Nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} autoCapitalize="none" maxLength={20} hint="This is the name people see. Your email is never shown." />
       <TextField label="About you" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={140} hint={`${140 - bio.length} left`} />
       <fieldset className="pf-colors">

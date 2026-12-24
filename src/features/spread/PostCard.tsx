@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews } from './spreadService';
+import { POINTS_CHANGED_EVENT } from '../points';
+import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution } from './spreadService';
 import type { SpreadPost } from './spreadService';
 
 /** "5m", "3h", "2d", or a date for older posts. */
@@ -13,11 +14,22 @@ function ago(iso: string): string {
 }
 const nice = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n));
 
+function Coin() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M9.500 9.500h4a1.800 1.800 0 0 1 0 3.600h-3a1.800 1.800 0 0 0 0 3.600H15" /></svg>
+  );
+}
+
 export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () => void }) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(post.body);
   const [error, setError] = useState('');
+
+  async function points(fn: () => Promise<unknown>) {
+    setError('');
+    try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
+  }
 
   async function run(fn: () => Promise<void>) {
     setError('');
@@ -64,6 +76,20 @@ export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () 
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
         <footer className="sp-post__foot">
+          {post.mine ? (
+            <span className="sp-gen" title="Points this post has received">
+              <Coin />{nice(post.generated)}
+            </span>
+          ) : (
+            <button type="button" className={`sp-give${post.myGiven > 0 ? ' sp-give--on' : ''}`} aria-label={`Give points. This post has ${post.generated}.`} onClick={() => void points(() => contributeToPost(post.id))}>
+              <Coin />{nice(post.generated)}
+            </button>
+          )}
+          {post.canUndo && <button type="button" className="sp-undo" onClick={() => void points(() => takeBackContribution(post.id))}>Undo</button>}
+          {post.mine && post.claimOpen && post.claimAmount > 0 && (
+            <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount}</button>
+          )}
+          {post.mine && post.claimed && <span className="sp-claimed">Claimed</span>}
           {post.views !== null && (
             <span className="sp-views" title="Views">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>

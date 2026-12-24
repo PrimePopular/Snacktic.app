@@ -272,3 +272,8 @@ html[data-look] .pf-list .anon-row::before { content: '\1F319'; grid-row: 1 / sp
 .pf-seg { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--bg-sunken); }
 .pf-seg button { flex: 1; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-weight: 800; cursor: pointer; }
 .pf-seg button[aria-pressed='true'] { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+
+/* Live preview in Edit profile: the banner changes the moment you tap a colour. */
+.pf-preview { display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 18px; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .35); transition: background .2s; }
+.pf-preview__dot { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--color-orange); color: #35231f; text-shadow: none; font-family: var(--font-heading); font-weight: 800; border: 3px solid rgb(255 255 255 / .85); }
+.pf-preview strong { font-family: var(--font-heading); font-size: 1.2rem; }

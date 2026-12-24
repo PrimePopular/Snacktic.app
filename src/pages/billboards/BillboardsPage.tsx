@@ -89,7 +89,7 @@ function BillboardsView() {
 /** Two tabs: the Billboards you already know, and Spread, where students post. The choice is remembered for the session. */
 export default function BillboardsPage() {
   const [tab, setTab] = useState<'billboards' | 'spread'>(() => {
-    try { return sessionStorage.getItem('snacktic.bbtab') === 'spread' ? 'spread' : 'billboards'; } catch { return 'billboards'; }
+    try { return sessionStorage.getItem('snacktic.bbtab') === 'billboards' ? 'billboards' : 'spread'; } catch { return 'spread'; }
   });
   function choose(t: 'billboards' | 'spread') {
     setTab(t);
@@ -98,8 +98,8 @@ export default function BillboardsPage() {
   return (
     <>
       <div className="sp-switch" role="group" aria-label="Billboards or Spread">
-        <button type="button" aria-pressed={tab === 'billboards'} onClick={() => choose('billboards')}>Billboards</button>
         <button type="button" aria-pressed={tab === 'spread'} onClick={() => choose('spread')}>Spread</button>
+        <button type="button" aria-pressed={tab === 'billboards'} onClick={() => choose('billboards')}>Featured</button>
       </div>
       {tab === 'billboards' ? <BillboardsView /> : (
         <>

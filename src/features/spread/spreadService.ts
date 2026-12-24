@@ -6,6 +6,13 @@ export interface SpreadPost {
   edited: boolean; mine: boolean; showViews: boolean;
   /** null when the number is hidden from this reader. */
   views: number | null;
+  /** Everyone sees this total. Nobody sees who gave. */
+  generated: number;
+  myGiven: number;
+  canUndo: boolean;
+  claimAmount: number;
+  claimed: boolean;
+  claimOpen: boolean;
 }
 export interface OwnerSpreadPost {
   id: string; username: string; body: string; createdAt: string; realViews: number; shownViews: number; boostTotal: number; boostDays: number;
@@ -27,12 +34,14 @@ export const imageUrl = (path: string) => client().storage.from('feed').getPubli
 interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;
   edited: boolean; mine: boolean; show_views: boolean; shown_views: number | null;
+  generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean;
 }
 export async function listSpread(before?: string): Promise<SpreadPost[]> {
   const rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null });
   return (rows ?? []).map((r) => ({
     id: r.id, authorId: r.author_id, username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
     edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
+    generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open,
   }));
 }
 
@@ -84,3 +93,14 @@ export async function ownerSpreadOverview(): Promise<OwnerSpreadPost[]> {
 }
 export const ownerSpreadBoost = (id: string, total: number, days: number) => call<void>('owner_feed_boost', { p_id: id, p_total: total, p_days: days });
 export const ownerSpreadViewsFrom = (n: number) => call<void>('owner_set_feed_views_from', { p_n: n });
+
+/** Points: a contribution is a transfer from you to the post. */
+export const contributeToPost = (id: string, amount?: number) => call<number>('feed_contribute', { p_post: id, p_amount: amount ?? null });
+export const takeBackContribution = (id: string) => call<number>('feed_uncontribute', { p_post: id });
+export const claimPost = (id: string) => call<number>('feed_claim', { p_post: id });
+export const settleSpread = async () => { try { await call<number>('feed_settle'); } catch { /* best effort */ } };
+export async function getMyTap(): Promise<number> {
+  try { return await call<number>('feed_my_tap'); } catch { return 2; }
+}
+export const setMyTap = (n: number) => call<number>('feed_set_tap', { p_amount: n });
+export const ownerSpreadRules = (maxTap: number, claimAfter: number, windowDays: number) => call<void>('owner_set_feed_rules', { p_max_tap: maxTap, p_claim_after: claimAfter, p_window: windowDays });

@@ -65,4 +65,5 @@ select
   to_regclass('public.behaviour_profiles') is not null as "072 Behaviour profiles",
   to_regclass('public.vendors') is not null as "073 Vendors",
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rewards' and column_name = 'vendor_id') as "075 Vendor rewards",
-  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'avatar_url') as "076 Profile look";
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'avatar_url') as "076 Profile look",
+  to_regclass('public.feed_posts') is not null as "077 Feed posts";

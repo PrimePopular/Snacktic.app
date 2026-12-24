@@ -784,3 +784,6 @@ Facebook-style header: banner colour, big profile picture (upload from the camer
 
 ## Update 128 – Profile placeholders
 Tabs now: About, Posts (Posts / Reposts / Saved-private), Games, Badges, Settings. "Soon" rows for Connections, Customise your profile, campus, feed choice and interests visibility. My activity moved into About. Full plan in docs/SOCIAL_SPEC.md.
+
+## Update 129 – Spread (the feed), part 1 (SQL 077)
+New "Spread" tab inside Billboards: text posts up to 500 characters with up to 4 pictures (shrunk on the phone to about 1080px / under 380 KB), edit and delete your own, real views (each signed-in person once, never the author, counted after a post is on screen for a second), a per-post switch to hide views from others, the owner's slow view boost (same idea as Anonymous; real and shown stored separately), and an owner setting "show view counts from N views". Posts leave after 60 days. Owner tab "Spread" in admin. Not yet: contributions (point transfers, 3-minute undo, 7-day claim), replies, reposts, saves, view payouts, ads between posts, guaranteed first audience, campus, Anonymous hide-views switch, launch budget. See docs/SOCIAL_SPEC.md.

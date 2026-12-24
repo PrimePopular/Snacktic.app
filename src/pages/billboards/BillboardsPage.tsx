@@ -6,13 +6,14 @@ import { CrossFeature } from '../../features/cross';
 import { listNews, NewsUpdate, pairUp, rankNews } from '../../features/news';
 import type { NewsItem } from '../../features/news';
 import { getTopicAffinities } from '../../features/recommendations';
+import { SpreadFeed } from '../../features/spread';
 import { Button, EmptyState, Loading, PageHeader } from '../../shared/components';
 
 /**
  * Billboards: a free discovery feed. Not events, not ads. Posts have different layouts, featured ones come first, and the
  * feed loads a page at a time so it stays quick on a phone.
  */
-export default function BillboardsPage() {
+function BillboardsView() {
   const [posts, setPosts] = useState<BillboardPost[] | null>(null);
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
@@ -81,6 +82,31 @@ export default function BillboardsPage() {
       )}
       <CrossFeature section="billboards" />
       <CrossBonus section="home" />
+    </>
+  );
+}
+
+/** Two tabs: the Billboards you already know, and Spread, where students post. The choice is remembered for the session. */
+export default function BillboardsPage() {
+  const [tab, setTab] = useState<'billboards' | 'spread'>(() => {
+    try { return sessionStorage.getItem('snacktic.bbtab') === 'spread' ? 'spread' : 'billboards'; } catch { return 'billboards'; }
+  });
+  function choose(t: 'billboards' | 'spread') {
+    setTab(t);
+    try { sessionStorage.setItem('snacktic.bbtab', t); } catch { /* ignore */ }
+  }
+  return (
+    <>
+      <div className="sp-switch" role="group" aria-label="Billboards or Spread">
+        <button type="button" aria-pressed={tab === 'billboards'} onClick={() => choose('billboards')}>Billboards</button>
+        <button type="button" aria-pressed={tab === 'spread'} onClick={() => choose('spread')}>Spread</button>
+      </div>
+      {tab === 'billboards' ? <BillboardsView /> : (
+        <>
+          <PageHeader tone="pistachio" title="Spread" description="What students are saying right now." />
+          <SpreadFeed />
+        </>
+      )}
     </>
   );
 }

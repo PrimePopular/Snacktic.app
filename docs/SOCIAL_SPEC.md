@@ -32,8 +32,15 @@ Personal QR code. Scan, confirm, connected (no duplicates). Mutual, not a follow
 ## 5. Home vs Discover
 Home follows your chosen interests (e.g. "only events"), with a little of everything else mixed in. Default is everything. Discover shows everything on the platform in a fun, organised way.
 
-## Open questions (owner to decide before building)
-1. Showing view or point numbers that differ from the real ones would mislead students. The plan above uses real numbers; please keep it that way.
-2. View-count milestone rewards can be farmed; if used, make them small and capped per day.
-3. Admin contributions "any amount": say whether that is new points or comes from a pool.
-4. Image storage on the free Supabase tier is 1 GB; with 60 to 90 day expiry and phone-side compression this is fine for now.
+## Decisions (owner, 23 Dec)
+- Posts expire after 60 days.
+- No points for views (for now). Views never give points.
+- Admins contribute from their own balance (no new points are created), with no cap per tap. Regular users 1 to 10.
+- The poster's "show views" switch applies to feed posts and to Anonymous posts.
+- Image storage: compress on the phone, 1 GB free tier is enough for now.
+- Views pay a SMALL amount of points (reverses the earlier "no view rewards"). Cap per post / per day by distinct viewers so alt accounts cannot farm it.
+- Owner view boost on feed and Anonymous posts is allowed (temporary cold-start tool): off by default, owner-only, boosted views DO count towards the small view payout, and real vs boosted views are stored separately so the owner can always see real analytics. Add a setting to fade the boost out as real traffic grows.
+- Why points instead of likes (owner's design): a like that costs points means something, creators earn from it, and the default of 2 keeps it cheap enough to give all the time. Points circulate between students instead of only flowing out of the owner's rewards.
+
+## Still to do from earlier (do not forget)
+Vendors: popular view, student report with screenshot when a vendor does not deliver, ad audience, vendor tour. Ambassadors: abilities still to be defined by the owner. School/campus field and people search. New badges (Gamer, 100-day streak, Inviter tiers). Holiday gift tree. Very long games. Movie trailers in News. Page X icon. Mascot animation. Interest names. Samsung Fuse check on a real phone.

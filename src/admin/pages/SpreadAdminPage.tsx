@@ -45,7 +45,7 @@ export function SpreadAdminPage() {
         <h3>Points rules</h3>
         <TextField label="Most a student can give in one tap" type="number" value={maxTap} onChange={(e) => setMaxTap(e.target.value)} hint="Admins and you can give any amount, from your own balance." />
         <TextField label="A post can be claimed after (days)" type="number" value={claimAfter} onChange={(e) => setClaimAfter(e.target.value)} />
-        <TextField label="Days to claim before points go back to the givers" type="number" value={windowDays} onChange={(e) => setWindowDays(e.target.value)} />
+        <TextField label="Days to claim before unclaimed points expire" type="number" value={windowDays} onChange={(e) => setWindowDays(e.target.value)} />
         <Button onClick={() => void run(() => ownerSpreadRules(Number(maxTap) || 10, Number(claimAfter) || 7, Number(windowDays) || 14), 'Rules saved.')}>Save rules</Button>
         {message && <p role="status">{message}</p>}
       </Card>

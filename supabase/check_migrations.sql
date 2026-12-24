@@ -67,4 +67,5 @@ select
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rewards' and column_name = 'vendor_id') as "075 Vendor rewards",
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'avatar_url') as "076 Profile look",
   to_regclass('public.feed_posts') is not null as "077 Feed posts",
-  to_regclass('public.feed_contributions') is not null as "078 Feed contributions";
+  to_regclass('public.feed_contributions') is not null as "078 Feed contributions",
+  position('expire' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 or position('nobody can undo' in coalesce((select prosrc from pg_proc where proname = 'feed_settle' limit 1), '')) > 0 as "079 Unclaimed points expire";

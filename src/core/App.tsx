@@ -59,7 +59,7 @@ const routes: RouteDef[] = [
   { path: '/', title: 'Home', render: () => <HomePage /> },
   { path: '/discover', title: 'Discover', render: () => <DiscoverPage /> },
   { path: '/news', title: 'News', render: () => <NewsPage /> },
-  { path: '/billboards', title: 'Billboards', render: () => <BillboardsPage /> },
+  { path: '/billboards', title: 'Spread', render: () => <BillboardsPage /> },
   { path: '/games', title: 'Games', render: () => <GamesPage /> },
   { path: '/duo', title: 'Play Together', render: () => <DuoPage /> },
   { path: '/duo/game/:game', title: 'Play Together', render: (p) => <DuoGamePage game={p.game} /> },

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { useAuth } from '../authentication';
 import { Button, EmptyState, Loading } from '../../shared/components';
 import { PostCard } from './PostCard';
@@ -8,7 +8,7 @@ import type { SpreadPost } from './spreadService';
 import './spread.css';
 
 /** The feed: a composer on top, posts newest first. A post counts as seen once it has been on screen for a second. */
-export function SpreadFeed() {
+export function SpreadFeed({ extras = [] }: { extras?: ReactNode[] }) {
   const { profile } = useAuth();
   const [posts, setPosts] = useState<SpreadPost[] | null>(null);
   const [more, setMore] = useState(false);
@@ -115,7 +115,17 @@ export function SpreadFeed() {
         <EmptyState title="Nothing here yet">Be the first to post something.</EmptyState>
       ) : (
         <>
-          <div className="sp-list">{posts.map((p) => <PostCard key={p.id} post={p} onChanged={() => void load()} />)}</div>
+          <div className="sp-list">
+            {posts.map((p, i) => (
+              <Fragment key={p.id}>
+                <PostCard post={p} onChanged={() => void load()} />
+                {/* a post from Snacktic after every 4 student posts */}
+                {extras.length > 0 && (i + 1) % 4 === 0 && (
+                  <div className="sp-official">{extras[(Math.floor((i + 1) / 4) - 1) % extras.length]}</div>
+                )}
+              </Fragment>
+            ))}
+          </div>
           {more && <Button variant="secondary" onClick={() => void loadMore()}>Show more</Button>}
         </>
       )}

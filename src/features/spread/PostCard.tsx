@@ -81,11 +81,10 @@ export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () 
               <Coin />{nice(post.generated)}
             </span>
           ) : (
-            <button type="button" className={`sp-give${post.myGiven > 0 ? ' sp-give--on' : ''}`} aria-label={`Give points. This post has ${post.generated}.`} onClick={() => void points(() => contributeToPost(post.id))}>
+            <button type="button" className={`sp-give${post.myGiven > 0 ? ' sp-give--on' : ''}`} aria-label={post.canUndo ? `Take back your points. This post has ${post.generated}.` : `Give points. This post has ${post.generated}.`} onClick={() => void points(() => (post.canUndo ? takeBackContribution(post.id) : contributeToPost(post.id)))}>
               <Coin />{nice(post.generated)}
             </button>
           )}
-          {post.canUndo && <button type="button" className="sp-undo" onClick={() => void points(() => takeBackContribution(post.id))}>Undo</button>}
           {post.mine && post.claimOpen && post.claimAmount > 0 && (
             <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount}</button>
           )}

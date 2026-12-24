@@ -64,3 +64,5 @@ html[data-look='pop'] .sp-post { border: 0; border-bottom: 2px solid var(--borde
 .sp-tap button { min-width: 48px; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; }
 .sp-tap button[aria-pressed='true'] { background: var(--color-orange); color: #35231f; border-color: var(--color-orange); }
 .sp-tap input { min-height: 44px; width: 130px; padding: 0 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; }
+
+.sp-official { padding: 14px 0; border-bottom: 1.5px solid var(--border); }

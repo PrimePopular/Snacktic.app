@@ -1,28 +1,28 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useAuth } from '../authentication';
 import { Button, EmptyState, Loading } from '../../shared/components';
 import { PostCard } from './PostCard';
-import { createSpreadPost, listSpread, recordSpreadViews, settleSpread, SPREAD_PAGE } from './spreadService';
+import { Composer } from './Composer';
+import { getSnackticProfile, listSpread, recordSpreadViews, settleSpread, SPREAD_PAGE } from './spreadService';
 import type { SpreadPost } from './spreadService';
 import './spread.css';
 
 /** The feed: a composer on top, posts newest first. A post counts as seen once it has been on screen for a second. */
-export function SpreadFeed({ extras = [] }: { extras?: ReactNode[] }) {
+export function SpreadFeed({ extras = [], official = false, onOpenSnacktic }: { extras?: ReactNode[]; official?: boolean; onOpenSnacktic?: () => void }) {
   const { profile } = useAuth();
   const [posts, setPosts] = useState<SpreadPost[] | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState('');
-  const [text, setText] = useState('');
-  const [files, setFiles] = useState<File[]>([]);
-  const [busy, setBusy] = useState(false);
-  const pick = useRef<HTMLInputElement>(null);
+  const [writing, setWriting] = useState(false);
+  const [canAsSnacktic, setCanAsSnacktic] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
   const seen = useRef(new Set<string>());
   const queue = useRef<string[]>([]);
 
   const load = useCallback(async () => {
     try {
-      const first = await listSpread();
+      const first = await listSpread(undefined, official);
       setPosts(first);
       setMore(first.length === SPREAD_PAGE);
       setError('');
@@ -30,8 +30,17 @@ export function SpreadFeed({ extras = [] }: { extras?: ReactNode[] }) {
       setPosts([]);
       setError(e instanceof Error ? e.message : 'Could not load the feed.');
     }
-  }, []);
+  }, [official]);
   useEffect(() => { void settleSpread().then(() => load()); }, [load]);
+  useEffect(() => { if (!official) void getSnackticProfile().then((i) => setCanAsSnacktic(i.canPost)); }, [official]);
+
+  // The + button shrinks while the page moves and pops back when it stops.
+  useEffect(() => {
+    let t = 0;
+    const on = () => { setScrolling(true); window.clearTimeout(t); t = window.setTimeout(() => setScrolling(false), 220); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); window.clearTimeout(t); };
+  }, []);
 
   // Count views: watch each card, send them in small batches.
   useEffect(() => {
@@ -57,68 +66,24 @@ export function SpreadFeed({ extras = [] }: { extras?: ReactNode[] }) {
 
   async function loadMore() {
     if (!posts || posts.length === 0) return;
-    const next = await listSpread(posts[posts.length - 1].createdAt);
+    const next = await listSpread(posts[posts.length - 1].createdAt, official);
     setPosts([...posts, ...next.filter((n) => !posts.some((p) => p.id === n.id))]);
     setMore(next.length === SPREAD_PAGE);
   }
 
-  function addFiles(e: ChangeEvent<HTMLInputElement>) {
-    setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 4));
-    e.target.value = '';
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!profile) return;
-    setBusy(true);
-    setError('');
-    try {
-      await createSpreadPost(profile.id, text, files);
-      setText('');
-      setFiles([]);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not post.');
-    }
-    setBusy(false);
-  }
-
   return (
     <div className="sp">
-      {profile ? (
-        <form className="sp-compose" onSubmit={(e) => void submit(e)}>
-          <textarea value={text} maxLength={500} rows={2} placeholder="What's happening on campus?" aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
-          {files.length > 0 && (
-            <ul className="sp-thumbs">
-              {files.map((f, i) => (
-                <li key={`${f.name}${i}`}>
-                  <img src={URL.createObjectURL(f)} alt="" />
-                  <button type="button" aria-label="Remove picture" onClick={() => setFiles(files.filter((_, j) => j !== i))}>×</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="sp-compose__row">
-            <button type="button" className="sp-btn" onClick={() => pick.current?.click()} disabled={files.length >= 4}>Add picture</button>
-            <input ref={pick} type="file" accept="image/*" multiple hidden onChange={addFiles} />
-            <span className="sp-count">{500 - text.length}</span>
-            <button type="submit" className="sp-btn sp-btn--main" disabled={busy || (text.trim() === '' && files.length === 0)}>{busy ? 'Posting…' : 'Post'}</button>
-          </div>
-        </form>
-      ) : (
-        <p className="text-secondary">Sign in to post.</p>
-      )}
       {error && <p className="form-error" role="alert">{error}</p>}
       {!posts ? (
         <Loading label="Loading posts" />
       ) : posts.length === 0 ? (
-        <EmptyState title="Nothing here yet">Be the first to post something.</EmptyState>
+        <EmptyState title="Nothing here yet">{official ? 'Snacktic has not posted yet.' : 'Tap + to post the first one.'}</EmptyState>
       ) : (
         <>
           <div className="sp-list">
             {posts.map((p, i) => (
               <Fragment key={p.id}>
-                <PostCard post={p} onChanged={() => void load()} />
+                <PostCard post={p} onChanged={() => void load()} onOpenSnacktic={onOpenSnacktic} />
                 {/* a post from Snacktic after every 4 student posts */}
                 {extras.length > 0 && (i + 1) % 4 === 0 && (
                   <div className="sp-official">{extras[(Math.floor((i + 1) / 4) - 1) % extras.length]}</div>
@@ -128,6 +93,21 @@ export function SpreadFeed({ extras = [] }: { extras?: ReactNode[] }) {
           </div>
           {more && <Button variant="secondary" onClick={() => void loadMore()}>Show more</Button>}
         </>
+      )}
+      {profile && !official && (
+        <button type="button" className={`sp-fab${scrolling ? ' sp-fab--away' : ''}`} aria-label="Write a post" onClick={() => setWriting(true)}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
+      {writing && profile && (
+        <Composer
+          userId={profile.id}
+          name={profile.username || 'Student'}
+          avatarUrl={null}
+          canPostAsSnacktic={canAsSnacktic}
+          onClose={() => setWriting(false)}
+          onPosted={() => { setWriting(false); void load(); }}
+        />
       )}
     </div>
   );

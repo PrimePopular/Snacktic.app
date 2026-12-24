@@ -13,6 +13,8 @@ export interface SpreadPost {
   claimAmount: number;
   claimed: boolean;
   claimOpen: boolean;
+  /** A post from the Snacktic account. It has no author. */
+  official: boolean;
 }
 export interface OwnerSpreadPost {
   id: string; username: string; body: string; createdAt: string; realViews: number; shownViews: number; boostTotal: number; boostDays: number;
@@ -34,14 +36,21 @@ export const imageUrl = (path: string) => client().storage.from('feed').getPubli
 interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;
   edited: boolean; mine: boolean; show_views: boolean; shown_views: number | null;
-  generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean;
+  generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean; official?: boolean;
 }
-export async function listSpread(before?: string): Promise<SpreadPost[]> {
-  const rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null });
+export async function listSpread(before?: string, official = false): Promise<SpreadPost[]> {
+  let rows: Row[] | null;
+  try {
+    rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null, p_official: official });
+  } catch (e) {
+    // supabase/080 has not been run yet: fall back to the older list so the feed still opens.
+    if (official || !(e instanceof Error) || !/feed_list|schema cache|not set up/i.test(e.message)) throw e;
+    rows = await call<Row[] | null>('feed_list', { p_limit: SPREAD_PAGE, p_before: before ?? null });
+  }
   return (rows ?? []).map((r) => ({
-    id: r.id, authorId: r.author_id, username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
+    id: r.id, authorId: r.author_id ?? '', username: r.username, avatarUrl: r.avatar_url, body: r.body, images: r.images ?? [], createdAt: r.created_at,
     edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
-    generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open,
+    generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open, official: !!r.official,
   }));
 }
 
@@ -62,7 +71,7 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error('That picture is too big. Try a smaller one.');
 }
 
-export async function createSpreadPost(userId: string, body: string, files: File[]): Promise<void> {
+export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false): Promise<void> {
   const paths: string[] = [];
   for (const f of files.slice(0, 4)) {
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
@@ -72,7 +81,7 @@ export async function createSpreadPost(userId: string, body: string, files: File
     if (up.error) throw new Error(up.error.message.toLowerCase().includes('bucket') ? 'Pictures are not set up yet (run supabase/077).' : up.error.message);
     paths.push(path);
   }
-  await call('feed_create_post', { p_body: body, p_images: paths });
+  await call('feed_create_post', asSnacktic ? { p_body: body, p_images: paths, p_as_snacktic: true } : { p_body: body, p_images: paths });
 }
 
 export const editSpreadPost = (id: string, body: string) => call<void>('feed_edit_post', { p_id: id, p_body: body });
@@ -104,3 +113,20 @@ export async function getMyTap(): Promise<number> {
 }
 export const setMyTap = (n: number) => call<number>('feed_set_tap', { p_amount: n });
 export const ownerSpreadRules = (maxTap: number, claimAfter: number, windowDays: number) => call<void>('owner_set_feed_rules', { p_max_tap: maxTap, p_claim_after: claimAfter, p_window: windowDays });
+
+/** The Snacktic account: a pretend profile that admins post as. */
+export interface SnackticProfile { bio: string; banner: string; canPost: boolean }
+export async function getSnackticProfile(): Promise<SnackticProfile> {
+  try {
+    const rows = await call<{ bio: string; banner: string; can_post: boolean }[] | null>('feed_snacktic_profile');
+    const r = rows?.[0];
+    return { bio: r?.bio ?? 'The official account of Snacktic.', banner: r?.banner ?? 'sunrise', canPost: !!r?.can_post };
+  } catch { return { bio: 'The official account of Snacktic.', banner: 'sunrise', canPost: false }; }
+}
+export interface PosterRow { userId: string; username: string; allowed: boolean }
+export async function ownerSnackticPosters(): Promise<PosterRow[]> {
+  const rows = await call<{ user_id: string; username: string; allowed: boolean }[] | null>('owner_snacktic_posters');
+  return (rows ?? []).map((r) => ({ userId: r.user_id, username: r.username, allowed: r.allowed }));
+}
+export const ownerSetSnackticPoster = (id: string, on: boolean) => call<void>('owner_set_snacktic_poster', { p_user: id, p_on: on });
+export const ownerSetSnackticProfile = (bio: string, banner: string) => call<void>('owner_set_snacktic_profile', { p_bio: bio, p_banner: banner });

@@ -793,3 +793,6 @@ Coin button on every post = a transfer of Crumb Points from the giver (default 2
 
 ## Update 131
 One section: Billboards and Spread are merged and named Spread (nav label, page title). Official posts appear inside the timeline after every 4 student posts. Tap the coin again within 3 minutes to take your points back (no separate Undo). SQL 079: unclaimed points expire after the claim window instead of going back. index.html: the "did not open" screen first clears saved files and reloads once by itself, and shows the first error it saw. Next: reposts (a repost is the reply), private saves, view payouts, ads in the timeline, Anonymous timer, Rewards cosmetics.
+
+## Update 132
+Spread redesign. X-style rows; hearts replace the coin; one give per person per post (admins too; tap again within 3 minutes to take it back). Full-screen composer opened by a + button that shrinks while you scroll. Snacktic account (SQL 080): mascot avatar, Official tag, own profile page, owner picks which admins can post as it (admin > Spread), bio and banner editable there. Next: Rewards cosmetics shop plus an admin page to add cosmetics, reposts, saves, view payouts, ads, Anonymous timer.

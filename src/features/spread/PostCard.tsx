@@ -14,13 +14,23 @@ function ago(iso: string): string {
 }
 const nice = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n));
 
-function Coin() {
+function Heart({ filled }: { filled?: boolean }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M9.500 9.500h4a1.800 1.800 0 0 1 0 3.600h-3a1.800 1.800 0 0 0 0 3.600H15" /></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.400 4.800 6.700 4.600c2-.1 3.600 1 5.300 3 1.700-2 3.300-3.100 5.300-3 3.300.2 5 3.400 3.900 6.600-1.700 4.700-9.200 9.300-9.200 9.300Z" /></svg>
   );
 }
 
-export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () => void }) {
+/** The mascot as the Snacktic avatar. */
+export function SnackticAvatar({ size = 44 }: { size?: number }) {
+  return <span className="sp-avatar sp-avatar--official" style={{ width: size, height: size }} aria-hidden="true"><img src="/mascot/hello.png" alt="" width={size} height={size} loading="lazy" /></span>;
+}
+function Official() {
+  return (
+    <svg className="sp-official-badge" width="16" height="16" viewBox="0 0 24 24" aria-label="Official account" role="img"><circle cx="12" cy="12" r="11" fill="var(--color-orange)" /><path d="m7 12.500 3.200 3.200L17 9" fill="none" stroke="#35231f" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  );
+}
+
+export function PostCard({ post, onChanged, onOpenSnacktic }: { post: SpreadPost; onChanged: () => void; onOpenSnacktic?: () => void }) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(post.body);
@@ -38,12 +48,17 @@ export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () 
 
   return (
     <article className="sp-post" data-post-id={post.id}>
-      <span className="sp-avatar" aria-hidden="true">
-        {post.avatarUrl ? <img src={post.avatarUrl} alt="" loading="lazy" /> : post.username.charAt(0).toUpperCase()}
-      </span>
+      {post.official ? (
+        <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
+      ) : (
+        <span className="sp-avatar" aria-hidden="true">
+          {post.avatarUrl ? <img src={post.avatarUrl} alt="" loading="lazy" /> : post.username.charAt(0).toUpperCase()}
+        </span>
+      )}
       <div className="sp-post__main">
         <header className="sp-post__head">
-          <strong>{post.username}</strong>
+          {post.official ? <button type="button" className="sp-name" onClick={onOpenSnacktic}>Snacktic</button> : <strong>{post.username}</strong>}
+          {post.official && <Official />}
           <span className="sp-post__time">{ago(post.createdAt)}{post.edited ? ' (edited)' : ''}</span>
           {post.mine && (
             <button type="button" className="sp-dots" aria-label="Post options" aria-expanded={menu} onClick={() => setMenu(!menu)}>
@@ -77,26 +92,30 @@ export function PostCard({ post, onChanged }: { post: SpreadPost; onChanged: () 
         {error && <p className="form-error" role="alert">{error}</p>}
         <footer className="sp-post__foot">
           {post.mine ? (
-            <span className="sp-gen" title="Points this post has received">
-              <Coin />{nice(post.generated)}
-            </span>
+            <span className="sp-act sp-act--static" title="Points this post has received"><Heart />{nice(post.generated)}</span>
           ) : (
-            <button type="button" className={`sp-give${post.myGiven > 0 ? ' sp-give--on' : ''}`} aria-label={post.canUndo ? `Take back your points. This post has ${post.generated}.` : `Give points. This post has ${post.generated}.`} onClick={() => void points(() => (post.canUndo ? takeBackContribution(post.id) : contributeToPost(post.id)))}>
-              <Coin />{nice(post.generated)}
+            <button
+              type="button"
+              className={`sp-act sp-act--give${post.myGiven > 0 ? ' sp-act--on' : ''}`}
+              disabled={post.myGiven > 0 && !post.canUndo}
+              aria-pressed={post.myGiven > 0}
+              aria-label={post.canUndo ? `Take back your points. This post has ${post.generated}.` : post.myGiven > 0 ? `You gave to this post. It has ${post.generated}.` : `Give points. This post has ${post.generated}.`}
+              onClick={() => void points(() => (post.canUndo ? takeBackContribution(post.id) : contributeToPost(post.id)))}
+            >
+              <Heart filled={post.myGiven > 0} />{nice(post.generated)}
             </button>
+          )}
+          {post.views !== null && (
+            <span className="sp-act sp-act--static" title="Views">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+              {nice(post.views)}
+              {post.mine && !post.showViews && <em> only you</em>}
+            </span>
           )}
           {post.mine && post.claimOpen && post.claimAmount > 0 && (
             <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount}</button>
           )}
           {post.mine && post.claimed && <span className="sp-claimed">Claimed</span>}
-          {post.views !== null && (
-            <span className="sp-views" title="Views">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
-              {nice(post.views)}
-              {post.mine && !post.showViews && <em> only you</em>}
-            </span>
-          )}
-          {post.views === null && post.mine === false && <span className="sp-views sp-views--none" />}
         </footer>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
-import type { OwnerSpreadPost } from '../../features/spread';
+import { getSnackticProfile, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
+import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
+import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
 
 /**
@@ -14,6 +15,9 @@ export function SpreadAdminPage() {
   const [maxTap, setMaxTap] = useState('10');
   const [claimAfter, setClaimAfter] = useState('7');
   const [windowDays, setWindowDays] = useState('14');
+  const [posters, setPosters] = useState<PosterRow[]>([]);
+  const [bio, setBio] = useState('');
+  const [banner, setBanner] = useState('sunrise');
   const [total, setTotal] = useState<Record<string, string>>({});
   const [days, setDays] = useState<Record<string, string>>({});
 
@@ -28,6 +32,13 @@ export function SpreadAdminPage() {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  const loadPosters = useCallback(async () => {
+    try { setPosters(await ownerSnackticPosters()); } catch { setPosters([]); }
+    const info = await getSnackticProfile();
+    setBio(info.bio);
+    setBanner(info.banner);
+  }, []);
+  useEffect(() => { void loadPosters(); }, [loadPosters]);
 
   async function run(fn: () => Promise<void>, ok: string) {
     setMessage('');
@@ -48,6 +59,23 @@ export function SpreadAdminPage() {
         <TextField label="Days to claim before unclaimed points expire" type="number" value={windowDays} onChange={(e) => setWindowDays(e.target.value)} />
         <Button onClick={() => void run(() => ownerSpreadRules(Number(maxTap) || 10, Number(claimAfter) || 7, Number(windowDays) || 14), 'Rules saved.')}>Save rules</Button>
         {message && <p role="status">{message}</p>}
+      </Card>
+      <Card>
+        <h2>Snacktic account</h2>
+        <p className="text-secondary">Snacktic is a pretend profile with the mascot as its picture. You can always post as it. Pick which admins can too. Nobody can tell who wrote a Snacktic post.</p>
+        {posters.length === 0 && <p className="text-secondary">No admins yet (or supabase/080 has not been run).</p>}
+        {posters.map((a) => (
+          <div key={a.userId} className="sp-poster">
+            <span>{a.username}</span>
+            <Button variant={a.allowed ? 'primary' : 'secondary'} onClick={() => void run(async () => { await ownerSetSnackticPoster(a.userId, !a.allowed); await loadPosters(); }, a.allowed ? 'Removed.' : 'Added.')}>{a.allowed ? 'Can post' : 'Allow'}</Button>
+          </div>
+        ))}
+        <TextField label="Snacktic bio" value={bio} onChange={(e) => setBio(e.target.value)} hint="Shown on the Snacktic profile. 200 letters at most." />
+        <label className="text-secondary" htmlFor="sp-banner">Banner colour</label>
+        <select id="sp-banner" value={banner} onChange={(e) => setBanner(e.target.value)}>
+          {BANNERS.map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}
+        </select>
+        <Button onClick={() => void run(() => ownerSetSnackticProfile(bio, banner), 'Profile saved.')}>Save profile</Button>
       </Card>
       {posts.length === 0 && <p className="text-secondary">No posts yet.</p>}
       {posts.map((p) => (

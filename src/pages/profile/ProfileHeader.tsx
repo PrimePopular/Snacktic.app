@@ -8,6 +8,7 @@ import { getBalance, POINTS_CHANGED_EVENT } from '../../features/points';
 import { getMyInvite } from '../../features/invites/inviteService';
 import { useCountUp } from '../../shared/useCountUp';
 import { bannerCss, uploadAvatar } from './profileLook';
+import { ImageFit, PhotoViewer } from '../../shared/ImageFit';
 import type { MyLook } from './profileLook';
 
 /**
@@ -20,6 +21,8 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
   const [badgeCount, setBadgeCount] = useState<number | null>(null);
   const [joined, setJoined] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fitting, setFitting] = useState<File | null>(null);
+  const [viewing, setViewing] = useState(false);
   const [error, setError] = useState('');
   const counted = useCountUp(balance);
   const file = useRef<HTMLInputElement>(null);
@@ -36,10 +39,14 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
 
   if (!profile) return null;
 
-  async function pick(e: ChangeEvent<HTMLInputElement>) {
+  function pick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = '';
-    if (!f || !profile) return;
+    if (f) setFitting(f);
+  }
+  async function save(f: File) {
+    setFitting(null);
+    if (!profile) return;
     setBusy(true);
     setError('');
     const problem = await uploadAvatar(profile.id, f);
@@ -53,13 +60,13 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
       <div className="pf-banner" style={{ background: bannerCss(look.banner, profile.username) }} aria-hidden="true" />
       <div className="pf-who">
         <div className="pf-photo">
-          <span className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`}>
+          <button type="button" className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`} aria-label="View profile picture" disabled={!look.avatarUrl} onClick={() => setViewing(true)}>
             {look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : <span aria-hidden="true">{initial}</span>}
-          </span>
+          </button>
           <button type="button" className="pf-cam" onClick={() => file.current?.click()} aria-label="Change profile picture" disabled={busy}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></svg>
           </button>
-          <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void pick(e)} />
+          <input ref={file} type="file" accept="image/*" hidden onChange={pick} />
         </div>
         <h1>{profile.username}</h1>
         {isAdminRole(profile.role) && <span className="pf-tag">{roleLabel(profile.role)}</span>}
@@ -67,6 +74,8 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
           {look.bio || <button type="button" className="link-button" onClick={onEdit}>Add a short line about you</button>}
         </p>
         {error && <p className="form-error" role="alert">{error}</p>}
+        {fitting && <ImageFit file={fitting} aspect={1} shape="circle" title="Fit your profile picture" outWidth={400} onDone={(f) => void save(f)} onCancel={() => setFitting(null)} />}
+        {viewing && look.avatarUrl && <PhotoViewer src={look.avatarUrl} name={profile.username} onClose={() => setViewing(false)} />}
 
         <ul className="pf-stats" aria-label="Your numbers">
           <li><Link to="/rewards" className="pf-stat"><strong>{balance === null ? '–' : counted.value.toLocaleString()}</strong><small>points</small></Link></li>

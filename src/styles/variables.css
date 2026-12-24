@@ -80,31 +80,31 @@
 
 /* Dark mode: the brand palette is swapped, so every pair that was "dark on light" becomes "light on dark". */
 html[data-theme='dark'] {
-  --color-chocolate: #f1e4d4;
-  --color-cream: #14101c;
-  --color-cream-deep: #251d38;
-  --color-cream-line: #3a2f5c;
-  --color-chocolate-soft: #c9bde0;
+  --color-chocolate: #f5f1ea;
+  --color-cream: #000000;
+  --color-cream-deep: #141414;
+  --color-cream-line: #2a2a2a;
+  --color-chocolate-soft: #b9b4ac;
   --color-orange-soft: #4a2e1c;
   --color-rose-soft: #4a2330;
   --color-pistachio-soft: #27341f;
-  --bg-page: #14101c;
-  --bg-surface: #1d1633;
-  --bg-sunken: #2a2145;
+  --bg-page: #000000;
+  --bg-surface: #0d0d0d;
+  --bg-sunken: #1a1a1a;
   --text-on-accent: #35231f;
-  --border: #3a2f5c;
+  --border: #2a2a2a;
   color-scheme: dark;
 }
 html[data-theme='dark'] img:not([src$='.svg']) { filter: brightness(0.92); }
 html[data-theme='dark'] .top-bar { background: var(--bg-page); }
-html[data-theme='dark'] { --surface: #1d1633; }
-html[data-theme='dark'] .app-nav { background: #1d1633; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
+html[data-theme='dark'] { --surface: #0d0d0d; }
+html[data-theme='dark'] .app-nav { background: #0d0d0d; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
 html[data-theme='dark'] .app-nav__link { color: rgb(255 243 226 / 0.7); }
 html[data-theme='dark'] .app-nav__link[aria-current='page'] { color: #fff3e2; }
 html[data-theme='dark'] .app-nav__link[aria-current='page'] .app-nav__icon { color: #35231f; }
 html[data-theme='dark'] .daily, html[data-theme='dark'] .treasure-card--win { background: #3a2f12; }
-html[data-theme='dark'] .cross-teaser__media, html[data-theme='dark'] .slot-card__art, html[data-theme='dark'] .admin-row__pic, html[data-theme='dark'] .fps-card__img { background: #2a2145; }
-html[data-theme='dark'] .fps { background: #14101c; color: #f1e4d4; }
+html[data-theme='dark'] .cross-teaser__media, html[data-theme='dark'] .slot-card__art, html[data-theme='dark'] .admin-row__pic, html[data-theme='dark'] .fps-card__img { background: #1a1a1a; }
+html[data-theme='dark'] .fps { background: #000; color: #f5f1ea; }
 
 /* Dark mode: text that sits on orange or rose stays dark brown. */
 html[data-theme='dark'] .bell-button__badge,
@@ -152,7 +152,7 @@ html[data-theme='dark'] .daily__day--today .daily__label { color: #35231f; }
 /* The tour bubble stays light in dark mode, so it keeps the light palette inside. */
 html[data-theme='dark'] .tour-bubble { --color-chocolate: #35231f; --color-cream: #fff8ef; --text-primary: #35231f; --text-secondary: #6b524a; --border: #ead9c2; --bg-surface: #fdf0de; --bg-sunken: #f3e2c9; color: #35231f; }
 /* The Anonymous night screen uses the same dark navigation bar as dark mode (it was turning pale). */
-html[data-night='1'] .app-nav { background: #1d1633; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
+html[data-night='1'] .app-nav { background: #0d0d0d; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.45); }
 html[data-night='1'] .app-nav__link { color: rgb(255 243 226 / 0.7); }
 html[data-night='1'] .app-nav__link[aria-current='page'] { color: #fff3e2; }
 html[data-night='1'] .app-nav__link[aria-current='page'] .app-nav__icon { color: #35231f; }

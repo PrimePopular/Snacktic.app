@@ -11,7 +11,7 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', icon: 'home' },
   { id: 'discover', label: 'Discover', path: '/discover', icon: 'discover' },
-  { id: 'billboards', label: 'Spread', path: '/billboards', icon: 'billboards' },
+  { id: 'billboards', label: 'Feed', path: '/billboards', icon: 'billboards' },
   { id: 'games', label: 'Games', path: '/games', icon: 'games' },
   { id: 'rewards', label: 'Rewards', path: '/rewards', icon: 'rewards' },
 ];

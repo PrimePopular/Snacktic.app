@@ -21,7 +21,7 @@ export function applyTheme(choice: ThemeChoice = getTheme()): void {
   const dark = wantsDark(choice);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#14101c' : '#35231F');
+  if (meta) meta.setAttribute('content', dark ? '#000000' : '#35231F');
 }
 
 export function setTheme(choice: ThemeChoice): void {

@@ -100,6 +100,12 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   return (
     <>
       {view.k === 'feed' && header}
+      {view.k === 'feed' && profile && (
+        <button type="button" className="sp-prompt" onClick={() => setWriting({ replyTo: null })}>
+          <span className="sp-avatar" aria-hidden="true">{profile.username.charAt(0).toUpperCase()}</span>
+          <span className="sp-prompt__t"><strong>{profile.username}</strong><span>What's new?</span></span>
+        </button>
+      )}
       {body}
       {profile && view.k === 'feed' && (
         <button type="button" className={`sp-fab${hideFab ? ' sp-fab--away' : ''}`} aria-label="Write a post" onClick={() => setWriting({ replyTo: null })}>

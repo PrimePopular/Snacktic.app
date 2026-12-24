@@ -64,14 +64,16 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
         <button type="button" className="sp-sheet__x" aria-label="Close" onClick={() => { if (empty || window.confirm('Throw this post away?')) onClose(); }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
         </button>
-        <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? 'Posting…' : 'Post'}</button>
+        <strong className="sp-sheet__title">{replyTo ? 'Respond' : 'New post'}</strong>
+        <span className="sp-sheet__gap" aria-hidden="true" />
       </div>
       <div className="sp-sheet__body">
         {asSnacktic ? <SnackticAvatar size={44} /> : (
           <span className="sp-avatar" aria-hidden="true">{avatarUrl ? <img src={avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</span>
         )}
         <div className="sp-sheet__col">
-          <textarea ref={box} value={text} maxLength={MAX} placeholder={replyTo ? 'Post your response' : asSnacktic ? 'Post as Snacktic' : "What's happening?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
+          <div className="sp-sheet__name"><strong>{asSnacktic ? 'Snacktic' : name}</strong></div>
+          <textarea ref={box} value={text} maxLength={MAX} placeholder={replyTo ? 'Share your thoughts…' : asSnacktic ? 'Post as Snacktic' : "What's new?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
           {files.length > 0 && (
             <ul className="sp-thumbs sp-thumbs--big"><li className="sp-shape-note">Any shape works. Your picture shows in its own shape.</li>
               {files.map((f, i) => (
@@ -107,6 +109,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
           {MAX - text.length <= 60 && <b className={MAX - text.length <= 10 ? 'is-low' : ''}>{MAX - text.length}</b>}
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--border)" strokeWidth="2.500" /><circle cx="13" cy="13" r="10" fill="none" stroke={MAX - text.length <= 10 ? 'var(--color-rose)' : 'var(--color-orange)'} strokeWidth="2.500" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - used)} transform="rotate(-90 13 13)" /></svg>
         </span>
+        <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? 'Posting…' : 'Post'}</button>
       </div>
     </div>
   );

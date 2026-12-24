@@ -12,7 +12,7 @@
   background: var(--bg-page);
 }
 /* The admin keeps its cooler light page, but in dark mode it follows the dark palette so text stays readable. */
-html[data-theme='dark'] .admin-shell { --bg-page: #14101c; --border: #3a2f5c; }
+html[data-theme='dark'] .admin-shell { --bg-page: #000000; --border: #2a2a2a; }
 .admin-shell .card { padding: var(--space-4); }
 .admin-shell h2 { font-size: 1.125rem; }
 .admin-shell h3 { font-size: var(--text-md); margin-top: var(--space-3); }

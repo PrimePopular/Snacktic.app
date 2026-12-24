@@ -61,6 +61,9 @@ function toLocalInput(iso: string): string {
 const whenFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** Create, edit, hide and delete events: picture, category number and who to contact. Owner and helper admins. */
+/** The shape of an event picture (width / height). Change this one number when events move to a vertical card. */
+const EVENT_PICTURE_ASPECT = 16 / 10;
+
 export function EventsPage() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [editing, setEditing] = useState<'new' | EventItem | null>(null);
@@ -189,7 +192,7 @@ export function EventsPage() {
         <form className="ann__form" onSubmit={handleSave} noValidate>
           <TextField label="Event name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} maxLength={120} />
           <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} error={errors.description} hint="What should people know? Students see this when they open the event." />
-          <PictureField imagePath={picture.imagePath} uploading={picture.uploading} error={picture.error} onPick={(file) => void picture.pick(file)} onRemove={() => void picture.remove()} />
+          <PictureField imagePath={picture.imagePath} uploading={picture.uploading} error={picture.error} onPick={(file) => void picture.pick(file)} onRemove={() => void picture.remove()} fitAspect={EVENT_PICTURE_ASPECT} fitTitle="Fit the event picture" />
           <TextField label="Starts" type="datetime-local" value={form.starts} onChange={(e) => setForm({ ...form, starts: e.target.value })} error={errors.starts} />
           <TextField label="Ends (disappears after this)" type="datetime-local" value={form.ends} onChange={(e) => setForm({ ...form, ends: e.target.value })} error={errors.ends} />
           <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} error={errors.locationText} hint="For example: Student corner kiosk." />

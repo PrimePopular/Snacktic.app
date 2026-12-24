@@ -3,6 +3,7 @@ import { BANNERS, bannerCss } from '../../pages/profile/profileLook';
 import { getPublicProfile, getSnackticProfile, ownerSetSnackticProfile } from './spreadService';
 import type { PublicProfile, SnackticProfile } from './spreadService';
 import { SnackticAvatar } from './PostCard';
+import { PhotoViewer } from '../../shared/ImageFit';
 
 function Back({ onBack }: { onBack: () => void }) {
   return (
@@ -17,12 +18,14 @@ export function PersonHeader({ userId, onBack }: { userId: string; onBack: () =>
   const [info, setInfo] = useState<PublicProfile | null | undefined>(undefined);
   useEffect(() => { void getPublicProfile(userId).then(setInfo).catch(() => setInfo(null)); }, [userId]);
   const name = info?.username ?? 'Student';
+  const [viewing, setViewing] = useState(false);
   return (
     <header className="sp-prof">
       <Back onBack={onBack} />
       <div className="sp-prof__banner" style={{ background: bannerCss(info?.banner, name) }} />
       <div className="sp-prof__who">
-        <span className="sp-avatar sp-avatar--xl" aria-hidden="true">{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</span>
+        <button type="button" className="sp-avatar sp-avatar--xl sp-avatar--btn" aria-label={`View ${name}'s picture`} disabled={!info?.avatarUrl} onClick={() => setViewing(true)}>{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</button>
+        {viewing && info?.avatarUrl && <PhotoViewer src={info.avatarUrl} name={name} onClose={() => setViewing(false)} />}
         <h2>{name}</h2>
         {info?.bio && <p>{info.bio}</p>}
         {info && <p className="sp-prof__counts"><strong>{info.posts}</strong> posts · <strong>{info.reposts}</strong> reposts</p>}

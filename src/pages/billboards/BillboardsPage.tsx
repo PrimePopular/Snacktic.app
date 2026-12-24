@@ -1,25 +1,6 @@
-import { useEffect, useState } from 'react';
-import { BillboardCard, listBillboards } from '../../features/billboards';
-import type { BillboardPost } from '../../features/billboards';
-import { CrossBonus } from '../../features/bonus';
-import { CrossFeature } from '../../features/cross';
 import { SpreadSection } from '../../features/spread';
-import { PageHeader } from '../../shared/components';
 
-/**
- * One section. Students' posts are the timeline; the posts you and the team publish (the old Billboards) appear inside it, one after every few
- * student posts, so there is a single place to look.
- */
+/** One section for everything students and Snacktic post. (The route stays /billboards so saved links keep working.) */
 export default function BillboardsPage() {
-  const [official, setOfficial] = useState<BillboardPost[]>([]);
-  useEffect(() => {
-    void listBillboards(0).then(setOfficial).catch(() => setOfficial([]));
-  }, []);
-  return (
-    <>
-      <SpreadSection header={<PageHeader tone="pistachio" title="Spread" description="What students are saying right now." />} extras={official.map((post) => <BillboardCard key={post.id} post={post} />)} />
-      <CrossFeature section="billboards" />
-      <CrossBonus section="home" />
-    </>
-  );
+  return <SpreadSection />;
 }

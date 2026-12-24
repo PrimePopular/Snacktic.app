@@ -15,10 +15,10 @@ html[data-look='pop'] {
   --pop-r: 20px;
 }
 html[data-look='pop'][data-theme='dark'] {
-  --pop-ink: #f4e7d3;
-  --pop-shadow: #a24fd8;
-  --pop-dot: rgb(244 231 211 / 0.08);
-  --pop-paper: #1d1530;
+  --pop-ink: #f2eee8;
+  --pop-shadow: #3a3a3a;
+  --pop-dot: rgb(255 255 255 / 0.05);
+  --pop-paper: #000000;
 }
 
 /* Paper with a faint dot grid. */

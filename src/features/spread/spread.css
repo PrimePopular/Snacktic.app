@@ -187,3 +187,33 @@ html[data-look='pop'] .sp-fab { bottom: calc(var(--nav-height) + var(--safe-bott
 .sp-swatches button[aria-pressed='true'] { border-color: var(--text-primary); }
 .sp-post { align-items: start; }
 .sp-who { align-self: start; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; line-height: 0; }
+
+/* ---- Update 135: Threads-style presentation on a true black page ---- */
+.sp-avatar--btn { padding: 0; cursor: pointer; font-family: var(--font-heading); font-weight: 800; color: #35231f; display: grid; place-items: center; overflow: hidden; }
+.sp-avatar--btn:disabled { cursor: default; }
+.sp-prompt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.sp-prompt__t { display: grid; gap: 2px; }
+.sp-prompt__t span { color: var(--text-secondary); }
+.sp-post__head strong, .sp-name { font-weight: 700; }
+.sp-post__time { color: var(--text-secondary); }
+.sp-post__body { font-size: 1rem; }
+/* Action row on the left, like Threads. Views sit quietly at the far end. */
+.sp-post__foot { justify-content: flex-start; gap: 2px; margin-left: -8px; align-items: center; }
+.sp-post__foot .sp-act { flex: 0 0 auto; min-width: 0; padding: 0 10px; }
+.sp-views { margin-left: auto; padding-right: 4px; font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* Pictures: one keeps its shape, several swipe sideways in tall tiles. */
+.sp-pics--strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: -4px; padding-right: 4px; scrollbar-width: none; }
+.sp-pics--strip::-webkit-scrollbar { display: none; }
+.sp-pics--strip img { flex: 0 0 72%; max-width: 72%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
+.sp-pics--1 img { border-radius: 16px; }
+html[data-look='pop'] .sp-pics img, html[data-look='pop'] .sp-quote { border-width: 1.5px; }
+/* Composer: like a new thread. */
+.sp-sheet__top { justify-content: space-between; }
+.sp-sheet__title { font-family: var(--font-heading); font-size: 1.05rem; }
+.sp-sheet__gap { width: 44px; }
+.sp-sheet__name strong { font-size: 1rem; }
+.sp-sheet textarea { font-size: 1rem; min-height: 120px; }
+.sp-sheet__tools .sp-sheet__post { margin-left: 12px; }
+html[data-theme='dark'] .sp-sheet__post:not(:disabled) { background: #fff; color: #000; }
+.sp-sheet { background: var(--bg-page); }
+.sp-sheet__post:disabled { background: var(--bg-sunken) !important; color: var(--text-secondary) !important; opacity: 1; }

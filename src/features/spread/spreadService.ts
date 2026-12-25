@@ -86,7 +86,7 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile | 
 export const toggleRepost = (id: string) => call<boolean>('feed_toggle_repost', { p_post: id });
 export const toggleSave = (id: string) => call<boolean>('feed_toggle_save', { p_post: id });
 
-/** Shrinks a picture to at most 1080px wide and about 150 to 300 KB before it leaves the phone. */
+/** Shrinks a picture to at most 1080px wide and about 100 to 250 KB before it leaves the phone. */
 async function shrink(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
@@ -96,9 +96,9 @@ async function shrink(file: File): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('This browser cannot resize pictures.');
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  for (const q of [0.82, 0.7, 0.58, 0.46]) {
+  for (const q of [0.78, 0.66, 0.55, 0.45]) {
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', q));
-    if (blob && blob.size <= 380_000) return blob;
+    if (blob && blob.size <= 250_000) return blob;
   }
   throw new Error('That picture is too big. Try a smaller one.');
 }
@@ -109,7 +109,7 @@ export async function createSpreadPost(userId: string, body: string, files: File
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
     const blob = await shrink(f);
     const path = `${userId}/${Date.now()}-${paths.length}.jpg`;
-    const up = await client().storage.from('feed').upload(path, blob, { contentType: 'image/jpeg' });
+    const up = await client().storage.from('feed').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
     if (up.error) throw new Error(up.error.message.toLowerCase().includes('bucket') ? 'Pictures are not set up yet (run supabase/077).' : up.error.message);
     paths.push(path);
   }

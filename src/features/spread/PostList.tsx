@@ -51,6 +51,8 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0 }: 
     return () => { io.disconnect(); window.clearInterval(tick); timers.forEach((t) => window.clearTimeout(t)); flush(); };
   }, [posts]);
 
+  const patch = useCallback((id: string, change: Partial<SpreadPost>) => setPosts((cur) => (cur ? cur.map((x) => (x.id === id ? { ...x, ...change } : x)) : cur)), []);
+
   async function loadMore() {
     if (!posts || posts.length === 0) return;
     try {
@@ -71,7 +73,7 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0 }: 
           <div className="sp-list">
             {posts.map((p, i) => (
               <Fragment key={p.id}>
-                <PostCard post={p} onChanged={() => void reload()} {...actions} />
+                <PostCard post={p} onChanged={() => void reload()} onPatch={patch} {...actions} />
                 {extras.length > 0 && (i + 1) % 4 === 0 && <div className="sp-official">{extras[(Math.floor((i + 1) / 4) - 1) % extras.length]}</div>}
               </Fragment>
             ))}

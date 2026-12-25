@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { createSpreadPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import type { SpreadPost } from './spreadService';
@@ -58,7 +59,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   const used = text.length / MAX;
   const ring = 2 * Math.PI * 10;
 
-  return (
+  return createPortal(
     <div className="sp-sheet" role="dialog" aria-modal="true" aria-label="New post" style={height ? { height } : undefined}>
       <div className="sp-sheet__top">
         <button type="button" className="sp-sheet__x" aria-label="Close" onClick={() => { if (empty || window.confirm('Throw this post away?')) onClose(); }}>
@@ -111,6 +112,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
         </span>
         <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? 'Posting…' : 'Post'}</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

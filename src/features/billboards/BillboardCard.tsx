@@ -22,7 +22,7 @@ export function BillboardCard({ post }: { post: BillboardPost }) {
   return (
     <article className={`billboard billboard--${post.layout}${post.featured ? ' billboard--featured' : ''}`}>
       <header className="billboard__head">
-        <span className="billboard__avatar" aria-hidden="true"><img src="/mascot/hello.png" alt="" width="40" height="40" /></span>
+        <span className="billboard__avatar" aria-hidden="true"><img src="/mascot/hello-s.png" alt="" width="40" height="40" /></span>
         <span className="billboard__who">
           <strong>Snacktic</strong>
           <span className="billboard__meta">

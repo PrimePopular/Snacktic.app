@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import './imagefit.css';
 
 /** One picture, shown inside the exact shape it will be used in. Drag to move it, slide to zoom, then Use picture. */
@@ -74,7 +75,7 @@ export function ImageFit({ file, aspect, shape = 'rect', title, outWidth, onDone
     }
   }
 
-  return (
+  return createPortal(
     <div className="ifit" role="dialog" aria-modal="true" aria-label={title}>
       <div className="ifit__card">
         <h2>{title}</h2>
@@ -93,7 +94,8 @@ export function ImageFit({ file, aspect, shape = 'rect', title, outWidth, onDone
           <button type="button" className="ifit__btn ifit__btn--main" onClick={() => void use()} disabled={busy || !nat}>{busy ? 'Working…' : 'Use picture'}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -104,10 +106,11 @@ export function PhotoViewer({ src, name, onClose }: { src: string; name: string;
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
-  return (
+  return createPortal(
     <div className="ifit ifit--photo" role="dialog" aria-modal="true" aria-label={`${name}'s picture`} onClick={onClose}>
       <img src={src} alt={`${name}'s profile picture`} />
       <button type="button" className="ifit__x" aria-label="Close" onClick={onClose}>×</button>
-    </div>
+    </div>,
+    document.body,
   );
 }

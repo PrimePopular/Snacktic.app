@@ -1,55 +1,58 @@
-import { useEffect, useState } from 'react';
-import AdminApp from '../admin/AdminApp';
+import { Suspense, useEffect, useState } from 'react';
+import { lazyPage } from './lazyPage';
 import { useAuth } from '../features/authentication';
 import { FindFriendTag, ReferralClaimer } from '../features/find-a-friend';
 import { PageXLauncher } from '../features/page-x';
 import { InviteClaimer } from '../features/invites';
-import InviteLandingPage from '../pages/invites/InviteLandingPage';
 import { SignupStrip } from '../features/authentication';
 import { BadgeOffer } from '../features/badges';
 import { BehaviourTracker } from '../features/behaviour';
-import { VendorApp } from '../vendor/VendorApp';
 import { Onboarding, TourClaimer } from '../features/onboarding';
 import { TreasureClaimer } from '../features/treasure';
-import TreasurePage from '../pages/treasure/TreasurePage';
 import { PushPrompt } from '../features/push';
 import { UpdateBanner } from '../pwa/UpdateBanner';
-import FindFriendPage from '../pages/find-a-friend/FindFriendPage';
-import ReferralLandingPage from '../pages/find-a-friend/ReferralLandingPage';
-import SupportPage from '../pages/support/SupportPage';
 import { flushPendingResults } from '../features/points';
-import BillboardsPage from '../pages/billboards/BillboardsPage';
-import DiscoverPage from '../pages/discover/DiscoverPage';
-import { GameHost } from '../pages/games/GameHost';
-import { SpecialEventHost } from '../pages/games/SpecialEventHost';
-import DuoPage from '../pages/duo/DuoPage';
-import DuoMatchPage from '../pages/duo/DuoMatchPage';
-import DuoJoinPage from '../pages/duo/DuoJoinPage';
-import DuoPracticePage from '../pages/duo/DuoPracticePage';
-import DuoGamePage from '../pages/duo/DuoGamePage';
-import GalleryPage from '../pages/games/GalleryPage';
-import GalleryPlayPage from '../pages/games/GalleryPlayPage';
-import GamesPage from '../pages/games/GamesPage';
 import HomePage from '../pages/home/HomePage';
-import NewsPage from '../pages/news/NewsPage';
-import FairPlayPage from '../pages/profile/FairPlayPage';
-import AboutPage from '../pages/profile/AboutPage';
-import TermsPage from '../pages/profile/TermsPage';
-import MyEventsPage from '../pages/events/MyEventsPage';
-import SavedEventsPage from '../pages/events/SavedEventsPage';
-import AnonymousPage from '../pages/anonymous/AnonymousPage';
-import PrivacyPage from '../pages/profile/PrivacyPage';
-import ProfilePage from '../pages/profile/ProfilePage';
-import ResetPasswordPage from '../pages/profile/ResetPasswordPage';
-import RewardsPage from '../pages/rewards/RewardsPage';
-import FpStorePage from '../pages/fp-store/FpStorePage';
-import { Button, EmptyState } from '../shared/components';
+import { Button, EmptyState, Loading } from '../shared/components';
 import { useOverscrollSpring } from '../shared/useOverscrollSpring';
 import { AppNav } from './AppNav';
 import { Splash } from './Splash';
 import { TopBar } from './TopBar';
 import { Router, useRoutePath } from './router';
 import type { RouteDef } from './router';
+
+// Downloaded only when opened, so the first screen loads fast.
+const AdminApp = lazyPage(() => import('../admin/AdminApp'));
+const InviteLandingPage = lazyPage(() => import('../pages/invites/InviteLandingPage'));
+const TreasurePage = lazyPage(() => import('../pages/treasure/TreasurePage'));
+const FindFriendPage = lazyPage(() => import('../pages/find-a-friend/FindFriendPage'));
+const ReferralLandingPage = lazyPage(() => import('../pages/find-a-friend/ReferralLandingPage'));
+const SupportPage = lazyPage(() => import('../pages/support/SupportPage'));
+const BillboardsPage = lazyPage(() => import('../pages/billboards/BillboardsPage'));
+const DiscoverPage = lazyPage(() => import('../pages/discover/DiscoverPage'));
+const DuoPage = lazyPage(() => import('../pages/duo/DuoPage'));
+const DuoMatchPage = lazyPage(() => import('../pages/duo/DuoMatchPage'));
+const DuoJoinPage = lazyPage(() => import('../pages/duo/DuoJoinPage'));
+const DuoPracticePage = lazyPage(() => import('../pages/duo/DuoPracticePage'));
+const DuoGamePage = lazyPage(() => import('../pages/duo/DuoGamePage'));
+const GalleryPage = lazyPage(() => import('../pages/games/GalleryPage'));
+const GalleryPlayPage = lazyPage(() => import('../pages/games/GalleryPlayPage'));
+const GamesPage = lazyPage(() => import('../pages/games/GamesPage'));
+const NewsPage = lazyPage(() => import('../pages/news/NewsPage'));
+const FairPlayPage = lazyPage(() => import('../pages/profile/FairPlayPage'));
+const AboutPage = lazyPage(() => import('../pages/profile/AboutPage'));
+const TermsPage = lazyPage(() => import('../pages/profile/TermsPage'));
+const MyEventsPage = lazyPage(() => import('../pages/events/MyEventsPage'));
+const SavedEventsPage = lazyPage(() => import('../pages/events/SavedEventsPage'));
+const AnonymousPage = lazyPage(() => import('../pages/anonymous/AnonymousPage'));
+const PrivacyPage = lazyPage(() => import('../pages/profile/PrivacyPage'));
+const ProfilePage = lazyPage(() => import('../pages/profile/ProfilePage'));
+const ResetPasswordPage = lazyPage(() => import('../pages/profile/ResetPasswordPage'));
+const RewardsPage = lazyPage(() => import('../pages/rewards/RewardsPage'));
+const FpStorePage = lazyPage(() => import('../pages/fp-store/FpStorePage'));
+const VendorApp = lazyPage(() => import('../vendor/VendorApp').then((m) => ({ default: m.VendorApp })));
+const GameHost = lazyPage(() => import('../pages/games/GameHost').then((m) => ({ default: m.GameHost })));
+const SpecialEventHost = lazyPage(() => import('../pages/games/SpecialEventHost').then((m) => ({ default: m.SpecialEventHost })));
 
 /**
  * The route table. Foundation-owned: other developers do not add routes here directly.
@@ -126,12 +129,26 @@ export default function App() {
   usePendingResultsSync();
   const auth = useAuth();
   useOverscrollSpring('.app-main');
+  // Once the first screen is up, quietly fetch the main tabs so they open instantly.
+  useEffect(() => {
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return undefined;
+    const warm = () => {
+      void import('../pages/discover/DiscoverPage');
+      void import('../pages/billboards/BillboardsPage');
+      void import('../pages/games/GamesPage');
+      void import('../pages/rewards/RewardsPage');
+      void import('../pages/profile/ProfilePage');
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm); else window.setTimeout(warm, 3000);
+    return undefined;
+  }, []);
   // The opening animation plays once each time the app is opened (not again while moving around).
   const [splash, setSplash] = useState(() => !splashAlreadyShown());
 
   // The admin dashboard is its own app, separate from the student shell.
   if (path === '/admin' || path.startsWith('/admin/')) {
-    return <AdminApp />;
+    return <Suspense fallback={<Loading label="Loading" />}><AdminApp /></Suspense>;
   }
 
   // Vendors get their own screen, not the student app.
@@ -139,7 +156,7 @@ export default function App() {
     return (
       <>
         <BehaviourTracker />
-        <VendorApp />
+        <Suspense fallback={<Loading label="Loading" />}><VendorApp /></Suspense>
       </>
     );
   }
@@ -182,7 +199,9 @@ export default function App() {
       <PageXLauncher />
       <main id="main-content" className="app-main" tabIndex={-1}>
         <SignupStrip />
-        <Router routes={routes} notFound={notFound} />
+        <Suspense fallback={<Loading label="Loading" />}>
+          <Router routes={routes} notFound={notFound} />
+        </Suspense>
       </main>
       <AppNav />
     </div>

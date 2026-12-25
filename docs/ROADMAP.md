@@ -811,3 +811,14 @@ Feed turns immersive: top bar hidden while you are in it, a slim Snacktic logo b
 
 ## Update 137
 Fix: old Billboard posts that moved into the feed were closed at once because of their age ("post not available"); they now count from the day they moved (SQL 084, also reopens any closed by mistake). A response now shows the post it answers above it with a thread line; if that post is itself an answer, "Show this thread" opens the whole chain. Feed bar gets a profile button; your picture shows in the What's new row and the composer. Leaving a thread: swipe in from the left edge, or tap Feed in the menu. Next (138): event cards (vertical, cropped preview, full-screen details) and ads that keep their own shape.
+
+## Update 138
+Fix: the full-size profile picture and the composer now open on top of everything (they were drawn underneath the feed's own layers). Speed: the moving star layer no longer repaints every frame (only a slow fade), and the dark dimming filter is off for feed pictures.
+
+## Update 139 (speed and the post menu)
+- Three-dots menu only appears on your own posts; one menu open at a time; closes on scroll, outside tap or Escape.
+- Pages, the admin area and the vendor area are downloaded only when opened (`src/core/lazyPage.ts`); main tabs are fetched quietly when idle. Home stays in the first download.
+- Save and repost taps update the post on screen instead of reloading the whole feed.
+- Small pictures for the mascot avatar and logo (were 340 KB and 245 KB). Feed pictures are cached for a year and smaller (max 250 KB).
+- Google fonts no longer block the first paint. Balance and notification checks every 90 s instead of 45 s and 60 s. Service worker v9.
+- Next: events and ads cards (was planned for 139).

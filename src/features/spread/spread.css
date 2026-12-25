@@ -237,9 +237,9 @@ html[data-section='feed']:not([data-theme='dark']) .sp-sheet { background: #fff;
     radial-gradient(1.6px 1.6px at 33% 64%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 90% 48%, #fff 50%, transparent 51%),
     radial-gradient(1.2px 1.2px at 58% 82%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 6% 90%, #fff 50%, transparent 51%),
     radial-gradient(1.4px 1.4px at 66% 36%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 8%, #fff 50%, transparent 51%);
-  background-size: 360px 520px; opacity: .55; animation: sp-twinkle 7s ease-in-out infinite alternate; }
+  background-size: 360px 520px; opacity: .5; will-change: opacity; contain: strict; animation: sp-twinkle 9s ease-in-out infinite alternate; }
 html[data-theme='dark'] .sp-stars { display: block; }
-.sp-stars::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.2px 1.2px at 25% 40%, #ffd9b0 50%, transparent 51%), radial-gradient(1px 1px at 82% 72%, #ffd9b0 50%, transparent 51%), radial-gradient(1.2px 1.2px at 52% 22%, #ffd9b0 50%, transparent 51%); background-size: 420px 600px; animation: sp-drift 90s linear infinite; }
+.sp-stars::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.2px 1.2px at 25% 40%, #ffd9b0 50%, transparent 51%), radial-gradient(1px 1px at 82% 72%, #ffd9b0 50%, transparent 51%), radial-gradient(1.2px 1.2px at 52% 22%, #ffd9b0 50%, transparent 51%); background-size: 420px 600px; }
 @keyframes sp-twinkle { from { opacity: .25; } to { opacity: .7; } }
 @keyframes sp-drift { from { background-position: 0 0; } to { background-position: 0 600px; } }
 @media (prefers-reduced-motion: reduce) { .sp-stars, .sp-stars::after { animation: none; } }
@@ -269,3 +269,5 @@ html[data-look='pop'] .sp-fab { background: var(--color-pistachio); }
 .sp-chain__txt p { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .sp-chain__gone { margin: 10px 0 0 56px; font-size: var(--text-sm); }
 .sp-pair .sp-post { padding-top: 4px; }
+/* The dark-mode dimming filter on every picture is costly on phones; the feed does without it. */
+html[data-theme='dark'] .sp img, html[data-theme='dark'] .sp-sheet img, html[data-theme='dark'] .ifit img { filter: none; }

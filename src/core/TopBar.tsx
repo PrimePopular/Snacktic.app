@@ -42,7 +42,7 @@ export function TopBar() {
     };
     load();
     // Points can change somewhere else (a gift from a friend, points from the team): check again now and then.
-    const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), 45_000);
+    const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), 90_000);
     const onVisible = () => document.visibilityState === 'visible' && load();
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener(POINTS_CHANGED_EVENT, load);

@@ -19,7 +19,7 @@ export function Logo({ size = 40, showWordmark = false, tone = 'dark' }: LogoPro
     <span className="logo" role="img" aria-label="Snacktic">
       <span className={tone === 'light' ? 'logo__tile' : undefined}>
         <img
-          src="/images/logo-mark.png"
+          src={size <= 40 ? '/images/logo-mark-s.png' : '/images/logo-mark.png'}
           width={Math.round(size * MARK_ASPECT)}
           height={size}
           alt=""

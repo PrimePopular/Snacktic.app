@@ -48,7 +48,7 @@ export function NotificationsBell() {
     void remindSavedEvents().then(load);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void load();
-    }, 60_000);
+    }, 90_000);
     const onOnline = () => void load();
     const onShow = () => { if (document.visibilityState === 'visible') void remindSavedEvents(); };
     document.addEventListener('visibilitychange', onShow);

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { Logo } from '../../shared/components';
 import { useAuth } from '../authentication';
+import { useMyLook } from '../../pages/profile/profileLook';
 import { Composer } from './Composer';
 import { PersonHeader, OfficialHeader } from './PersonHeader';
 import { PostList } from './PostList';
@@ -41,6 +42,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const [hideFab, setHideFab] = useState(false);
   const [kind, setKind] = useState<UserKind>('posts');
   const [refresh, setRefresh] = useState(0);
+  const look = useMyLook(profile?.id);
   const view = stack[stack.length - 1];
   const feedMode = start === 'feed';
   // While you are in the feed the page turns immersive: no top bar, a clean page, stars in dark mode.
@@ -57,6 +59,25 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
     const on = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);
+  }, []);
+  // Leaving a post or a profile: swipe in from the left edge, or tap Feed in the menu.
+  useEffect(() => {
+    let sx = -1;
+    let sy = 0;
+    const start = (e: TouchEvent) => { const t = e.touches[0]; sx = t.clientX < 36 ? t.clientX : -1; sy = t.clientY; };
+    const end = (e: TouchEvent) => {
+      if (sx < 0) return;
+      const t = e.changedTouches[0];
+      if (t.clientX - sx > 70 && Math.abs(t.clientY - sy) < 60) setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+      sx = -1;
+    };
+    const tap = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest('.app-nav__link[aria-current="page"]')) setStack((s) => (s.length > 1 ? [s[0]] : s));
+    };
+    document.addEventListener('touchstart', start, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('click', tap);
+    return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchend', end); document.removeEventListener('click', tap); };
   }, []);
   useEffect(() => { void settleSpread(); void getSnackticProfile().then((i) => setCanAs(i.canPost)); }, []);
   useEffect(() => {
@@ -112,12 +133,17 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
       {feedMode && (
         <header className="sp-bar">
           <Link to="/" className="sp-bar__logo" aria-label="Snacktic home"><Logo size={30} showWordmark /></Link>
+          {profile && (
+            <Link to="/profile" className="sp-bar__me" aria-label="Your profile">
+              <span className="sp-avatar sp-avatar--tiny2" aria-hidden="true">{look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : profile.username.charAt(0).toUpperCase()}</span>
+            </Link>
+          )}
         </header>
       )}
       {view.k === 'feed' && header}
       {view.k === 'feed' && profile && (
         <button type="button" className="sp-prompt" onClick={() => setWriting({ replyTo: null })}>
-          <span className="sp-avatar" aria-hidden="true">{profile.username.charAt(0).toUpperCase()}</span>
+          <span className="sp-avatar" aria-hidden="true">{look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : profile.username.charAt(0).toUpperCase()}</span>
           <span className="sp-prompt__t"><strong>{profile.username}</strong><span>What's new?</span></span>
         </button>
       )}
@@ -131,7 +157,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
         <Composer
           userId={profile.id}
           name={profile.username || 'Student'}
-          avatarUrl={null}
+          avatarUrl={look.avatarUrl}
           canPostAsSnacktic={canAs}
           replyTo={writing.replyTo}
           onClose={() => setWriting(null)}

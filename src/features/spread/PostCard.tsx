@@ -31,7 +31,7 @@ function Official() {
 }
 
 export interface PostActions {
-  onOpen?: (p: SpreadPost) => void;
+  onOpen?: (p: { id: string }) => void;
   onRespond?: (p: SpreadPost) => void;
   onOpenSnacktic?: () => void;
   onOpenPerson?: (userId: string, name: string) => void;
@@ -72,7 +72,26 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onOpen, onRespond, o
     try { await fn(); setMenu(false); setEditing(false); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
   }
 
+  const up = post.orig;
   return (
+    <div className={up ? 'sp-pair' : undefined}>
+      {up && (
+        <div className="sp-chain">
+          {post.origParent && !up.gone && <button type="button" className="sp-chain__more" onClick={() => onOpen?.({ id: up.id })}>Show this thread</button>}
+          {up.gone ? (
+            <p className="sp-chain__gone text-secondary">The post this answers is no longer available.</p>
+          ) : (
+            <div className="sp-chain__up" role="button" tabIndex={0} onClick={() => onOpen?.({ id: up.id })} onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.({ id: up.id }); }}>
+              {up.official ? <SnackticAvatar /> : <span className="sp-avatar" aria-hidden="true">{up.avatarUrl ? <img src={up.avatarUrl} alt="" loading="lazy" /> : up.username.charAt(0).toUpperCase()}</span>}
+              <div className="sp-chain__txt">
+                <strong>{up.username}</strong>{up.official && <Official />}
+                {up.body && <p>{up.body}</p>}
+                {!up.body && up.images.length > 0 && <p className="text-secondary">Picture</p>}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input')) onOpen(post); }}>
       {post.official ? (
         <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
@@ -121,23 +140,6 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onOpen, onRespond, o
           </div>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
-        {post.orig && (
-          <div className="sp-quote" role="note" aria-label="The post this answers">
-            {post.orig.gone ? (
-              <p className="text-secondary">This post is no longer available.</p>
-            ) : (
-              <>
-                <div className="sp-quote__who">
-                  {post.orig.official ? <SnackticAvatar size={20} /> : <span className="sp-avatar sp-avatar--tiny" aria-hidden="true">{post.orig.avatarUrl ? <img src={post.orig.avatarUrl} alt="" /> : post.orig.username.charAt(0).toUpperCase()}</span>}
-                  <strong>{post.orig.username}</strong>
-                  {post.orig.official && <Official />}
-                </div>
-                {post.orig.body && <p>{post.orig.body}</p>}
-                {post.orig.images.length > 0 && <img className="sp-quote__pic" src={imageUrl(post.orig.images[0])} alt="" loading="lazy" />}
-              </>
-            )}
-          </div>
-        )}
         {tip && <p className="sp-tip" role="status">{tip}</p>}
         <footer className="sp-post__foot">
           <button type="button" className="sp-act sp-act--reply" aria-label={`Respond. ${post.replyCount} responses.`} onClick={() => onRespond?.(post)}>
@@ -177,5 +179,6 @@ export function PostCard({ post, onChanged, onOpenSnacktic, onOpen, onRespond, o
         )}
       </div>
     </article>
+    </div>
   );
 }

@@ -808,3 +808,6 @@ Dark mode is true black everywhere (no purple tint); Sticker dark shadows are ne
 
 ## Update 136
 Feed turns immersive: top bar hidden while you are in it, a slim Snacktic logo bar, pure black with slow stars in dark mode, clean white in light mode. Action row: respond, repost, like (middle), views with the chart icon; bookmark moved to the top of each post. + button is pistachio green. Old Billboard posts are copied into the feed as Snacktic posts (SQL 083; their pictures keep their old place, prefixed "pic:"). Anonymous nights keeps its purple. Take the tour has its own row on the profile About tab. Reference screenshots from the owner are in docs/reference/feed.
+
+## Update 137
+Fix: old Billboard posts that moved into the feed were closed at once because of their age ("post not available"); they now count from the day they moved (SQL 084, also reopens any closed by mistake). A response now shows the post it answers above it with a thread line; if that post is itself an answer, "Show this thread" opens the whole chain. Feed bar gets a profile button; your picture shows in the What's new row and the composer. Leaving a thread: swipe in from the left edge, or tap Feed in the menu. Next (138): event cards (vertical, cropped preview, full-screen details) and ads that keep their own shape.

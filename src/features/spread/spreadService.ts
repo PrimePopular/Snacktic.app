@@ -22,6 +22,8 @@ export interface SpreadPost {
   mySaved: boolean;
   /** The post this one answers, if it is a response. */
   orig: SpreadOriginal | null;
+  /** True when that post is itself an answer to another post. */
+  origParent: boolean;
 }
 export interface SpreadOriginal { id: string; username: string; avatarUrl: string | null; body: string; images: string[]; official: boolean; gone: boolean }
 export interface OwnerSpreadPost {
@@ -46,7 +48,7 @@ interface Row {
   id: string; author_id: string; username: string; avatar_url: string | null; body: string; images: string[]; created_at: string;
   edited: boolean; mine: boolean; show_views: boolean; shown_views: number | null;
   generated: number; my_given: number; can_undo: boolean; claim_amount: number; claimed: boolean; claim_open: boolean; official?: boolean;
-  repost_count?: number; reply_count?: number; my_reposted?: boolean; my_saved?: boolean; orig_id?: string | null; orig_username?: string | null; orig_avatar?: string | null; orig_body?: string | null; orig_images?: string[] | null; orig_official?: boolean; orig_gone?: boolean;
+  repost_count?: number; reply_count?: number; my_reposted?: boolean; my_saved?: boolean; orig_id?: string | null; orig_username?: string | null; orig_avatar?: string | null; orig_body?: string | null; orig_images?: string[] | null; orig_official?: boolean; orig_gone?: boolean; orig_parent?: boolean;
 }
 function mapRows(rows: Row[] | null): SpreadPost[] {
   return (rows ?? []).map((r) => ({
@@ -54,6 +56,7 @@ function mapRows(rows: Row[] | null): SpreadPost[] {
     edited: r.edited, mine: r.mine, showViews: r.show_views, views: r.shown_views,
     generated: r.generated ?? 0, myGiven: r.my_given ?? 0, canUndo: !!r.can_undo, claimAmount: r.claim_amount ?? 0, claimed: !!r.claimed, claimOpen: !!r.claim_open, official: !!r.official,
     repostCount: r.repost_count ?? 0, replyCount: r.reply_count ?? 0, myReposted: !!r.my_reposted, mySaved: !!r.my_saved,
+    origParent: !!r.orig_parent,
     orig: r.orig_id ? { id: r.orig_id, username: r.orig_username ?? 'Student', avatarUrl: r.orig_avatar ?? null, body: r.orig_body ?? '', images: r.orig_images ?? [], official: !!r.orig_official, gone: !!r.orig_gone } : null,
   }));
 }

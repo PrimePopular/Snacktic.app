@@ -255,3 +255,17 @@ html[data-look='pop'] .sp-fab { background: var(--color-pistachio); }
 .sp-mark { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; }
 .sp-mark--on { color: var(--color-orange); }
 .sp-mark + .sp-dots { margin-left: 0; }
+
+/* ---- Update 137: the thread line ---- */
+.sp-bar { position: relative; }
+.sp-bar__me { position: absolute; right: 4px; top: calc(var(--safe-top, 0px) + 6px); display: inline-flex; }
+.sp-avatar--tiny2 { width: 36px; height: 36px; font-size: 1rem; }
+.sp-pair { display: grid; }
+.sp-chain { display: grid; }
+.sp-chain__more { justify-self: start; margin: 8px 0 0 56px; padding: 0; border: 0; background: none; color: var(--color-orange); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.sp-chain__up { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 14px 2px 0; cursor: pointer; }
+.sp-chain__up::after { content: ''; position: absolute; left: 23px; top: 62px; bottom: -4px; width: 2px; background: var(--border); border-radius: 2px; }
+.sp-chain__txt { display: grid; gap: 2px; min-width: 0; padding-bottom: 14px; }
+.sp-chain__txt p { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sp-chain__gone { margin: 10px 0 0 56px; font-size: var(--text-sm); }
+.sp-pair .sp-post { padding-top: 4px; }

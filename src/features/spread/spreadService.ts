@@ -72,6 +72,10 @@ export async function listSpread(before?: string, official = false): Promise<Spr
   }
   return mapRows(rows);
 }
+/** A few older, well-viewed posts, picked at random, to fill the screen while the next page loads. */
+export async function listResurface(): Promise<SpreadPost[]> {
+  try { return mapRows(await call<Row[] | null>('feed_resurface', { p_limit: 4 })); } catch { return []; }
+}
 /** A post with the posts above it and the responses under it, in reading order. */
 export async function getThread(id: string): Promise<SpreadPost[]> { return mapRows(await call<Row[] | null>('feed_thread', { p_post: id })); }
 export type UserKind = 'posts' | 'reposts' | 'saved';

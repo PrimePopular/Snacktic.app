@@ -271,3 +271,10 @@ html[data-look='pop'] .sp-fab { background: var(--color-pistachio); }
 .sp-pair .sp-post { padding-top: 4px; }
 /* The dark-mode dimming filter on every picture is costly on phones; the feed does without it. */
 html[data-theme='dark'] .sp img, html[data-theme='dark'] .sp-sheet img, html[data-theme='dark'] .ifit img { filter: none; }
+
+/* Reading: the bottom menu slides away with the + button and returns on the first scroll up. */
+html[data-section='feed'] .app-nav { transition: transform .25s ease; }
+html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%); }
+.sp-more { min-height: 48px; text-align: center; color: var(--text-secondary, #888); font-size: .85rem; padding: 12px 0; }
+.sp-end { text-align: center; color: var(--text-secondary, #888); font-size: .9rem; padding: 20px 0 90px; }
+.sp-bar__join { position: absolute; right: 8px; top: calc(var(--safe-top, 0px) + 8px); padding: 7px 14px; border-radius: 999px; background: var(--primary, #ff7a1a); color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }

@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, EmptyState, Loading } from '../../shared/components';
+import { EmptyState, Loading } from '../../shared/components';
 import { PostCard } from './PostCard';
 import type { PostActions } from './PostCard';
 import { recordSpreadViews, SPREAD_PAGE } from './spreadService';
@@ -8,26 +8,40 @@ import type { SpreadPost } from './spreadService';
 import './spread.css';
 
 /** Any list of posts: the timeline, one person's page, Snacktic's page. A post counts as seen after a second on screen. */
-export function PostList({ load, actions, extras = [], empty, refreshKey = 0 }: {
+export function PostList({ load, actions, extras = [], empty, refreshKey = 0, resurface }: {
   load: (before?: string) => Promise<SpreadPost[]>; actions: PostActions; extras?: ReactNode[]; empty: { title: string; text: string }; refreshKey?: number;
+  resurface?: () => Promise<SpreadPost[]>;
 }) {
   const [posts, setPosts] = useState<SpreadPost[] | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const old = useRef<SpreadPost[] | null>(null);
+  const cursor = useRef<string | undefined>(undefined);
+  const sentinel = useRef<HTMLDivElement | null>(null);
   const seen = useRef(new Set<string>());
   const queue = useRef<string[]>([]);
 
   const reload = useCallback(async () => {
     try {
       const first = await load();
-      setPosts(first);
+      cursor.current = first.length ? first[first.length - 1].createdAt : undefined;
+      let shown = first;
+      if (resurface) {
+        // fetched once per visit so a refresh after a give keeps the same order
+        if (!old.current) old.current = await resurface();
+        const fresh = old.current.filter((o) => !first.some((f) => f.id === o.id));
+        shown = [...first];
+        fresh.slice(0, 4).forEach((o, k) => { const at = Math.min(3 + k * 3 + k, shown.length); shown.splice(at, 0, o); });
+      }
+      setPosts(shown);
       setMore(first.length >= SPREAD_PAGE);
       setError('');
     } catch (e) {
       setPosts([]);
       setError(e instanceof Error ? e.message : 'Could not load posts.');
     }
-  }, [load]);
+  }, [load, resurface]);
   useEffect(() => { void reload(); }, [reload, refreshKey]);
 
   useEffect(() => {
@@ -53,14 +67,25 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0 }: 
 
   const patch = useCallback((id: string, change: Partial<SpreadPost>) => setPosts((cur) => (cur ? cur.map((x) => (x.id === id ? { ...x, ...change } : x)) : cur)), []);
 
-  async function loadMore() {
-    if (!posts || posts.length === 0) return;
+  const loadMore = useCallback(async () => {
+    if (busy || !more || !cursor.current) return;
+    setBusy(true);
     try {
-      const next = await load(posts[posts.length - 1].createdAt);
-      setPosts([...posts, ...next.filter((n) => !posts.some((p) => p.id === n.id))]);
+      const next = await load(cursor.current);
+      if (next.length) cursor.current = next[next.length - 1].createdAt;
+      setPosts((cur) => (cur ? [...cur, ...next.filter((n) => !cur.some((p) => p.id === n.id))] : cur));
       setMore(next.length >= SPREAD_PAGE);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not load more.'); }
-  }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not load more.'); setMore(false); }
+    setBusy(false);
+  }, [busy, more, load]);
+
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !more) return undefined;
+    const io = new IntersectionObserver((en) => { if (en[0]?.isIntersecting) void loadMore(); }, { rootMargin: '1200px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [more, loadMore, posts]);
 
   if (!posts) return <Loading label="Loading posts" />;
   return (
@@ -78,7 +103,7 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0 }: 
               </Fragment>
             ))}
           </div>
-          {more && <Button variant="secondary" onClick={() => void loadMore()}>Show more</Button>}
+          {more ? <div ref={sentinel} className="sp-more" aria-hidden="true">{busy ? 'Loading…' : ''}</div> : <p className="sp-end">You're all caught up.</p>}
         </>
       )}
     </div>

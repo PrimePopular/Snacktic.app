@@ -831,3 +831,10 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Guests see "Sign in to see the Feed" instead of the "not set up" message.
 - Version 140, service worker v10. No SQL.
 - Next: one "app start" call for the housekeeping calls, Realtime for Play Together, pictures through Cloudflare, events and ads cards.
+
+## Update 141
+- The Feed loads by itself as you scroll (no "Show more"). Up to 4 older, well-viewed posts are mixed in near the top, different on every visit. "You're all caught up" ends the list.
+- Guests can read the Feed. Like, repost, save and reply say "Create a free account". A "Sign up free" pill sits in the top bar.
+- The bottom menu slides away while scrolling down in the Feed and returns on scroll up.
+- Sign-up banner: Google first, email second, "Look around first".
+- Run supabase/085_feed_guests_and_fresh.sql. Version 141, service worker v11.

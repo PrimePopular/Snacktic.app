@@ -36,10 +36,10 @@ export function SignupBanner() {
     <section className="signup-banner" aria-label="Sign up">
       <h2>Sign up free</h2>
       <p>{bonus > 0 ? `Join Snacktic and get ${bonus} Crumb Points right away.` : 'Join Snacktic to earn Crumb Points, play games and get rewards.'}</p>
-      <button type="button" className="signup-cta" onClick={() => navigate('/profile')}>
-        Sign up
+      <GoogleButton label="Continue with Google" />
+      <button type="button" className="link-button signup-banner__email" onClick={() => navigate('/profile')}>
+        Sign up with email instead
       </button>
-      <GoogleButton label="Sign up with Google" />
       <p className="signup-banner__small">
         Already have an account? <Link to="/profile">Sign in</Link>
       </p>
@@ -55,7 +55,7 @@ export function SignupBanner() {
           setHidden(true);
         }}
       >
-        Not now
+        Look around first
       </button>
     </section>
   );

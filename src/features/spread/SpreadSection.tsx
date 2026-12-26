@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
-import { Button, EmptyState, Loading, Logo } from '../../shared/components';
+import { Logo } from '../../shared/components';
 import { useAuth } from '../authentication';
 import { useMyLook } from '../../pages/profile/profileLook';
 import { Composer } from './Composer';
@@ -9,7 +9,7 @@ import { PersonHeader, OfficialHeader } from './PersonHeader';
 import { PostList } from './PostList';
 import { ThreadView } from './ThreadView';
 import type { PostActions } from './PostCard';
-import { getSnackticProfile, listSpread, listUserPosts, settleSpread } from './spreadService';
+import { getSnackticProfile, listResurface, listSpread, listUserPosts, settleSpread } from './spreadService';
 import type { SpreadPost, UserKind } from './spreadService';
 import './spread.css';
 
@@ -79,13 +79,22 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
     document.addEventListener('click', tap);
     return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchend', end); document.removeEventListener('click', tap); };
   }, []);
-  useEffect(() => { void settleSpread(); void getSnackticProfile().then((i) => setCanAs(i.canPost)); }, []);
+  const signedIn = status === 'signed-in';
+  useEffect(() => { if (!signedIn) return; void settleSpread(); void getSnackticProfile().then((i) => setCanAs(i.canPost)); }, [signedIn]);
   useEffect(() => {
     let last = window.scrollY;
-    const on = () => { const y = window.scrollY; if (Math.abs(y - last) < 8) return; setHideFab(y > last && y > 120); last = y; };
+    const on = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      const away = y > last && y > 120;
+      setHideFab(away);
+      // the bottom menu slides away while reading and comes back on the first scroll up
+      if (start === 'feed') { if (away) document.documentElement.dataset.nav = 'away'; else delete document.documentElement.dataset.nav; }
+      last = y;
+    };
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    return () => { window.removeEventListener('scroll', on); delete document.documentElement.dataset.nav; };
+  }, [start]);
 
   const actions: PostActions = {
     onOpen: (p) => push({ k: 'thread', id: p.id }),
@@ -100,13 +109,8 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const loadPerson = useCallback((before?: string) => listUserPosts(personId, kind, before), [personId, kind]);
 
   let body: ReactNode = null;
-  if (view.k === 'feed' && start === 'feed' && status !== 'signed-in') {
-    // Only signed-in students can read the feed. Guests get a clear door instead of an error.
-    body = status === 'loading'
-      ? <Loading label="Loading" />
-      : <EmptyState title="Sign in to see the Feed" action={<Button to="/profile">Sign in or sign up</Button>}>Posts from Snacktic and other students are shown here once you have an account.</EmptyState>;
-  } else if (view.k === 'feed') {
-    body = <PostList key="feed" load={loadFeed} actions={actions} extras={extras} refreshKey={refresh} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
+  if (view.k === 'feed') {
+    body = <PostList key="feed" load={loadFeed} actions={actions} extras={extras} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
   } else if (view.k === 'official') {
     body = (
       <>
@@ -138,6 +142,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
       {feedMode && (
         <header className="sp-bar">
           <Link to="/" className="sp-bar__logo" aria-label="Snacktic home"><Logo size={30} showWordmark /></Link>
+          {!profile && status !== 'loading' && <Link to="/profile" className="sp-bar__join">Sign up free</Link>}
           {profile && (
             <Link to="/profile" className="sp-bar__me" aria-label="Your profile">
               <span className="sp-avatar sp-avatar--tiny2" aria-hidden="true">{look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : profile.username.charAt(0).toUpperCase()}</span>

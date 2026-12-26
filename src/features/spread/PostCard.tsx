@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { POINTS_CHANGED_EVENT } from '../points';
+import { useAuth } from '../authentication';
 import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
 
@@ -43,6 +44,8 @@ const TIP_KEY = 'snacktic.spread.tipSeen';
 const MENU_EVENT = 'snacktic:post-menu';
 
 export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onRespond, onOpenPerson, big = false }: { post: SpreadPost; onChanged: () => void; big?: boolean } & PostActions) {
+  const { status } = useAuth();
+  const guest = status !== 'signed-in';
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(post.body);
@@ -76,6 +79,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   }
 
   async function points(fn: () => Promise<unknown>) {
+    if (guest) { setError('Create a free account to like, repost, save or reply.'); return; }
     setError('');
     try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
   }
@@ -93,6 +97,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   }
 
   async function flip(fn: () => Promise<boolean>, patch: Partial<SpreadPost>) {
+    if (guest) { setError('Create a free account to like, repost, save or reply.'); return; }
     setError('');
     const before: Partial<SpreadPost> = {};
     for (const k of Object.keys(patch) as (keyof SpreadPost)[]) (before as Record<string, unknown>)[k] = post[k];
@@ -175,7 +180,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
         {error && <p className="form-error" role="alert">{error}</p>}
         {tip && <p className="sp-tip" role="status">{tip}</p>}
         <footer className="sp-post__foot">
-          <button type="button" className="sp-act sp-act--reply" aria-label={`Respond. ${post.replyCount} responses.`} onClick={() => onRespond?.(post)}>
+          <button type="button" className="sp-act sp-act--reply" aria-label={`Respond. ${post.replyCount} responses.`} onClick={() => { if (guest) setError('Create a free account to like, repost, save or reply.'); else onRespond?.(post); }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L3 20.500l1.500-5.200A8 8 0 1 1 21 12Z" /></svg>
             {post.replyCount > 0 ? nice(post.replyCount) : ''}
           </button>

@@ -280,3 +280,15 @@ html[data-look] .pf-list .anon-row::before { content: '\1F319'; grid-row: 1 / sp
 button.pf-avatar { padding: 0; font-family: var(--font-heading); font-size: 3.4rem; font-weight: 800; color: #35231f; cursor: pointer; }
 button.pf-avatar:disabled { cursor: default; }
 button.pf-row--link { width: 100%; text-align: left; font: inherit; color: inherit; background: var(--bg-surface); }
+
+.pf-sub { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-heading); font-size: 1.1rem; }
+.pf-chips { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; }
+.pf-chip { display: grid; gap: 2px; padding: 10px 14px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--color-cream-line); color: var(--text-primary); text-decoration: none; white-space: nowrap; }
+.pf-chip small { color: var(--text-secondary); }
+.pf-bests { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf-bests li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--bg-surface); border: 1px solid var(--color-cream-line); }
+.pf-bests li > span { flex: 1; display: grid; }
+.pf-bests small { color: var(--text-secondary); }
+.pf-bests b { font-family: var(--font-heading); font-size: 1.4rem; }
+.pf-share { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--color-orange); color: #35231f; font-weight: 800; cursor: pointer; }
+.pf-upload { display: flex; align-items: center; gap: 10px; margin-top: var(--space-2); flex-wrap: wrap; }

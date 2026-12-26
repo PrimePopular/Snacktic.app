@@ -77,4 +77,5 @@ select
   exists (select 1 from pg_proc where proname = 'feed_resurface') as "085 Feed for guests",
   to_regclass('public.event_going') is not null as "086 Event going",
   exists (select 1 from pg_proc where proname = 'owner_delete_billboard_posts') as "087 Clear old billboards",
-  to_regclass('public.event_links') is not null as "088 Connections";
+  to_regclass('public.event_links') is not null as "088 Connections",
+  exists (select 1 from pg_constraint where conname = 'profiles_banner_ok' and pg_get_constraintdef(oid) like '%img:%') as "089 Banner pictures";

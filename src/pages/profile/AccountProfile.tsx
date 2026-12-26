@@ -13,6 +13,7 @@ import { PushSettings } from '../../features/push';
 import { appVersionLabel } from '../../shared/version';
 import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
+import { ProfileGames } from './ProfileGames';
 import { ProfileHeader } from './ProfileHeader';
 import { EditProfile } from './EditProfile';
 import { useMyLook } from './profileLook';
@@ -131,13 +132,7 @@ export function AccountProfile() {
           </>
         )}
         {tab === 'posts' && <SpreadSection start="mine" />}
-        {tab === 'games' && (
-          <ul className="pf-list" aria-label="Games">
-            <Soon tone="d" d="M6 12h4M8 10v4M15 13h.01M18 11h.01M17.500 6h-11A4.500 4.500 0 0 0 2 10.500v1A4.500 4.500 0 0 0 6.500 16c1.500 0 2-.7 3-2h5c1 1.300 1.500 2 3 2a4.500 4.500 0 0 0 4.500-4.500v-1A4.500 4.500 0 0 0 17.500 6Z" title="Recently played" sub="The games you played last" />
-            <Soon tone="a" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" title="Personal bests" sub="Your top score in each game" />
-            <Soon tone="b" d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" title="Share a high score" sub="Challenge friends and start a local leaderboard" />
-          </ul>
-        )}
+        {tab === 'games' && <ProfileGames userId={profile.id} />}
         {tab === 'badges' && <SpecialBadges />}
         {tab === 'settings' && (
           <>

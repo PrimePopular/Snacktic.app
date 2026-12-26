@@ -884,3 +884,10 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Sharing an event sends a link (?ev=...&ref=...). Opening it goes to Discover and opens that event.
 - Run supabase/088_connections.sql. Version 149, service worker v19.
 - Still to do in batch 3: share card redesign (needs screenshot), event creator, Anonymous nights timer.
+
+## Update 150 (profile)
+- Profile > Games: Recently played, Personal bests (best score, plays) and a Share button per game. From the person's own plays, no SQL.
+- Banner: use your own picture (cut to a wide strip, small file) as well as the colours. Needs supabase/089_banner_pictures.sql.
+- Connections include anything done together: Play Together, a shared event link, and (to build) a shared post.
+- Dropped from the plan (not asked for): Anonymous nights timer, event creator. Amebo badge = read every post of one Anonymous night.
+- Still open on Profile: connections list/QR, customise (frames, effects), interests, "Your feed", campus, daily and local leaderboards.

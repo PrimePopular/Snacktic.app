@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useAuth } from '../../features/authentication';
 import { validateUsername } from '../../features/authentication/validation';
 import { TextField } from '../../shared/components';
-import { BANNERS, bannerCss, defaultBanner, saveLook } from './profileLook';
+import { BANNERS, bannerCss, defaultBanner, isBannerPicture, saveLook, uploadBanner } from './profileLook';
 import type { MyLook } from './profileLook';
 
 /** Change the three things people see first: your nickname, your line, your banner colour. The picture changes from the camera button. */
@@ -12,6 +12,7 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
   const profile = auth.profile;
   const [nickname, setNickname] = useState(profile?.username ?? '');
   const [bio, setBio] = useState(look.bio);
+  const [upBusy, setUpBusy] = useState(false);
   const [banner, setBanner] = useState(look.banner ?? defaultBanner(profile?.username ?? ''));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,6 +49,13 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
           {BANNERS.map((b) => (
             <button key={b.key} type="button" className="pf-swatch" style={{ background: bannerCss(b.key, '') }} aria-pressed={banner === b.key} aria-label={b.name} onClick={() => setBanner(b.key)} />
           ))}
+        </div>
+        <div className="pf-upload">
+          <label className="pf-btn">
+            {upBusy ? 'Uploading…' : isBannerPicture(banner) ? 'Change your picture' : 'Use your own picture'}
+            <input type="file" accept="image/*" hidden disabled={upBusy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setUpBusy(true); setError(''); void uploadBanner(me.id, f).then((v) => { setBanner(v); setUpBusy(false); }, (err: unknown) => { setUpBusy(false); setError(err instanceof Error ? err.message : 'Could not upload.'); }); }} />
+          </label>
+          {isBannerPicture(banner) && <span className="text-secondary">Picture ready. Tap Save to keep it.</span>}
         </div>
       </fieldset>
       {error && <p className="form-error" role="alert">{error}</p>}

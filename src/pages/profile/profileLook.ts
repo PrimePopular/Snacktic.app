@@ -19,8 +19,39 @@ export function defaultBanner(name: string): string {
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return BANNERS[h % BANNERS.length].key;
 }
+const bannerPictureUrl = (path: string): string => (supabase ? supabase.storage.from('feed').getPublicUrl(path).data.publicUrl : '');
+export const isBannerPicture = (key: string | null | undefined): boolean => !!key && key.startsWith('img:');
+
+/** A wide strip (1200 x 400) cut from the middle of the chosen picture. */
+export async function bannerFromFile(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const W = 1200; const H = 400;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('This phone cannot prepare the picture.');
+  const s = Math.max(W / bmp.width, H / bmp.height);
+  ctx.drawImage(bmp, (W - bmp.width * s) / 2, (H - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+  for (const q of [0.82, 0.7, 0.58, 0.45]) {
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', q));
+    if (blob && blob.size <= 160_000) return blob;
+  }
+  throw new Error('That picture is too detailed. Try another one.');
+}
+
+/** Uploads a banner picture and returns the value to store. */
+export async function uploadBanner(userId: string, file: File): Promise<string> {
+  if (!supabase) throw new Error('The database is not connected yet.');
+  if (!file.type.startsWith('image/')) throw new Error('Pictures only.');
+  const blob = await bannerFromFile(file);
+  const path = `${userId}/banner-${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from('feed').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  if (error) throw new Error(error.message);
+  return `img:${path}`;
+}
+
 export const bannerCss = (key: string | null | undefined, name: string) =>
-  (BANNERS.find((b) => b.key === key) ?? BANNERS.find((b) => b.key === defaultBanner(name)) ?? BANNERS[0]).css;
+  key && isBannerPicture(key) ? `center / cover no-repeat url("${bannerPictureUrl(key.slice(4))}")` : (BANNERS.find((b) => b.key === key) ?? BANNERS.find((b) => b.key === defaultBanner(name)) ?? BANNERS[0]).css;
 
 export interface MyLook { bio: string; banner: string | null; avatarUrl: string | null; ready: boolean }
 const EMPTY: MyLook = { bio: '', banner: null, avatarUrl: null, ready: false };
@@ -48,6 +79,7 @@ const announce = () => window.dispatchEvent(new Event(CHANGED));
 export async function saveLook(userId: string, patch: { bio?: string; banner?: string | null }): Promise<string | null> {
   if (!supabase) return 'The app is not connected to its database yet.';
   const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
+  if (error && error.message.includes('profiles_banner_ok')) return 'Run supabase/089_banner_pictures.sql first.';
   if (error) return error.message.includes('column') || error.message.includes('schema') ? 'Run supabase/076_profile_look.sql first.' : error.message;
   announce();
   return null;

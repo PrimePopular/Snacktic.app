@@ -4,7 +4,7 @@ import { CardArt } from '../../features/feed';
 import { listRewards } from '../../features/points';
 import type { Reward } from '../../features/points';
 import { Link, navigate } from '../../core/router';
-import { pictureUrl } from '../../services/pictures';
+import { Thumb } from '../../shared/Thumb';
 
 const WEEK = 7 * 86_400_000;
 
@@ -50,7 +50,7 @@ export function FeaturedRewards() {
             <li key={r.id}>
               <button type="button" className="featured__card" onClick={() => navigate(`/rewards/${r.id}`)}>
                 <span className="featured__media">
-                  {r.imagePath ? <img src={pictureUrl(r.imagePath)} alt="" loading="lazy" decoding="async" /> : <CardArt />}
+                  {r.imagePath ? <Thumb path={r.imagePath} /> : <CardArt />}
                   {tag && <span className="featured__tag">{tag}</span>}
                 </span>
                 <span className="featured__name">{r.name}</span>

@@ -822,3 +822,12 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Small pictures for the mascot avatar and logo (were 340 KB and 245 KB). Feed pictures are cached for a year and smaller (max 250 KB).
 - Google fonts no longer block the first paint. Balance and notification checks every 90 s instead of 45 s and 60 s. Service worker v9.
 - Next: events and ads cards (was planned for 139).
+
+## Update 140 (fewer requests, smaller pictures)
+- `src/services/requestCache.ts`, plugged into the Supabase client: identical reads at the same moment share one answer; settings, categories, rewards, news, events etc. are remembered 30 s to 5 min; any change (post, claim, edit) forgets everything. Per signed-in person, memory only. Unit-tested with a fake fetch.
+- Event, place, shop, reward and bonus cards show a small copy (`t/<path>` in the event-images bucket, about 30 KB). New admin uploads make it automatically. Admin > Events has "Make small previews for older pictures" for the old ones. Without a small copy the card falls back to the full picture and remembers that on the phone.
+- Mascot pictures are WebP now (2.6 MB to 0.45 MB; the biggest went from 310 KB to 42 KB). The old PNG files are still in the folder, unused.
+- Feed pages are 10 posts. feed_settle is called at most every 10 minutes per phone. Play Together asks for moves every 2 to 4 s instead of 1.2 s.
+- Guests see "Sign in to see the Feed" instead of the "not set up" message.
+- Version 140, service worker v10. No SQL.
+- Next: one "app start" call for the housekeeping calls, Realtime for Play Together, pictures through Cloudflare, events and ads cards.

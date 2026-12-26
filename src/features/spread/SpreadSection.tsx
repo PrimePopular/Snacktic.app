@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
-import { Logo } from '../../shared/components';
+import { Button, EmptyState, Loading, Logo } from '../../shared/components';
 import { useAuth } from '../authentication';
 import { useMyLook } from '../../pages/profile/profileLook';
 import { Composer } from './Composer';
@@ -35,7 +35,7 @@ const EMPTY: Record<UserKind, { title: string; text: string }> = {
  * It keeps its own back stack so "back" always returns to where you were. `start="mine"` is your own list, used inside your profile.
  */
 export function SpreadSection({ start = 'feed', extras = [], header = null }: { start?: 'feed' | 'mine'; extras?: ReactNode[]; header?: ReactNode }) {
-  const { profile } = useAuth();
+  const { profile, status } = useAuth();
   const [stack, setStack] = useState<View[]>([start === 'mine' ? { k: 'mine' } : { k: 'feed' }]);
   const [writing, setWriting] = useState<{ replyTo: SpreadPost | null } | null>(null);
   const [canAs, setCanAs] = useState(false);
@@ -100,7 +100,12 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const loadPerson = useCallback((before?: string) => listUserPosts(personId, kind, before), [personId, kind]);
 
   let body: ReactNode = null;
-  if (view.k === 'feed') {
+  if (view.k === 'feed' && start === 'feed' && status !== 'signed-in') {
+    // Only signed-in students can read the feed. Guests get a clear door instead of an error.
+    body = status === 'loading'
+      ? <Loading label="Loading" />
+      : <EmptyState title="Sign in to see the Feed" action={<Button to="/profile">Sign in or sign up</Button>}>Posts from Snacktic and other students are shown here once you have an account.</EmptyState>;
+  } else if (view.k === 'feed') {
     body = <PostList key="feed" load={loadFeed} actions={actions} extras={extras} refreshKey={refresh} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
   } else if (view.k === 'official') {
     body = (

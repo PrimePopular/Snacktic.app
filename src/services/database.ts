@@ -5,6 +5,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { sharedFetch } from './requestCache';
 
 /**
  * Email links (password reset) bring the person back with tokens in the page address. supabase-js
@@ -21,4 +22,4 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const isDatabaseConfigured = Boolean(url && anonKey);
 
 export const supabase: SupabaseClient | null =
-  url && anonKey ? createClient(url, anonKey) : null;
+  url && anonKey ? createClient(url, anonKey, { global: { fetch: sharedFetch } }) : null;

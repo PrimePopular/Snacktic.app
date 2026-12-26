@@ -104,6 +104,7 @@ export function EventCard({ event, category }: EventCardProps) {
         title={event.name}
         categoryId={event.categoryId}
         imageUrl={imageUrl}
+        imagePath={event.imagePath}
         categoryName={category?.name}
         pill={when}
         meta={event.locationText || undefined}

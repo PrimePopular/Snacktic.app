@@ -68,13 +68,13 @@ export function MascotRig({ expression = 'idle', talking = false, look, lean = 0
   const wrap: CSSProperties = { width: size, height, transform: `rotate(${lean}deg)` };
   return (
     <span className={`rig${bob ? ' rig--bob' : ''}`} style={wrap} role="img" aria-label="The Snacktic mascot">
-      <img className="rig__base" src="/mascot/rig/base.png" alt="" draggable={false} />
+      <img className="rig__base" src="/mascot/rig/base.webp" alt="" draggable={false} />
       <span className="rig__cheek" style={{ left: pct(175.7, W), top: pct(363, H), width: '16%' }} aria-hidden="true" />
       <span className="rig__cheek" style={{ left: pct(476.2, W), top: pct(358.5, H), width: '16%' }} aria-hidden="true" />
       <span className="rig__eyes" style={{ left: pct(325.3, W), top: pct(296, H), width: pct(eyes.w * EYE_K, W), transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))` }}>
-        <img className={face.eyes === 'default' || face.eyes === 'sparkle' || face.eyes === 'wow' ? 'rig__blink' : ''} src={`/mascot/rig/eyes-${eyes.file}.png`} alt="" draggable={false} />
+        <img className={face.eyes === 'default' || face.eyes === 'sparkle' || face.eyes === 'wow' ? 'rig__blink' : ''} src={`/mascot/rig/eyes-${eyes.file}.webp`} alt="" draggable={false} />
       </span>
-      <img className="rig__mouth" src={`/mascot/rig/mouth-${mouth.file}.png`} alt="" draggable={false} style={{ left: pct(326.6, W), top: pct(354.6, H), width: pct(mouth.w * MOUTH_K, W), transform: `translate(calc(-50% + ${lx * 0.5}px), -50%)` }} />
+      <img className="rig__mouth" src={`/mascot/rig/mouth-${mouth.file}.webp`} alt="" draggable={false} style={{ left: pct(326.6, W), top: pct(354.6, H), width: pct(mouth.w * MOUTH_K, W), transform: `translate(calc(-50% + ${lx * 0.5}px), -50%)` }} />
     </span>
   );
 }

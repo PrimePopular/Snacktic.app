@@ -45,6 +45,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
         title={place.name}
         categoryId={place.categoryId}
         imageUrl={imageUrl}
+        imagePath={place.imagePath}
         tag={PLACE_TAG}
         meta={place.address || undefined}
         saved={actions.saved}

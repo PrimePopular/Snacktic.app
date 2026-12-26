@@ -105,3 +105,10 @@ Other places that show usernames and might need `not hidden`: billboard likes/co
 - Events: vertical card with a cropped preview, tap opens the whole event full screen with details that can be shown and hidden without scrolling. Admin event picture shape moves to 4:5 at the same time.
 - Ads: never cropped. The advertiser's picture shows as uploaded, vertical or wide. Same card shape as posts, with an Ad label.
 - A "you must be able to read it in light mode" pass on the feed once references are studied (screenshots saved in docs/reference/feed).
+
+## Speed backlog (from the load tests, Dec 2026)
+- One "app start" database function that returns badges, bonus, invite, anon status etc. in one call.
+- Play Together with Supabase Realtime instead of asking every few seconds.
+- Pictures through Cloudflare (cache or R2) so they stop using the Supabase data allowance.
+- Run feed_settle on a schedule on the server.
+- Re-run the k6 tests (docs/LOAD_TEST.md) and the HAR captures after each speed update; compare with docs/CAPACITY_ANALYSIS.md.

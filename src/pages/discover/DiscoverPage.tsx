@@ -14,11 +14,11 @@ import { isSaved, recordInterest } from '../../features/recommendations';
 import { listLiveShops, ShopCard } from '../../features/shops';
 import type { Shop } from '../../features/shops';
 import { isDatabaseConfigured } from '../../services/database';
-import { pictureUrl } from '../../services/pictures';
 import { OfflineNotice } from '../../pwa/OfflineNotice';
 import { Button, EmptyState, Modal, PageHeader, SkeletonCards, TextField } from '../../shared/components';
 import { distanceLabel, distanceMetres } from '../../shared/url';
 import './discover.css';
+import { Thumb } from '../../shared/Thumb';
 
 type Section = 'events' | 'places' | 'shops' | 'announcements' | 'news';
 type Filter = number | 'all' | 'saved';
@@ -471,7 +471,7 @@ export default function DiscoverPage() {
                   <article className={`news-card news-card--${item.level}`}>
                     {item.imagePath && (
                       <div className="news-card__media">
-                        <img src={pictureUrl(item.imagePath)} alt="" loading="lazy" decoding="async" />
+                        <Thumb path={item.imagePath} />
                       </div>
                     )}
                     <div className="news-card__body">

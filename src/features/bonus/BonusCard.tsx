@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import { Link } from '../../core/router';
 import { CardArt } from '../feed';
 import type { Reward } from '../points';
-import { pictureUrl } from '../../services/pictures';
 import { endsText } from './bonus';
 import { trackBonus } from './bonusService';
 import type { BonusStatus } from './bonus.types';
 import './bonus.css';
+import { Thumb } from '../../shared/Thumb';
 
 /**
  * A Bonus Reward as a card in the feed. It looks different from ordinary cards and ads on purpose, so it reads as a special
@@ -20,7 +20,7 @@ export function BonusCard({ reward, status }: { reward: Reward; status: BonusSta
   return (
     <Link to={`/rewards/${reward.id}`} className="bonus-card" onClick={() => trackBonus(reward.id, 'click')} aria-label={`New member offer: ${reward.name}`}>
       <div className="bonus-card__media">
-        {reward.imagePath ? <img src={pictureUrl(reward.imagePath)} alt="" loading="lazy" decoding="async" /> : <CardArt />}
+        {reward.imagePath ? <Thumb path={reward.imagePath} /> : <CardArt />}
         <span className="bonus-card__ribbon">NEW MEMBER OFFER</span>
       </div>
       <div className="bonus-card__body">

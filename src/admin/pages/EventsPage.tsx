@@ -10,7 +10,7 @@ import {
   updateEvent,
 } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
-import { pictureUrl } from '../../services/pictures';
+import { backfillThumbnails, pictureUrl } from '../../services/pictures';
 import { Button, CheckboxField, EmptyState, Loading, TextAreaField, TextField } from '../../shared/components';
 import { safeLink } from '../../shared/url';
 import { CategoryPicker } from '../components/CategoryPicker';
@@ -66,6 +66,7 @@ const EVENT_PICTURE_ASPECT = 16 / 10;
 
 export function EventsPage() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [previews, setPreviews] = useState({ busy: false, text: '' });
   const [editing, setEditing] = useState<'new' | EventItem | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Errors>({});
@@ -242,6 +243,16 @@ export function EventsPage() {
     );
   }
 
+  async function makePreviews() {
+    setPreviews({ busy: true, text: 'Starting...' });
+    try {
+      const r = await backfillThumbnails((done, total) => setPreviews({ busy: true, text: `${done} of ${total} pictures done` }));
+      setPreviews({ busy: false, text: r.made + r.failed === 0 ? 'Every picture already has a small preview.' : `Done. ${r.made} made${r.failed ? `, ${r.failed} could not be made` : ''}.` });
+    } catch (e) {
+      setPreviews({ busy: false, text: e instanceof Error ? e.message : 'That did not work.' });
+    }
+  }
+
   return (
     <section aria-labelledby="events-heading" className="ann">
       <div className="ann__head">
@@ -257,6 +268,14 @@ export function EventsPage() {
           {message}
         </p>
       )}
+
+      <p className="text-secondary text-small">
+        Small previews make Home and Discover load faster and use less data. New pictures get one automatically.{' '}
+        {previews.text}
+      </p>
+      <Button variant="secondary" disabled={previews.busy} onClick={() => void makePreviews()}>
+        {previews.busy ? 'Working...' : 'Make small previews for older pictures'}
+      </Button>
 
       {state.kind === 'loading' && <Loading label="Loading events" />}
       {state.kind === 'error' && (

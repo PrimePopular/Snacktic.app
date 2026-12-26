@@ -13,7 +13,7 @@ const ALT: Record<MascotPose, string> = {
 export function Mascot({ pose = 'hello', size = 84, mood = 'idle', burst = false }: { pose?: MascotPose; size?: number; mood?: MascotMood; burst?: boolean; lookAt?: { x: number; y: number } | null }) {
   return (
     <span className={`mascot mascot--${mood}${burst ? ' mascot--burst' : ''}`} style={{ width: size, height: size }}>
-      <img src={`/mascot/${pose}.png`} alt={ALT[pose]} width={size} height={size} draggable={false} />
+      <img src={`/mascot/${pose}.webp`} alt={ALT[pose]} width={size} height={size} draggable={false} />
     </span>
   );
 }

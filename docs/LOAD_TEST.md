@@ -20,6 +20,12 @@ I could not run a load test from where I work, so this is a ready-made test you 
 - `http_req_failed` under 1% and `http_req_duration p(95)` under 1000 ms means that load is fine.
 - If it goes red at a number, that number is your limit on that plan. Then check Supabase, Reports, for the database CPU and connections.
 
+## Part 2: the Feed (signed in)
+`loadtest/snacktic-k6-feed.js` signs in one test student and does what the Feed does: balance, `feed_list`, views, opening a post, scrolling further.
+Make one student account in the TEST project, add a few posts, then:
+`k6 run -e SUPABASE_URL=... -e ANON_KEY=... -e TEST_EMAIL=... -e TEST_PASSWORD=... -e PEAK=100 loadtest/snacktic-k6-feed.js`
+Write down the PEAK where it first goes red, plus the Supabase CPU graph. Run it again after each speed update to compare.
+
 ## What this does not test
 It reads only (Home, Discover, Rewards, Billboards). It does not test signing up, claiming points or games, and it does not
 test realtime. Those need a small separate test; ask me when you are ready.

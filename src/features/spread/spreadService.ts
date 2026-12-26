@@ -30,7 +30,7 @@ export interface OwnerSpreadPost {
   id: string; username: string; body: string; createdAt: string; realViews: number; shownViews: number; boostTotal: number; boostDays: number;
   showViews: boolean; deleted: boolean; viewsFrom: number;
 }
-export const SPREAD_PAGE = 20;
+export const SPREAD_PAGE = 10;
 
 function client() {
   if (!supabase) throw new Error('The database is not connected yet.');
@@ -38,6 +38,7 @@ function client() {
 }
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await client().rpc(fn, args);
+  if (error && /permission denied|jwt|sign in first/i.test(error.message)) throw new Error('Sign in to use the feed.');
   if (error) throw new Error(error.message.includes('function') ? 'The feed is not set up yet (supabase/077 has not been run).' : error.message);
   return data as T;
 }
@@ -142,7 +143,15 @@ export const ownerSpreadViewsFrom = (n: number) => call<void>('owner_set_feed_vi
 export const contributeToPost = (id: string, amount?: number) => call<number>('feed_contribute', { p_post: id, p_amount: amount ?? null });
 export const takeBackContribution = (id: string) => call<number>('feed_uncontribute', { p_post: id });
 export const claimPost = (id: string) => call<number>('feed_claim', { p_post: id });
-export const settleSpread = async () => { try { await call<number>('feed_settle'); } catch { /* best effort */ } };
+/** Settling old posts is housekeeping: once every ten minutes per phone is plenty. */
+export const settleSpread = async () => {
+  try {
+    const last = Number(localStorage.getItem('snacktic.spread.settledAt') || 0);
+    if (Date.now() - last < 10 * 60 * 1000) return;
+    localStorage.setItem('snacktic.spread.settledAt', String(Date.now()));
+  } catch { /* private mode: just run it */ }
+  try { await call<number>('feed_settle'); } catch { /* best effort */ }
+};
 export async function getMyTap(): Promise<number> {
   try { return await call<number>('feed_my_tap'); } catch { return 2; }
 }

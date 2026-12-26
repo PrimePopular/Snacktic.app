@@ -39,6 +39,7 @@ export function ShopCard({ shop, distance }: ShopCardProps) {
         title={shop.name}
         categoryId={null}
         imageUrl={imageUrl}
+        imagePath={shop.imagePath}
         pill={distance}
         meta={shop.products.length > 0 ? `${shop.products.length} product${shop.products.length === 1 ? '' : 's'} here` : shop.address || undefined}
         saved={actions.saved}

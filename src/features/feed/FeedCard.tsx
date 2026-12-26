@@ -1,5 +1,6 @@
 import { CardArt } from './CardArt';
 import './feed.css';
+import { Thumb } from '../../shared/Thumb';
 
 export interface ContentTag {
   kind: 'place' | 'billboard' | 'reward' | 'game';
@@ -28,6 +29,8 @@ interface FeedCardProps {
   title: string;
   categoryId: number | null;
   imageUrl: string | null;
+  /** Storage path of the picture. When given, the card shows the small copy of it instead of the full picture. */
+  imagePath?: string | null;
   categoryName?: string;
   /** A permanent identity label on the picture, for example PLACES TO VISIT. Replaces the category sticker. */
   tag?: ContentTag;
@@ -65,14 +68,14 @@ export function ShareIcon() {
  * The shared card for events and places: picture across the top (or the default art), a big title,
  * and a slim row with a like and a share button. Tapping the picture or title opens the details.
  */
-export function FeedCard({ title, categoryId, imageUrl, categoryName, tag, pill, meta, saved, status, onToggleSaved, onShare, onOpen }: FeedCardProps) {
+export function FeedCard({ title, categoryId, imageUrl, imagePath, categoryName, tag, pill, meta, saved, status, onToggleSaved, onShare, onOpen }: FeedCardProps) {
   const tint = (categoryId ?? 0) % 3;
 
   return (
     <article className={`feed-card${tag ? ` feed-card--${tag.kind}` : ''}`}>
       <button type="button" className="feed-card__open" onClick={onOpen} aria-haspopup="dialog">
         <span className={`feed-card__media ${imageUrl ? '' : `feed-card__media--tint${tint}`}`}>
-          {imageUrl ? <img src={imageUrl} alt="" loading="lazy" decoding="async" /> : <CardArt />}
+          {imageUrl ? (imagePath ? <Thumb path={imagePath} /> : <img src={imageUrl} alt="" loading="lazy" decoding="async" />) : <CardArt />}
           {tag ? <TagBadge tag={tag} /> : categoryName && <span className="feed-card__sticker">{categoryName}</span>}
           {pill && <span className="feed-card__pill">{pill}</span>}
         </span>

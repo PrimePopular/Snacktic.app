@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: '#fff8ef', color: '#35231f', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>
         <div style={{ maxWidth: 320 }}>
-          <img src="/mascot/ouch.png" alt="" width={140} height={140} style={{ margin: '0 auto 8px', display: 'block' }} />
+          <img src="/mascot/ouch.webp" alt="" width={140} height={140} style={{ margin: '0 auto 8px', display: 'block' }} />
           <h1 style={{ fontSize: 22, margin: '0 0 8px' }}>Something went wrong</h1>
           <p style={{ margin: '0 0 20px', lineHeight: 1.4 }}>Your points are safe. Tap the button to reload Snacktic.</p>
           <button type="button" onClick={() => void resetAndReload()} style={{ border: 0, borderRadius: 999, background: '#35231f', color: '#fff8ef', padding: '14px 28px', font: 'inherit', fontWeight: 700 }}>

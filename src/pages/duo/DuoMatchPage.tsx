@@ -47,6 +47,7 @@ export default function DuoMatchPage({ id }: { id: string }) {
   }, [id]);
 
   // Polling stays gentle: quick while waiting for the other player's move, slow when it is my turn or I am waiting for a friend to scan.
+  const waitStart = useRef(0);
   useEffect(() => {
     let stopped = false;
     let timer = 0;
@@ -58,7 +59,10 @@ export default function DuoMatchPage({ id }: { id: string }) {
       if (stopped) return;
       const now = matchRef.current;
       if (now && (now.status === 'finished' || now.status === 'cancelled')) return;
-      const delay = !now ? 1200 : now.status === 'waiting' ? 2000 : now.turn === now.seat ? 4000 : 1200;
+      // Waiting for the other player: ask every 2 s at first, then ease off to 4 s if they take a long time. Every ask is a request to the server.
+      if (!waitStart.current || (now && now.turn === now.seat)) waitStart.current = Date.now();
+      const waited = Date.now() - waitStart.current;
+      const delay = !now ? 1500 : now.status === 'waiting' ? 3000 : now.turn === now.seat ? 5000 : waited > 30000 ? 4000 : 2000;
       timer = window.setTimeout(() => void tick(), delay);
     };
     void tick();

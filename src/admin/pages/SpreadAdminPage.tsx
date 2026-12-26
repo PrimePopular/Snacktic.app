@@ -3,6 +3,7 @@ import { deleteSpreadPost, getSnackticProfile, ownerDeleteBillboardPosts, ownerS
 import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
 import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
+import { toast } from '../../shared/toast';
 
 /**
  * Owner only. Real views and shown views side by side for every post, the slow view boost, and the number of views a post needs before
@@ -44,7 +45,8 @@ export function SpreadAdminPage() {
 
   async function run(fn: () => Promise<void>, ok: string) {
     setMessage('');
-    try { await fn(); setMessage(ok); await load(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Something went wrong.'); }
+    toast('Working…', 'work');
+    try { await fn(); setMessage(ok); toast(ok, 'ok'); await load(); } catch (e) { const m = e instanceof Error ? e.message : 'Something went wrong.'; setMessage(m); toast(m, 'bad'); }
   }
 
   if (!posts) return <Loading label="Loading posts" />;

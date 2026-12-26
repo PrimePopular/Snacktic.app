@@ -891,3 +891,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Connections include anything done together: Play Together, a shared event link, and (to build) a shared post.
 - Dropped from the plan (not asked for): Anonymous nights timer, event creator. Amebo badge = read every post of one Anonymous night.
 - Still open on Profile: connections list/QR, customise (frames, effects), interests, "Your feed", campus, daily and local leaderboards.
+
+## Update 151
+- Profile > Settings: "Your feed" (choose Events, Places, Games between posts; pick the kinds of events and places you like, which are shown first) replaces the two Soon rows. Ads and announcements always show.
+- Messages when you press things: a small bar at the bottom says "Working…", then what happened. Used on post likes, reposts, saves, claims, "I'm going", and every Admin > Spread button. More screens to follow.
+- Backlog notes: badge "Event Creator" (e.g. after 100 events, skip the approval queue); Anonymous nights open on Fridays (maybe renamed "Experience Night"); campus picker last.
+- No SQL. Version 151, service worker v21.

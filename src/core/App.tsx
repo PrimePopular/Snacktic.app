@@ -6,6 +6,7 @@ import { PageXLauncher } from '../features/page-x';
 import { InviteClaimer } from '../features/invites';
 import { SignupStrip } from '../features/authentication';
 import { AnnouncementStrip } from '../features/announcements';
+import { ToastHost } from '../shared/toast';
 import { BadgeOffer } from '../features/badges';
 import { BehaviourTracker } from '../features/behaviour';
 import { Onboarding, TourClaimer } from '../features/onboarding';
@@ -201,6 +202,7 @@ export default function App() {
       <main id="main-content" className="app-main" tabIndex={-1}>
         <SignupStrip />
         <AnnouncementStrip />
+        <ToastHost />
         <Suspense fallback={<Loading label="Loading" />}>
           <Router routes={routes} notFound={notFound} />
         </Suspense>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { POINTS_CHANGED_EVENT } from '../points';
 import { useAuth } from '../authentication';
 import { shareContent } from '../feed/share';
+import { toast } from '../../shared/toast';
 import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
 
@@ -79,15 +80,15 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
     setMenu(!menu);
   }
 
-  async function points(fn: () => Promise<unknown>) {
+  async function points(fn: () => Promise<unknown>, msg = 'Done') {
     if (guest) { setError('Create a free account to like, repost, save or reply.'); return; }
     setError('');
-    try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
+    try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); toast(msg, 'ok'); } catch (e) { const m = e instanceof Error ? e.message : 'Something went wrong.'; setError(m); toast(m, 'bad'); }
   }
 
   async function give() {
     const undo = post.canUndo;
-    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)));
+    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)), undo ? 'Points taken back' : 'Points given');
     let seen = false;
     try { seen = localStorage.getItem(TIP_KEY) === '1'; } catch { /* private mode */ }
     if (!undo && !seen) {
@@ -103,7 +104,8 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
     const before: Partial<SpreadPost> = {};
     for (const k of Object.keys(patch) as (keyof SpreadPost)[]) (before as Record<string, unknown>)[k] = post[k];
     if (onPatch) onPatch(post.id, patch);
-    try { await fn(); if (!onPatch) onChanged(); } catch (e) { if (onPatch) onPatch(post.id, before); setError(e instanceof Error ? e.message : 'Something went wrong.'); }
+    const say = 'myReposted' in patch ? (patch.myReposted ? 'Reposted to your profile' : 'Repost removed') : 'mySaved' in patch ? (patch.mySaved ? 'Saved' : 'Removed from saved') : 'Done';
+    try { await fn(); if (!onPatch) onChanged(); toast(say, 'ok'); } catch (e) { if (onPatch) onPatch(post.id, before); const m = e instanceof Error ? e.message : 'Something went wrong.'; setError(m); toast(m, 'bad'); }
   }
 
   async function run(fn: () => Promise<void>) {
@@ -213,7 +215,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
         </footer>
         {post.mine && ((post.claimOpen && post.claimAmount > 0) || post.claimed) && (
           <div className="sp-claimrow">
-            {post.claimOpen && post.claimAmount > 0 && <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id))}>Claim {post.claimAmount} points</button>}
+            {post.claimOpen && post.claimAmount > 0 && <button type="button" className="sp-claim" onClick={() => void points(() => claimPost(post.id), 'Points claimed')}>Claim {post.claimAmount} points</button>}
             {post.claimed && <span className="sp-claimed">Claimed</span>}
           </div>
         )}

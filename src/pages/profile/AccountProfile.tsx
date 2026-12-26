@@ -14,6 +14,7 @@ import { appVersionLabel } from '../../shared/version';
 import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
 import { ProfileGames } from './ProfileGames';
+import { YourFeed } from './YourFeed';
 import { ProfileHeader } from './ProfileHeader';
 import { EditProfile } from './EditProfile';
 import { useMyLook } from './profileLook';
@@ -138,8 +139,9 @@ export function AccountProfile() {
           <>
             <ul className="pf-list" aria-label="Settings">
               <Soon tone="b" d="M3 10l9-6 9 6v2H3ZM5 12v7M9 12v7M15 12v7M19 12v7M3 20h18" title="Your campus" sub="See more from your school first" />
-              <Soon tone="c" d="M4 6h16M7 12h10M10 18h4" title="Your feed" sub="Choose what Home shows you" />
-              <Soon tone="d" d="M12 5c-5 0-9 4.500-10 7 1 2.500 5 7 10 7s9-4.500 10-7c-1-2.500-5-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" title="Interests on your profile" sub="Pick what people can see" />
+              <Fold icon={<Ico tone="c" d="M4 6h16M7 12h10M10 18h4" />} title="Your feed" sub="Choose what Home and the Feed show you">
+                <YourFeed />
+              </Fold>
               <Fold icon={<Ico tone="a" d="M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />} title="Your details" sub="Nickname and WhatsApp number">
                 <DetailsForm />
               </Fold>

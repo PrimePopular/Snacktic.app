@@ -16,6 +16,7 @@ import { EventView, useCountdown } from './EventView';
 import { eventShareLink, getGoingInfo, goingLine, linkedEvent, setGoing } from './goingService';
 import type { GoingInfo } from './goingService';
 import { shareEvent } from './eventShareCard';
+import { toast } from '../../shared/toast';
 import './events.css';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -129,6 +130,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
     try {
       await setGoing(event.id, next);
       if (next) { recordInterest(event.categoryId, 5); setAsk(true); } else setAsk(false);
+      toast(next ? "You're going. It shows on your profile." : 'Removed from your Going list', 'ok');
     } catch (e) {
       setInfo((i) => ({ ...i, mine: !next, count: Math.max(0, i.count + (next ? -1 : 1)) }));
       setNote(e instanceof Error ? e.message : 'Something went wrong.');

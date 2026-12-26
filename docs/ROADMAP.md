@@ -838,3 +838,15 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - The bottom menu slides away while scrolling down in the Feed and returns on scroll up.
 - Sign-up banner: Google first, email second, "Look around first".
 - Run supabase/085_feed_guests_and_fresh.sql. Version 141, service worker v11.
+
+## Update 142
+- Events are tall 4:5 cards (two across on phones) with a countdown, an "I'm going" button, save and share. Tapping opens the event full screen; About, When and where, and Contact swap in place.
+- "I'm going" is the repost for events: it shows under a new "Going" tab on the profile, and the card says who else is going (the owner is never named). After tapping it: "Who would you go with?" and a picture share card.
+- Home now shows the Feed posts (likes, reposts, points) instead of the old Billboard cards. Weather icons are drawn, not emoji.
+- Run supabase/086_event_going.sql. Version 142, service worker v12.
+- Later: Discover redesign (trailers, big cards), event pictures at 4:5 in the admin form.
+
+## Update 143
+- Event pictures of any shape (including old 16:9 ones) show whole, on a soft blurred copy of themselves, in a compact near-square card. No cropping.
+- Home mixes an event, a place or a game card in after every 3 posts; the Feed does it after every 8. Same cards, chosen at random each visit.
+- No SQL beyond 086. Version 143, service worker v13.

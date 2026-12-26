@@ -278,3 +278,6 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 .sp-more { min-height: 48px; text-align: center; color: var(--text-secondary, #888); font-size: .85rem; padding: 12px 0; }
 .sp-end { text-align: center; color: var(--text-secondary, #888); font-size: .9rem; padding: 20px 0 90px; }
 .sp-bar__join { position: absolute; right: 8px; top: calc(var(--safe-top, 0px) + 8px); padding: 7px 14px; border-radius: 999px; background: var(--primary, #ff7a1a); color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }
+.sp-home { margin-top: var(--space-4); }
+.sp-mix--game { display: grid; gap: 4px; padding: 16px; border-radius: 22px; background: linear-gradient(135deg, #ff8a3d, #e96b73 60%, #a24fd8); color: #fff; text-decoration: none; }
+.sp-mix--event { max-width: 260px; margin-inline: auto; }

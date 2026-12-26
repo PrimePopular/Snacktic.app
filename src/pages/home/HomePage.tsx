@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdCard, listLiveAds, NudgeCard, nudges, orderAds } from '../../features/ads';
 import { SignupBanner } from '../../features/authentication';
 import { DailyReward } from '../../features/daily';
-import { BillboardStream } from '../../features/billboards';
+import { HomeFeed } from '../../features/spread/HomeFeed';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
 import type { Ad, Nudge } from '../../features/ads';
@@ -306,7 +306,7 @@ export default function HomePage() {
           </p>
         </>
       )}
-      <BillboardStream />
+      <HomeFeed />
     </>
   );
 }

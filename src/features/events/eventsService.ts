@@ -49,7 +49,7 @@ function client() {
   return supabase;
 }
 
-function eventFromRow(row: EventRow): EventItem {
+export function eventFromRow(row: EventRow): EventItem {
   return {
     id: row.id,
     name: row.name,

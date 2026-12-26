@@ -74,4 +74,5 @@ select
   to_regclass('public.feed_saves') is not null as "082 Threads, saves, profiles",
   exists (select 1 from information_schema.columns where table_name = 'feed_posts' and column_name = 'source_billboard') as "083 Billboards in the feed",
   exists (select 1 from information_schema.columns where table_name = 'feed_posts' and column_name = 'live_from') as "084 Feed fixes",
-  exists (select 1 from pg_proc where proname = 'feed_resurface') as "085 Feed for guests";
+  exists (select 1 from pg_proc where proname = 'feed_resurface') as "085 Feed for guests",
+  to_regclass('public.event_going') is not null as "086 Event going";

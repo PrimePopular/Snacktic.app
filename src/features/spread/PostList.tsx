@@ -8,9 +8,9 @@ import type { SpreadPost } from './spreadService';
 import './spread.css';
 
 /** Any list of posts: the timeline, one person's page, Snacktic's page. A post counts as seen after a second on screen. */
-export function PostList({ load, actions, extras = [], empty, refreshKey = 0, resurface }: {
+export function PostList({ load, actions, extras = [], empty, refreshKey = 0, resurface, every = 4 }: {
   load: (before?: string) => Promise<SpreadPost[]>; actions: PostActions; extras?: ReactNode[]; empty: { title: string; text: string }; refreshKey?: number;
-  resurface?: () => Promise<SpreadPost[]>;
+  resurface?: () => Promise<SpreadPost[]>; every?: number;
 }) {
   const [posts, setPosts] = useState<SpreadPost[] | null>(null);
   const [more, setMore] = useState(false);
@@ -99,7 +99,7 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0, re
             {posts.map((p, i) => (
               <Fragment key={p.id}>
                 <PostCard post={p} onChanged={() => void reload()} onPatch={patch} {...actions} />
-                {extras.length > 0 && (i + 1) % 4 === 0 && <div className="sp-official">{extras[(Math.floor((i + 1) / 4) - 1) % extras.length]}</div>}
+                {extras.length > 0 && (i + 1) % every === 0 && <div className="sp-official">{extras[(Math.floor((i + 1) / every) - 1) % extras.length]}</div>}
               </Fragment>
             ))}
           </div>

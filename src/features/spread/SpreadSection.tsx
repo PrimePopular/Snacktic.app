@@ -1,27 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
-import { Logo } from '../../shared/components';
+import { EmptyState, Loading, Logo } from '../../shared/components';
 import { useAuth } from '../authentication';
 import { useMyLook } from '../../pages/profile/profileLook';
 import { Composer } from './Composer';
 import { PersonHeader, OfficialHeader } from './PersonHeader';
+import { useMixCards } from './MixCards';
 import { PostList } from './PostList';
 import { ThreadView } from './ThreadView';
 import type { PostActions } from './PostCard';
+import { EventCard, listGoingEvents } from '../events';
+import type { EventItem } from '../events';
 import { getSnackticProfile, listResurface, listSpread, listUserPosts, settleSpread } from './spreadService';
 import type { SpreadPost, UserKind } from './spreadService';
 import './spread.css';
 
 type View = { k: 'feed' } | { k: 'official' } | { k: 'person'; id: string } | { k: 'thread'; id: string } | { k: 'mine' };
 
-function Tabs({ own, kind, onKind }: { own: boolean; kind: UserKind; onKind: (k: UserKind) => void }) {
-  const list: [UserKind, string][] = [['posts', 'Posts'], ['reposts', 'Reposts'], ...(own ? ([['saved', 'Saved']] as [UserKind, string][]) : [])];
+type Tab = UserKind | 'going';
+
+function Tabs({ own, kind, onKind }: { own: boolean; kind: Tab; onKind: (k: Tab) => void }) {
+  const list: [Tab, string][] = [['posts', 'Posts'], ['reposts', 'Reposts'], ['going', 'Going'], ...(own ? ([['saved', 'Saved']] as [Tab, string][]) : [])];
   return (
     <div className="pf-seg sp-seg" role="group" aria-label="Show">
       {list.map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => onKind(k)}>{l}</button>)}
     </div>
   );
+}
+
+/** The events a person is going to. Anyone who opens the profile can see them. */
+function GoingList({ userId, own }: { userId: string; own: boolean }) {
+  const [items, setItems] = useState<EventItem[] | null>(null);
+  useEffect(() => { let on = true; void listGoingEvents(userId).then((r) => on && setItems(r), () => on && setItems([])); return () => { on = false; }; }, [userId]);
+  if (!items) return <Loading label="Loading events" />;
+  if (items.length === 0) return <EmptyState title="No events yet">{own ? 'Tap "I\'m going" on an event and it shows here. Anyone who opens your profile can see it.' : 'Events this person is going to show here.'}</EmptyState>;
+  return <ul className="event-grid sp-going">{items.map((e) => <li key={e.id}><EventCard event={e} /></li>)}</ul>;
 }
 
 const EMPTY: Record<UserKind, { title: string; text: string }> = {
@@ -40,9 +54,11 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const [writing, setWriting] = useState<{ replyTo: SpreadPost | null } | null>(null);
   const [canAs, setCanAs] = useState(false);
   const [hideFab, setHideFab] = useState(false);
-  const [kind, setKind] = useState<UserKind>('posts');
+  const [tab, setKind] = useState<Tab>('posts');
+  const kind: UserKind = tab === 'going' ? 'posts' : tab;
   const [refresh, setRefresh] = useState(0);
   const look = useMyLook(profile?.id);
+  const mix = useMixCards(start === 'feed');
   const view = stack[stack.length - 1];
   const feedMode = start === 'feed';
   // While you are in the feed the page turns immersive: no top bar, a clean page, stars in dark mode.
@@ -110,7 +126,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
 
   let body: ReactNode = null;
   if (view.k === 'feed') {
-    body = <PostList key="feed" load={loadFeed} actions={actions} extras={extras} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
+    body = <PostList key="feed" load={loadFeed} actions={actions} extras={[...extras, ...mix]} every={8} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
   } else if (view.k === 'official') {
     body = (
       <>
@@ -130,8 +146,8 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
     body = (
       <>
         {view.k === 'person' && <PersonHeader userId={view.id} onBack={back} />}
-        <Tabs own={own} kind={kind} onKind={setKind} />
-        <PostList key={`${personId}-${kind}`} load={loadPerson} actions={actions} refreshKey={refresh} empty={EMPTY[kind]} />
+        <Tabs own={own} kind={tab} onKind={setKind} />
+        {tab === 'going' ? <GoingList key={personId} userId={personId} own={own} /> : <PostList key={`${personId}-${kind}`} load={loadPerson} actions={actions} refreshKey={refresh} empty={EMPTY[kind]} />}
       </>
     );
   }

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../authentication';
-import { DetailSheet, FeedCard, useCardActions } from '../feed';
+import { useCardActions } from '../feed';
+import { HeartIcon, ShareIcon } from '../feed/FeedCard';
+import { CardArt } from '../feed/CardArt';
+import { Thumb } from '../../shared/Thumb';
 import type { DetailLink } from '../feed';
 import { googleMapsUrl, linkLabel, phoneHref, safeLink } from '../../shared/url';
 import { getRewardSettings } from '../points';
@@ -9,6 +12,11 @@ import { trackOpen } from '../badges/badgeService';
 import { beginEventOpen, claimEventPoints, eventImageUrl, eventRewarded, rememberEventRewarded } from './eventsService';
 import type { EventCategory, EventItem } from './events.types';
 import { trackPageX } from '../page-x/pageXService';
+import { EventView, useCountdown } from './EventView';
+import { getGoingInfo, goingLine, setGoing } from './goingService';
+import type { GoingInfo } from './goingService';
+import { shareEvent } from './eventShareCard';
+import './events.css';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
@@ -52,6 +60,11 @@ export function EventCard({ event, category }: EventCardProps) {
   const [open, setOpen] = useState(false);
   const { status } = useAuth();
   const [earned, setEarned] = useState(0);
+  const [info, setInfo] = useState<GoingInfo>({ count: 0, mine: false, names: [] });
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const [note, setNote] = useState('');
+  useEffect(() => { let on = true; void getGoingInfo(event.id).then((i) => on && setInfo(i)); return () => { on = false; }; }, [event.id, status]);
 
   // Page X: opening an event fills the invisible meter a little.
   useEffect(() => {
@@ -98,45 +111,78 @@ export function EventCard({ event, category }: EventCardProps) {
   if (link) links.push({ href: link, label: linkLabel(link), primary: true, onClick: () => recordInterest(event.categoryId, 3) });
   if (phone) links.push({ href: phone, label: `Call ${event.contactPhone.trim()}`, onClick: () => recordInterest(event.categoryId, 3) });
 
+  const cd = useCountdown(event);
+  const mapUrl = googleMapsUrl({ address: event.locationText }) || undefined;
+  const line = goingLine(info);
+  const tint = (event.categoryId ?? 0) % 3;
+
+  async function toggleGoing() {
+    if (status !== 'signed-in') { setNote('Create a free account to say you are going.'); window.setTimeout(() => setNote(''), 3500); return; }
+    const next = !info.mine;
+    setBusy(true);
+    setInfo((i) => ({ ...i, mine: next, count: Math.max(0, i.count + (next ? 1 : -1)) }));
+    try {
+      await setGoing(event.id, next);
+      if (next) { recordInterest(event.categoryId, 5); setAsk(true); } else setAsk(false);
+    } catch (e) {
+      setInfo((i) => ({ ...i, mine: !next, count: Math.max(0, i.count + (next ? -1 : 1)) }));
+      setNote(e instanceof Error ? e.message : 'Something went wrong.');
+      window.setTimeout(() => setNote(''), 3500);
+    }
+    setBusy(false);
+  }
+  async function shareCard() {
+    const r = await shareEvent(event, imageUrl, when);
+    setNote(r === 'copied' ? 'Link copied' : r === 'failed' ? "Couldn't share" : '');
+    if (r !== 'failed') setAsk(false);
+    window.setTimeout(() => setNote(''), 2500);
+  }
+
   return (
     <>
-      <FeedCard
-        title={event.name}
-        categoryId={event.categoryId}
-        imageUrl={imageUrl}
-        imagePath={event.imagePath}
-        categoryName={category?.name}
-        pill={when}
-        meta={event.locationText || undefined}
-        saved={actions.saved}
-        status={actions.status}
-        onToggleSaved={actions.toggle}
-        onShare={() => void actions.share()}
-        onOpen={() => {
-          recordInterest(event.categoryId, 2);
-          trackOpen('event', event.id);
-          setOpen(true);
-        }}
-      />
-      <DetailSheet
-        open={open}
-        onClose={() => setOpen(false)}
-        title={event.name}
-        categoryId={event.categoryId}
-        imageUrl={imageUrl}
-        categoryName={category?.name}
-        highlights={[
-          { icon: 'calendar', text: fullWhen(event.startsAt, event.expiresAt) },
-          ...(event.locationText ? [{ icon: 'pin' as const, text: event.locationText }] : []),
-        ]}
-        description={event.description || undefined}
-        saved={actions.saved}
-        status={actions.status}
-        onToggleSaved={actions.toggle}
-        onShare={() => void actions.share()}
-        map={googleMapsUrl({ address: event.locationText }) ? { openUrl: googleMapsUrl({ address: event.locationText }) as string } : undefined}
-        contact={links.length > 0 || event.contactName ? { heading: 'Want to know more?', name: event.contactName || undefined, links } : undefined}
-      />
+      <article className="ev-tile">
+        <button type="button" className="ev-tile__open" aria-haspopup="dialog" aria-label={`Open ${event.name}`} onClick={() => { recordInterest(event.categoryId, 2); trackOpen('event', event.id); setOpen(true); }}>
+          <span className={`ev-tile__media ${imageUrl ? '' : `feed-card__media--tint${tint}`}`}>
+            {imageUrl ? (event.imagePath ? (<><Thumb path={event.imagePath} className="ev-bg" /><Thumb path={event.imagePath} className="ev-fit" /></>) : (<><img src={imageUrl} alt="" className="ev-bg" loading="lazy" decoding="async" /><img src={imageUrl} alt="" className="ev-fit" loading="lazy" decoding="async" /></>)) : <CardArt />}
+          </span>
+          <span className="ev-tile__shade" />
+          <span className="ev-tile__top">
+            {category?.name ? <span className="ev-chip">{category.name}</span> : <span />}
+            <span className={`ev-chip${cd.live ? ' ev-chip--live' : ''}`}>{cd.text}</span>
+          </span>
+          <span className="ev-tile__text">
+            <span className="ev-tile__title">{event.name}</span>
+            <span className="ev-tile__meta">{when}{event.locationText ? ` · ${event.locationText}` : ''}</span>
+            {line && <span className="ev-tile__going">{line}</span>}
+          </span>
+        </button>
+        {note && <span className="ev-status" role="status">{note}</span>}
+        <div className="ev-tile__row">
+          <button type="button" className={`ev-go${info.mine ? ' ev-go--on' : ''}`} aria-pressed={info.mine} disabled={busy} onClick={() => void toggleGoing()}>{info.mine ? "Going ✓" : "I'm going"}</button>
+          <button type="button" className="ev-round" aria-pressed={actions.saved} aria-label={actions.saved ? `Remove ${event.name} from saved` : `Save ${event.name}`} onClick={actions.toggle}><HeartIcon filled={actions.saved} /></button>
+          <button type="button" className="ev-round" aria-label={`Share ${event.name}`} onClick={() => void shareCard()}><ShareIcon /></button>
+        </div>
+      </article>
+      {open && (
+        <EventView
+          event={event}
+          imageUrl={imageUrl}
+          categoryName={category?.name}
+          when={fullWhen(event.startsAt, event.expiresAt)}
+          info={info}
+          saved={actions.saved}
+          status={note || actions.status}
+          busy={busy}
+          askWho={ask}
+          mapUrl={mapUrl}
+          links={links}
+          onClose={() => setOpen(false)}
+          onGoing={() => void toggleGoing()}
+          onSave={actions.toggle}
+          onShare={() => void shareCard()}
+          onDismissAsk={() => setAsk(false)}
+        />
+      )}
       {earned > 0 && (
         <p className="event-earned" role="status">
           +{earned} Crumb {earned === 1 ? 'Point' : 'Points'} for looking at this event

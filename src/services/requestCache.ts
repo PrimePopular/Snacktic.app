@@ -44,6 +44,8 @@ const READ_RPC_TTL: Record<string, number> = {
   my_invite: 120 * SECOND,
   my_fp_summary: 60 * SECOND,
   feed_list: 20 * SECOND,
+  event_going_info: 20 * SECOND,
+  event_going_for: 30 * SECOND,
   feed_snacktic_profile: 60 * SECOND,
   feed_profile: 60 * SECOND,
   behaviour_average: 300 * SECOND,

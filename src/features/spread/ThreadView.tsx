@@ -28,7 +28,7 @@ export function ThreadView({ postId, actions, refreshKey, onRespond }: { postId:
         <PostCard post={{ ...focal, orig: null }} onChanged={() => void load()} big {...here} />
         <button type="button" className="sp-replybar" onClick={() => onRespond(focal)}>Post your response</button>
         {below.length === 0 && <p className="sp-thread__none text-secondary">No responses yet. Be the first.</p>}
-        {below.map((p) => <PostCard key={p.id} post={{ ...p, orig: null }} onChanged={() => void load()} {...here} />)}
+        {below.length > 0 && <div className="sp-thread__replies">{below.map((p) => <PostCard key={p.id} post={{ ...p, orig: null }} onChanged={() => void load()} {...here} />)}</div>}
       </div>
     </div>
   );

@@ -114,7 +114,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
   if (phone) links.push({ href: phone, label: `Call ${event.contactPhone.trim()}`, onClick: () => recordInterest(event.categoryId, 3) });
 
   const cd = useCountdown(event);
-  const toggleSave = () => { const was = actions.saved; actions.toggle(); setNote(was ? 'Removed from saved' : 'Saved. Only you can see it.'); window.setTimeout(() => setNote(''), 2500); };
+  const toggleSave = () => { const was = actions.saved; actions.toggle(); setNote(was ? 'Removed from saved' : 'Saved'); window.setTimeout(() => setNote(''), 2500); };
   const mapUrl = googleMapsUrl({ address: event.locationText }) || undefined;
   const line = goingLine(info);
   const tint = (event.categoryId ?? 0) % 3;

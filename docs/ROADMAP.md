@@ -863,3 +863,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - A major announcement stays at the top of every page until opened and "Got it".
 - Share button on every post (phone share sheet, or copies text).
 - No SQL. Version 145, service worker v15.
+
+## Update 146
+- Replies: the post answered shows full size with a clear orange line; the reply sits under it, indented and smaller, joined by a curved line. Responses inside a post are indented behind the same line.
+- Opening a post ends with "More from the Feed", so you keep scrolling instead of being locked in the thread.
+- Saving an event just says "Saved". Other cards show up in the Feed after every 12 posts (was 8).
+- Discover is for non-game things (events, places, later short stories); the Feed and Games stay focused. No SQL. Version 146, service worker v16.

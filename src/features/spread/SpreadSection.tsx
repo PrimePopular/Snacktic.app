@@ -126,7 +126,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
 
   let body: ReactNode = null;
   if (view.k === 'feed') {
-    body = <PostList key="feed" load={loadFeed} actions={actions} extras={[...extras, ...mix]} every={8} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
+    body = <PostList key="feed" load={loadFeed} actions={actions} extras={[...extras, ...mix]} every={12} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
   } else if (view.k === 'official') {
     body = (
       <>
@@ -139,6 +139,8 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
       <>
         <button type="button" className="sp-top" onClick={back}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><strong>Post</strong></button>
         <ThreadView key={view.id} postId={view.id} actions={actions} refreshKey={refresh} onRespond={(p) => setWriting({ replyTo: p })} />
+        <h3 className="sp-more-title">More from the Feed</h3>
+        <PostList key={`more-${view.id}`} load={loadFeed} actions={actions} empty={{ title: 'Nothing more yet', text: 'You have seen it all.' }} />
       </>
     );
   } else if (profile) {

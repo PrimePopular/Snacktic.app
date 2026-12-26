@@ -13,7 +13,7 @@ import { beginEventOpen, claimEventPoints, eventImageUrl, eventRewarded, remembe
 import type { EventCategory, EventItem } from './events.types';
 import { trackPageX } from '../page-x/pageXService';
 import { EventView, useCountdown } from './EventView';
-import { getGoingInfo, goingLine, setGoing } from './goingService';
+import { eventShareLink, getGoingInfo, goingLine, linkedEvent, setGoing } from './goingService';
 import type { GoingInfo } from './goingService';
 import { shareEvent } from './eventShareCard';
 import './events.css';
@@ -58,11 +58,13 @@ interface EventCardProps {
  * An event card. Tap it and the details open as a full-height sheet, with like, share and buttons to
  * reach the organiser. Opening, liking and contacting all teach the feed what this student likes.
  */
+const autoOpened = new Set<string>();
+
 export function EventCard({ event, category, big = false }: EventCardProps) {
-  const [open, setOpen] = useState(false);
-  const { status } = useAuth();
+  const [open, setOpen] = useState(() => { const l = linkedEvent(); if (l && l.ev === event.id && !autoOpened.has(event.id)) { autoOpened.add(event.id); return true; } return false; });
+  const { status, profile } = useAuth();
   const [earned, setEarned] = useState(0);
-  const [info, setInfo] = useState<GoingInfo>({ count: 0, mine: false, names: [] });
+  const [info, setInfo] = useState<GoingInfo>({ count: 0, mine: false, names: [], friends: [] });
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
   const [note, setNote] = useState('');
@@ -135,7 +137,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
     setBusy(false);
   }
   async function shareCard() {
-    const r = await shareEvent(event, imageUrl, when);
+    const r = await shareEvent(event, imageUrl, when, eventShareLink(event.id, profile?.id));
     setNote(r === 'copied' ? 'Link copied' : r === 'failed' ? "Couldn't share" : '');
     if (r !== 'failed') setAsk(false);
     window.setTimeout(() => setNote(''), 2500);

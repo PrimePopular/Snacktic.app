@@ -75,4 +75,6 @@ select
   exists (select 1 from information_schema.columns where table_name = 'feed_posts' and column_name = 'source_billboard') as "083 Billboards in the feed",
   exists (select 1 from information_schema.columns where table_name = 'feed_posts' and column_name = 'live_from') as "084 Feed fixes",
   exists (select 1 from pg_proc where proname = 'feed_resurface') as "085 Feed for guests",
-  to_regclass('public.event_going') is not null as "086 Event going";
+  to_regclass('public.event_going') is not null as "086 Event going",
+  exists (select 1 from pg_proc where proname = 'owner_delete_billboard_posts') as "087 Clear old billboards",
+  to_regclass('public.event_links') is not null as "088 Connections";

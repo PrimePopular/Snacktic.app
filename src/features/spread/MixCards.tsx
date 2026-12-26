@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { EventCard, listCategories, listUpcomingEvents } from '../events';
 import { listLivePlaces, PlaceCard } from '../places';
+import { AdCard, useLiveAds } from '../ads';
 
 const pick = <T,>(list: T[], n: number): T[] => [...list].sort(() => Math.random() - 0.5).slice(0, n);
 
@@ -12,6 +13,7 @@ const pick = <T,>(list: T[], n: number): T[] => [...list].sort(() => Math.random
  */
 export function useMixCards(enabled = true): ReactNode[] {
   const [cards, setCards] = useState<ReactNode[]>([]);
+  const ads = useLiveAds();
   useEffect(() => {
     if (!enabled) return undefined;
     let on = true;
@@ -21,12 +23,17 @@ export function useMixCards(enabled = true): ReactNode[] {
         const out: ReactNode[] = [
           ...pick(events, 4).map((e) => <div key={`e${e.id}`} className="sp-mix sp-mix--event"><EventCard event={e} category={evCats.find((c) => c.id === e.categoryId)} /></div>),
           ...pick(places, 3).map((p) => <div key={`p${p.id}`} className="sp-mix"><PlaceCard place={p} category={plCats.find((c) => c.id === p.categoryId)} /></div>),
+          ...ads.slice(0, 3).map((a) => <div key={`a${a.id}`} className="sp-mix sp-mix--ad"><AdCard ad={a} /></div>),
           <Link key="games" to="/games" className="sp-mix sp-mix--game"><strong>Take a break</strong><span>Play a quick game and pick up Crumb Points.</span></Link>,
         ];
-        if (on) setCards(out.sort(() => Math.random() - 0.5));
+        out.sort(() => Math.random() - 0.5);
+        // the first card after the first few posts is an ad when there is one, so ads are actually seen
+        const at = out.findIndex((c) => (c as { key?: string }).key?.startsWith('a'));
+        if (at > 0) out.unshift(...out.splice(at, 1));
+        if (on) setCards(out);
       } catch { /* the posts still show without them */ }
     })();
     return () => { on = false; };
-  }, [enabled]);
+  }, [enabled, ads]);
   return cards;
 }

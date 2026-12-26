@@ -873,3 +873,14 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 ## Update 147
 - Replies look like Threads: the reply is the main post, and the post it answers is a small bordered box inside it (avatar, name, a short summary, first picture). Tap the box to open that post. The orange lines are gone.
 - Still to do: show when the answered post was written (needs a small SQL change, 087).
+
+## Update 148 (batch 2)
+- Admin > Spread: "Remove all old Billboard posts" (owner, SQL 087) and a Delete button on every post.
+- Ads now appear in the Feed and on Home: the first card mixed in is an ad when one is live (never cropped, "Ad" label).
+- Run supabase/087_clear_old_billboard_posts.sql. Version 148, service worker v18.
+
+## Update 149 (batch 3)
+- Connections, no friend list: two people are connected when they played Play Together together, or one shared an event link and the other tapped "I'm going" from it. Event cards say "Ade is going. You are connected."
+- Sharing an event sends a link (?ev=...&ref=...). Opening it goes to Discover and opens that event.
+- Run supabase/088_connections.sql. Version 149, service worker v19.
+- Still to do in batch 3: share card redesign (needs screenshot), event creator, Anonymous nights timer.

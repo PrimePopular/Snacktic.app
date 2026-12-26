@@ -140,6 +140,7 @@ export async function ownerSpreadOverview(): Promise<OwnerSpreadPost[]> {
   const rows = await call<OwnerRow[] | null>('owner_feed_overview');
   return (rows ?? []).map((r) => ({ id: r.id, username: r.username, body: r.body, createdAt: r.created_at, realViews: r.real_views, shownViews: r.shown_views, boostTotal: r.boost_total, boostDays: Number(r.boost_days), showViews: r.show_views, deleted: r.deleted, viewsFrom: r.views_from }));
 }
+export const ownerDeleteBillboardPosts = () => call<number>('owner_delete_billboard_posts');
 export const ownerSpreadBoost = (id: string, total: number, days: number) => call<void>('owner_feed_boost', { p_id: id, p_total: total, p_days: days });
 export const ownerSpreadViewsFrom = (n: number) => call<void>('owner_set_feed_views_from', { p_n: n });
 

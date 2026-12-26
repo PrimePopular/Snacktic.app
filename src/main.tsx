@@ -17,6 +17,10 @@ import { initTabGlide } from './shared/tabGlide';
 import { initLastTap } from './shared/lastTap';
 import { initTheme } from './shared/theme';
 import { applyLook } from './shared/look';
+import { rememberEventLink } from './features/events/goingService';
+
+// A shared event link opens Discover, where that event opens by itself.
+if (rememberEventLink()?.ev) window.location.hash = '#/discover';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -57,19 +57,19 @@ export async function makeEventCard(event: EventItem, imageUrl: string | null, w
 }
 
 /** Shares the card picture when the phone can send files, otherwise the text and link. */
-export async function shareEvent(event: EventItem, imageUrl: string | null, when: string): Promise<'shared' | 'copied' | 'failed'> {
+export async function shareEvent(event: EventItem, imageUrl: string | null, when: string, link?: string): Promise<'shared' | 'copied' | 'failed'> {
   const text = `${event.name} · ${when}${event.locationText ? ` · ${event.locationText}` : ''}. Come with me!`;
   try {
     const blob = await makeEventCard(event, imageUrl, when);
     if (blob && typeof navigator.canShare === 'function') {
       const file = new File([blob], 'event.jpg', { type: 'image/jpeg' });
       if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: event.name, text: `${text}\n${window.location.origin}` });
+        await navigator.share({ files: [file], title: event.name, text: `${text}\n${link ?? window.location.origin}` });
         return 'shared';
       }
     }
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return 'shared';
   }
-  return shareContent(event.name, text);
+  return shareContent(event.name, text, link);
 }

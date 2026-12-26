@@ -1,6 +1,6 @@
 /** Shares text with the phone's own share sheet, or copies it when sharing is not available. */
-export async function shareContent(title: string, text: string): Promise<'shared' | 'copied' | 'failed'> {
-  const url = window.location.origin;
+export async function shareContent(title: string, text: string, link?: string): Promise<'shared' | 'copied' | 'failed'> {
+  const url = link ?? window.location.origin;
   try {
     if (typeof navigator.share === 'function') {
       await navigator.share({ title, text, url });

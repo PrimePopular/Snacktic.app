@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getSnackticProfile, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
+import { deleteSpreadPost, getSnackticProfile, ownerDeleteBillboardPosts, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
 import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
 import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
@@ -81,6 +81,11 @@ export function SpreadAdminPage() {
         </select>
         <Button onClick={() => void run(() => ownerSetSnackticProfile(bio, banner), 'Profile saved.')}>Save profile</Button>
       </Card>
+      <Card>
+        <h2>Old Billboard posts</h2>
+        <p className="text-secondary">The old Billboard posts were copied into the Feed. This removes all of them at once and gives back any points students gave them. It cannot be undone. Posts you delete one by one below.</p>
+        <Button variant="secondary" onClick={() => { if (window.confirm('Remove every old Billboard post from the Feed?')) void run(async () => { const n = await ownerDeleteBillboardPosts(); setMessage(`Removed ${n} old posts.`); }, 'Done.'); }}>Remove all old Billboard posts</Button>
+      </Card>
       {posts.length === 0 && <p className="text-secondary">No posts yet.</p>}
       {posts.map((p) => (
         <Card key={p.id}>
@@ -91,6 +96,7 @@ export function SpreadAdminPage() {
             <TextField label="Extra views" type="number" value={total[p.id] ?? ''} onChange={(e) => setTotal({ ...total, [p.id]: e.target.value })} />
             <TextField label="Over days" type="number" value={days[p.id] ?? '3'} onChange={(e) => setDays({ ...days, [p.id]: e.target.value })} />
           </div>
+          {!p.deleted && <Button variant="secondary" onClick={() => { if (window.confirm('Delete this post?')) void run(() => deleteSpreadPost(p.id), 'Post deleted.'); }}>Delete post</Button>}
           <Button onClick={() => void run(() => ownerSpreadBoost(p.id, Number(total[p.id]) || 0, Number(days[p.id]) || 3), 'Boost set. 0 removes it.')}>Set boost</Button>
         </Card>
       ))}

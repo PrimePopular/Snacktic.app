@@ -850,3 +850,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Event pictures of any shape (including old 16:9 ones) show whole, on a soft blurred copy of themselves, in a compact near-square card. No cropping.
 - Home mixes an event, a place or a game card in after every 3 posts; the Feed does it after every 8. Same cards, chosen at random each visit.
 - No SQL beyond 086. Version 143, service worker v13.
+
+## Update 144
+- Discover: no banner. A search glass opens the search box; the section pills sit beside it. Events are big cards, one per row, grouped as Happening now, Today, This week, Later with counts.
+- "Happening now" says when it ends ("ends Tue 29 Dec") instead of "5 days left". See docs/BATCHES.md for the work plan.
+- No SQL. Version 144, service worker v14.

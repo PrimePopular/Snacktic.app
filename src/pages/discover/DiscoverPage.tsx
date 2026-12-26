@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useState } from 'react';
 import { levelLabels, listLiveAnnouncements } from '../../features/announcements';
 import { listNews, NewsCard } from '../../features/news';
 import type { NewsItem } from '../../features/news';
@@ -15,7 +15,7 @@ import { listLiveShops, ShopCard } from '../../features/shops';
 import type { Shop } from '../../features/shops';
 import { isDatabaseConfigured } from '../../services/database';
 import { OfflineNotice } from '../../pwa/OfflineNotice';
-import { Button, EmptyState, Modal, PageHeader, SkeletonCards, TextField } from '../../shared/components';
+import { Button, EmptyState, Modal, PageHeader, SkeletonCards } from '../../shared/components';
 import { distanceLabel, distanceMetres } from '../../shared/url';
 import './discover.css';
 import { Thumb } from '../../shared/Thumb';
@@ -171,6 +171,7 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
  */
 export default function DiscoverPage() {
   const [section, setSection] = useState<Section>('events');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [events, setEvents] = useState<LoadState<{ items: EventItem[]; categories: EventCategory[] }>>({ kind: 'loading' });
   const [places, setPlaces] = useState<LoadState<{ items: Place[]; categories: EventCategory[] }>>({ kind: 'loading' });
   const ads = useRotatedAds('discover');
@@ -271,23 +272,28 @@ export default function DiscoverPage() {
 
   return (
     <>
-      <PageHeader tone="rose" title="Discover" description="Events, places to visit, shops, announcements and news around campus." />
-
-      <div className="segmented discover-tabs" role="group" aria-label="Discover sections" data-tour="discover-tabs">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" aria-pressed={section === t.id} onClick={() => setSection(t.id)}>
-            {t.label}
-          </button>
-        ))}
+      <div className="dc-top">
+        <button type="button" className={`dc-glass${searchOpen || query ? ' dc-glass--on' : ''}`} aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)} hidden={section === 'news' || section === 'announcements'}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500" /><path d="m16 16 4.500 4.500" /></svg>
+        </button>
+        <div className="segmented discover-tabs" role="group" aria-label="Discover sections" data-tour="discover-tabs">
+          {tabs.map((t) => (
+            <button key={t.id} type="button" aria-pressed={section === t.id} onClick={() => { setSection(t.id); setSearchOpen(false); }}>
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
+      {searchOpen && section !== 'news' && section !== 'announcements' && (
+        <div className="dc-search">
+          <input type="search" autoFocus aria-label="Search" placeholder={section === 'events' ? 'Search events' : section === 'places' ? 'Search places' : 'Search shops and products'} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+          <button type="button" className="link-button" onClick={() => { setQuery(''); setSearchOpen(false); }}>Close</button>
+        </div>
+      )}
 
       <OfflineNotice />
 
       <div className="swap-in" key={section}>
-      {section !== 'news' && section !== 'announcements' && (
-        <TextField label="Search" type="search" placeholder={section === 'events' ? 'Search events' : section === 'places' ? 'Search places' : 'Search shops and products'} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
-      )}
-
       {section === 'events' && (
         <>
           {events.kind === 'loading' && <SkeletonCards label="Loading events" />}
@@ -322,18 +328,35 @@ export default function DiscoverPage() {
                       onPickDay={setPickDay}
                     />
                     {shown.length === 0 && <p className="events-none text-secondary">Nothing matches. Try a different search or filter.</p>}
-                    <ul className="event-grid">
-                      {weaveAds(shown, ads).map((slot) =>
-                        slot.kind === 'ad' ? (
-                          <li key={slot.key}>
-                            <AdCard ad={slot.ad} />
-                          </li>
-                        ) : (
-                          <li key={slot.item.id}>
-                            <EventCard event={slot.item} category={categories.find((c) => c.id === slot.item.categoryId)} />
-                          </li>
-                        ),
-                      )}
+                    <ul className="event-grid event-grid--big">
+                      {(() => {
+                        const order = ['Happening now', 'Today', 'This week', 'Later'];
+                        const now = new Date();
+                        const groupOf = (e: EventItem) => {
+                          const st = new Date(e.startsAt);
+                          if (st <= now) return 0;
+                          const d = Math.round((new Date(st.getFullYear(), st.getMonth(), st.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86_400_000);
+                          return d === 0 ? 1 : d < 7 ? 2 : 3;
+                        };
+                        const sorted = [...shown].sort((x, y) => groupOf(x) - groupOf(y) || +new Date(x.startsAt) - +new Date(y.startsAt));
+                        const counts = [0, 0, 0, 0];
+                        sorted.forEach((e) => { counts[groupOf(e)] += 1; });
+                        let last = -1;
+                        let current = 0;
+                        return weaveAds(sorted, ads).map((slot) => {
+                          if (slot.kind === 'ad') return <li key={slot.key}><AdCard ad={slot.ad} /></li>;
+                          const g = groupOf(slot.item);
+                          current = g;
+                          const head = g !== last;
+                          last = current;
+                          return (
+                            <Fragment key={slot.item.id}>
+                              {head && <li className="dc-group" aria-hidden="true"><strong>{order[g]}</strong><span>{counts[g]}</span></li>}
+                              <li><EventCard event={slot.item} category={categories.find((c) => c.id === slot.item.categoryId)} big /></li>
+                            </Fragment>
+                          );
+                        });
+                      })()}
                     </ul>
                   </>
                 );

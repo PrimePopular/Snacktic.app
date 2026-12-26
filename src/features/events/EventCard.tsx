@@ -33,7 +33,7 @@ function whenLabel(startsAt: string, expiresAt: string, now: Date = new Date()):
   const end = new Date(expiresAt);
   if (start <= now && end > now) {
     const left = Math.round((startOfDay(end) - startOfDay(now)) / 86_400_000);
-    return left >= 1 ? `Happening now · ${left} ${left === 1 ? 'day' : 'days'} left` : 'Happening now · ends today';
+    return left >= 1 ? `Happening now · ends ${left === 1 ? 'tomorrow' : `${weekdayFormat.format(end)} ${dayMonthFormat.format(end)}`}` : `Happening now · ends today ${timeFormat.format(end)}`;
   }
   const days = Math.round((startOfDay(start) - startOfDay(now)) / 86_400_000);
   const day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days > 1 && days < 7 ? weekdayFormat.format(start) : dayMonthFormat.format(start);
@@ -50,13 +50,15 @@ function fullWhen(startsAt: string, expiresAt: string): string {
 interface EventCardProps {
   event: EventItem;
   category?: EventCategory;
+  /** The large card used in Discover. */
+  big?: boolean;
 }
 
 /**
  * An event card. Tap it and the details open as a full-height sheet, with like, share and buttons to
  * reach the organiser. Opening, liking and contacting all teach the feed what this student likes.
  */
-export function EventCard({ event, category }: EventCardProps) {
+export function EventCard({ event, category, big = false }: EventCardProps) {
   const [open, setOpen] = useState(false);
   const { status } = useAuth();
   const [earned, setEarned] = useState(0);
@@ -140,7 +142,7 @@ export function EventCard({ event, category }: EventCardProps) {
 
   return (
     <>
-      <article className="ev-tile">
+      <article className={`ev-tile${big ? ' ev-tile--big' : ''}`}>
         <button type="button" className="ev-tile__open" aria-haspopup="dialog" aria-label={`Open ${event.name}`} onClick={() => { recordInterest(event.categoryId, 2); trackOpen('event', event.id); setOpen(true); }}>
           <span className={`ev-tile__media ${imageUrl ? '' : `feed-card__media--tint${tint}`}`}>
             {imageUrl ? (event.imagePath ? (<><Thumb path={event.imagePath} className="ev-bg" /><Thumb path={event.imagePath} className="ev-fit" /></>) : (<><img src={imageUrl} alt="" className="ev-bg" loading="lazy" decoding="async" /><img src={imageUrl} alt="" className="ev-fit" loading="lazy" decoding="async" /></>)) : <CardArt />}

@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useState } from 'react';
+import { Link } from '../../core/router';
 import { AdSlot } from '../../features/ads';
 import { listGalleryGames, listMyBadges, Medal } from '../../features/gallery';
 import type { Badge } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
 import { useAuth } from '../../features/authentication';
-import { Button, Card, EmptyState, Loading, Modal, PageHeader } from '../../shared/components';
+import { Button, EmptyState, Loading, Modal, PageHeader } from '../../shared/components';
 import './gallery.css';
+import './arcade.css';
 
 const levelWord: Record<GalleryGame['difficulty'], string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
@@ -55,22 +57,22 @@ export default function GalleryPage() {
         <EmptyState title="No games here yet" action={<Button to="/games">Back to games</Button>}>New gallery games are on the way.</EmptyState>
       ) : (
         <>
-          <ul className="slot-grid gallery-grid">
+          <ul className="ax-grid gallery-grid">
             {games.map((g, i) => (
               <Fragment key={g.id}>
-                <li>
-                  <Card as="article" className="slot-card slot-card--compact">
-                    <div className="slot-card__art gallery-art" style={{ background: `linear-gradient(135deg, ${g.badgeColor}, color-mix(in srgb, ${g.badgeColor} 55%, #000))` }}>
-                      <span className="slot-card__emoji" aria-hidden="true">{g.badgeEmoji}</span>
+                <li style={{ ['--i' as string]: i }}>
+                  <Link to={`/gallery/${g.id}`} className="ax-poster ax-poster--g" aria-label={`${g.completed ? 'Play again' : g.levelReached > 0 ? 'Continue' : 'Play'} ${g.title}`}>
+                    <span className="ax-poster__art" style={{ background: `linear-gradient(135deg, ${g.badgeColor}, color-mix(in srgb, ${g.badgeColor} 55%, #000))` }}>
+                      <span className="ax-poster__emoji" aria-hidden="true">{g.badgeEmoji}</span>
                       {g.completed && <span className="gallery-done">Done</span>}
-                    </div>
-                    <h3>{g.title}</h3>
-                    <p className="slot-card__tag">{g.completed ? `All ${g.levels} levels finished` : `${g.levelReached} of ${g.levels} levels · ${levelWord[g.difficulty]}`}</p>
-                    <div className="progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.levels} aria-valuenow={g.levelReached} aria-label="Levels finished">
-                      <span style={{ width: `${(g.levelReached / g.levels) * 100}%` }} />
-                    </div>
-                    <Button to={`/gallery/${g.id}`}>{g.completed ? 'Play again' : g.levelReached > 0 ? 'Continue' : 'Play'}</Button>
-                  </Card>
+                    </span>
+                    <span className="ax-poster__text">
+                      <strong>{g.title}</strong>
+                      <span>{g.completed ? `All ${g.levels} levels finished` : `${g.levelReached} of ${g.levels} levels · ${levelWord[g.difficulty]}`}</span>
+                    </span>
+                    <span className="ax-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.levels} aria-valuenow={g.levelReached} aria-label="Levels finished"><i style={{ width: `${(g.levelReached / g.levels) * 100}%`, background: g.badgeColor }} /></span>
+                    <span className="ax-poster__go" aria-hidden="true">{g.completed ? 'Again' : g.levelReached > 0 ? 'Continue' : 'Play'}</span>
+                  </Link>
                 </li>
                 {(i + 1) % 4 === 0 && <li className="gallery-ad"><AdSlot /></li>}
               </Fragment>

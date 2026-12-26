@@ -5,6 +5,7 @@ import { createDuoMatch, DUO_GAMES } from '../../features/duo';
 import { Button, EmptyState, Modal } from '../../shared/components';
 import { PtHost } from './PtHost';
 import './duo.css';
+import '../games/arcade.css';
 
 /** One game's menu inside Play Together: play a friend, play the computer, how to play. */
 export default function DuoGamePage({ game }: { game: string }) {

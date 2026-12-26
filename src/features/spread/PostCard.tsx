@@ -116,7 +116,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   const up = post.orig;
   return (
     <div>
-    <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input')) onOpen(post); }}>
+    <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input, .sp-post__foot, .sp-claimrow, .sp-tip, .sp-menu')) onOpen(post); }}>
       {post.official ? (
         <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
       ) : (

@@ -902,3 +902,10 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Earned badges (SQL 090): Night Crawler (open the app 9pm to midnight Nigerian time; full-screen moment; unlocks dark mode, which is locked until then; the team always has it), Amebo (shh emoji; scroll past every post of an Anonymous night, at least 5), Event Creator (100 approved events). Each can be hidden. Others see the ones you did not hide, as emoji on your profile page.
 - To do: Event Creator should also skip the approval queue (needs a change to submit_event).
 - Run supabase/090_earned_badges.sql. Version 152, service worker v22.
+
+## Update 153 (games look, places, like fix)
+- Fix: tapping the heart, views or claim row of a post no longer opens the post (own posts used static spans that bubbled to the card).
+- Games hub: whole-card poster tiles with press feedback, one lead game, gallery progress ring, Play Together card with two cookies meeting.
+- Game gallery: same poster tiles with a level bar in each game's colour.
+- Play Together: "how it works" three steps, big Scan button, press feedback.
+- Places: Directions button under each place card (card size unchanged).

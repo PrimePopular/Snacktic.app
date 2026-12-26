@@ -7,6 +7,7 @@ import { QrScanner } from '../../features/find-a-friend';
 import { Button, EmptyState, TextField } from '../../shared/components';
 import { PtHost } from './PtHost';
 import './duo.css';
+import '../games/arcade.css';
 
 /** Play Together: the lobby. Every game you play with a friend lives here, one card each. */
 export default function DuoPage() {
@@ -52,6 +53,11 @@ export default function DuoPage() {
           </span>
         </Link>
       )}
+      <ol className="pt-steps" aria-label="How Play Together works">
+        <li><span aria-hidden="true">📱</span><b>Pick a game</b>Choose below</li>
+        <li><span aria-hidden="true">🔳</span><b>Show or scan</b>One QR code</li>
+        <li><span aria-hidden="true">🏆</span><b>Play</b>Both earn points</li>
+      </ol>
       <ul className="pt-tiles" aria-label="Games to play together">
         {DUO_GAMES.map((g) => (
           <li key={g.id}>
@@ -76,7 +82,7 @@ export default function DuoPage() {
           <QrScanner parse={duoCodeFromQr} hint="Point the camera at your friend's Play Together QR code." onCode={(c) => { setScanning(false); void join(c, 'qr'); }} onClose={() => setScanning(false)} />
         </div>
       ) : (
-        <Button onClick={() => setScanning(true)}>Scan a friend's QR code</Button>
+        <button type="button" className="pt-scanbtn" onClick={() => setScanning(true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" /></svg>Scan a friend's QR code</button>
       )}
       {codesOk ? (
         <details className="pt-more">

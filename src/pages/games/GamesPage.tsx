@@ -9,8 +9,10 @@ import { classicGames, classicSlots, isEventActive, specialEvents } from '../../
 import { useEffect, useState } from 'react';
 import { Link } from '../../core/router';
 import { listGalleryGames } from '../../features/gallery';
+import type { GalleryGame } from '../../features/gallery';
 import { Button, Card } from '../../shared/components';
 import './games.css';
+import './arcade.css';
 
 const gameEmoji: Record<string, string> = { crumbly: '🍪', 'crumb-quest': '🔤', 'cookie-wall-race': '🧱', fuse: '🧨' };
 
@@ -29,42 +31,47 @@ export default function GamesPage() {
   const findFriend = useLiveFindFriend();
   const ads = useRotatedAds('games');
   const art = useGameArt();
-  const [galleryCount, setGalleryCount] = useState(0);
+  const [gallery, setGallery] = useState<GalleryGame[]>([]);
   useEffect(() => {
     let alive = true;
-    void listGalleryGames().then((g) => alive && setGalleryCount(g.length));
+    void listGalleryGames().then((g) => alive && setGallery(g));
     return () => { alive = false; };
   }, []);
+  const totalLevels = gallery.reduce((n, g) => n + g.levels, 0);
+  const doneLevels = gallery.reduce((n, g) => n + Math.min(g.levels, g.levelReached), 0);
+  const doneGames = gallery.filter((g) => g.completed).length;
 
   return (
     <>
-      <header className="games-hero">
+      <header className="ax-head">
         <h1>Games</h1>
-        <p>Play, earn Crumb Points, and beat your friends.</p>
+        <p>Play, earn Crumb Points and beat your friends.</p>
       </header>
 
-      <section className="games-section" aria-labelledby="classic-heading">
-        <h2 id="classic-heading">Classic games</h2>
-        <ul className="slot-grid" data-tour="game-grid">
-          {classicSlots.map((item) => {
+      <section className="ax-section" aria-labelledby="classic-heading">
+        <h2 id="classic-heading" className="ax-h2">Classic games</h2>
+        <ul className="ax-grid" data-tour="game-grid">
+          {classicSlots.map((item, i) => {
             const { slot, plannedName } = item;
             const game = classicGames.find((g) => g.slot === slot);
+            const lead = i === 0 && Boolean(game);
             return (
-              <li key={slot}>
+              <li key={slot} className={lead ? 'ax-grid__lead' : undefined} style={{ ['--i' as string]: i }}>
                 {game ? (
-                  <Card as="article" className="slot-card slot-card--compact">
-                    <div className={`slot-card__art slot-card__art--${slot}`}>
-                      {art[game.id] ? <img src={pictureUrl(art[game.id])} alt="" loading="lazy" decoding="async" /> : <span className="slot-card__emoji" aria-hidden="true">{gameEmoji[game.id] ?? '🎮'}</span>}
-                    </div>
-                    <h3>{game.title}</h3>
-                    <p className="slot-card__tag">{game.summary}</p>
-                    <Button to={`/games/${game.id}`}>Play</Button>
-                  </Card>
+                  <Link to={`/games/${game.id}`} className={`ax-poster ax-poster--${slot}`} aria-label={`Play ${game.title}`}>
+                    <span className="ax-poster__art">
+                      {art[game.id] ? <img src={pictureUrl(art[game.id])} alt="" loading="lazy" decoding="async" /> : <span className="ax-poster__emoji" aria-hidden="true">{gameEmoji[game.id] ?? '🎮'}</span>}
+                    </span>
+                    <span className="ax-poster__text">
+                      <strong>{game.title}</strong>
+                      <span>{game.summary}</span>
+                    </span>
+                    <span className="ax-poster__go" aria-hidden="true">Play</span>
+                  </Link>
                 ) : (
-                  <div className="slot-card slot-card--empty slot-card--compact">
-                    <div className="slot-card__art slot-card__art--empty" aria-hidden="true" />
-                    <h3>{plannedName}</h3>
-                    <p className="text-secondary text-small">Coming soon</p>
+                  <div className="ax-poster ax-poster--soon" aria-label={`${plannedName}, coming soon`}>
+                    <span className="ax-poster__art" aria-hidden="true" />
+                    <span className="ax-poster__text"><strong>{plannedName}</strong><span>Coming soon</span></span>
                   </div>
                 )}
               </li>
@@ -78,25 +85,27 @@ export default function GamesPage() {
         )}
       </section>
 
-      {galleryCount > 0 && (
-        <section className="games-section" aria-label="Game gallery">
-          <Link to="/gallery" className="gallery-entry">
-            <span>
+      {gallery.length > 0 && (
+        <section className="ax-section" aria-label="Game gallery">
+          <Link to="/gallery" className="ax-gallery">
+            <span className="ax-ring" style={{ ['--pct' as string]: `${Math.round((doneLevels / Math.max(1, totalLevels)) * 100)}%` }} aria-hidden="true"><b>{doneGames}</b><i>/{gallery.length}</i></span>
+            <span className="ax-gallery__text">
               <strong>Game gallery</strong>
-              <span>Finish games, earn points and badges</span>
+              <span>{doneGames === gallery.length ? 'Every game finished. Nice one.' : doneLevels > 0 ? `${doneLevels} levels done. Keep going for a badge.` : 'Finish every level of a game to win points and a badge.'}</span>
             </span>
-            <span aria-hidden="true">🏅</span>
+            <span className="ax-chev" aria-hidden="true">›</span>
           </Link>
         </section>
       )}
 
-      <section className="games-section" aria-label="Play Together">
-        <Link to="/duo" className="duo-teaser">
-          <span className="duo-teaser__icon" aria-hidden="true">🤝</span>
-          <div>
+      <section className="ax-section" aria-label="Play Together">
+        <Link to="/duo" className="ax-duo">
+          <span className="ax-duo__discs" aria-hidden="true"><i className="ax-duo__a" /><i className="ax-duo__b" /></span>
+          <span className="ax-duo__text">
             <strong>Play Together</strong>
-            <p>Scan a friend's phone and play Crumb Four. Both of you earn points.</p>
-          </div>
+            <span>Scan a friend's phone and play. You both earn points.</span>
+          </span>
+          <span className="ax-chev" aria-hidden="true">›</span>
         </Link>
       </section>
 

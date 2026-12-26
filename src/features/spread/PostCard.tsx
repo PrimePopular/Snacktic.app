@@ -113,24 +113,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
 
   const up = post.orig;
   return (
-    <div className={up ? 'sp-pair' : undefined}>
-      {up && (
-        <div className="sp-chain">
-          {post.origParent && !up.gone && <button type="button" className="sp-chain__more" onClick={() => onOpen?.({ id: up.id })}>Show this thread</button>}
-          {up.gone ? (
-            <p className="sp-chain__gone text-secondary">The post this answers is no longer available.</p>
-          ) : (
-            <div className="sp-chain__up" role="button" tabIndex={0} onClick={() => onOpen?.({ id: up.id })} onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.({ id: up.id }); }}>
-              {up.official ? <SnackticAvatar /> : <span className="sp-avatar" aria-hidden="true">{up.avatarUrl ? <img src={up.avatarUrl} alt="" loading="lazy" /> : up.username.charAt(0).toUpperCase()}</span>}
-              <div className="sp-chain__txt">
-                <strong>{up.username}</strong>{up.official && <Official />}
-                {up.body && <p>{up.body}</p>}
-                {!up.body && up.images.length > 0 && <p className="text-secondary">Picture</p>}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+    <div>
     <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input')) onOpen(post); }}>
       {post.official ? (
         <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
@@ -177,6 +160,21 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
           <div className={`sp-pics ${post.images.length === 1 ? 'sp-pics--1' : 'sp-pics--strip'}`}>
             {post.images.map((p) => <img key={p} src={imageUrl(p)} alt="" loading="lazy" decoding="async" />)}
           </div>
+        )}
+        {up && (
+          up.gone ? (
+            <p className="sp-qbox sp-qbox--gone text-secondary">The post this answers is no longer available.</p>
+          ) : (
+            <div className="sp-qbox" role="button" tabIndex={0} aria-label={`The post ${up.username} made, which this answers`} onClick={() => onOpen?.({ id: up.id })} onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.({ id: up.id }); }}>
+              <div className="sp-qbox__head">
+                {up.official ? <SnackticAvatar /> : <span className="sp-avatar sp-avatar--tiny" aria-hidden="true">{up.avatarUrl ? <img src={up.avatarUrl} alt="" loading="lazy" /> : up.username.charAt(0).toUpperCase()}</span>}
+                <strong>{up.username}</strong>{up.official && <Official />}
+              </div>
+              {up.body && <p>{up.body}</p>}
+              {!up.body && up.images.length > 0 && <p className="text-secondary">Picture</p>}
+              {up.images.length > 0 && up.body && <img className="sp-qbox__pic" src={imageUrl(up.images[0])} alt="" loading="lazy" decoding="async" />}
+            </div>
+          )
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
         {tip && <p className="sp-tip" role="status">{tip}</p>}

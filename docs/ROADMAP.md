@@ -869,3 +869,7 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Opening a post ends with "More from the Feed", so you keep scrolling instead of being locked in the thread.
 - Saving an event just says "Saved". Other cards show up in the Feed after every 12 posts (was 8).
 - Discover is for non-game things (events, places, later short stories); the Feed and Games stay focused. No SQL. Version 146, service worker v16.
+
+## Update 147
+- Replies look like Threads: the reply is the main post, and the post it answers is a small bordered box inside it (avatar, name, a short summary, first picture). Tap the box to open that post. The orange lines are gone.
+- Still to do: show when the answered post was written (needs a small SQL change, 087).

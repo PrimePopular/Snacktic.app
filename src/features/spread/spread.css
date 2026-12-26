@@ -260,19 +260,8 @@ html[data-look='pop'] .sp-fab { background: var(--color-pistachio); }
 .sp-bar { position: relative; }
 .sp-bar__me { position: absolute; right: 4px; top: calc(var(--safe-top, 0px) + 6px); display: inline-flex; }
 .sp-avatar--tiny2 { width: 36px; height: 36px; font-size: 1rem; }
-.sp-pair { display: grid; }
-.sp-chain { display: grid; }
-.sp-chain__more { justify-self: start; margin: 8px 0 0 56px; padding: 0; border: 0; background: none; color: var(--color-orange); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
-.sp-chain__up { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 14px 2px 0; cursor: pointer; }
-.sp-chain__up::after { content: ''; position: absolute; left: 22px; top: 62px; bottom: -12px; width: 3px; background: var(--color-orange); opacity: .85; border-radius: 2px; }
-.sp-chain__txt { display: grid; gap: 2px; min-width: 0; padding-bottom: 14px; }
-.sp-chain__txt p { margin: 0; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.sp-chain__gone { margin: 10px 0 0 56px; font-size: var(--text-sm); }
-.sp-pair .sp-post { padding-top: 4px; margin-left: 34px; position: relative; }
-.sp-pair .sp-post::before { content: ''; position: absolute; left: -12px; top: -8px; width: 26px; height: 30px; border-left: 3px solid var(--color-orange); border-bottom: 3px solid var(--color-orange); border-bottom-left-radius: 16px; opacity: .85; pointer-events: none; }
-.sp-pair .sp-post .sp-avatar { width: 32px; height: 32px; font-size: .85rem; }
-.sp-pair .sp-post .sp-post__body { font-size: .95rem; }
-.sp-thread__replies { margin-left: 16px; padding-left: 12px; border-left: 3px solid var(--color-orange); }
+
+.sp-thread__replies { margin-left: 0; }
 .sp-more-title { margin: 22px 0 6px; font-family: var(--font-heading); font-size: 1.1rem; }
 /* The dark-mode dimming filter on every picture is costly on phones; the feed does without it. */
 html[data-theme='dark'] .sp img, html[data-theme='dark'] .sp-sheet img, html[data-theme='dark'] .ifit img { filter: none; }
@@ -286,3 +275,10 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 .sp-home { margin-top: var(--space-4); }
 .sp-mix--game { display: grid; gap: 4px; padding: 16px; border-radius: 22px; background: linear-gradient(135deg, #ff8a3d, #e96b73 60%, #a24fd8); color: #fff; text-decoration: none; }
 .sp-mix--event { max-width: 260px; margin-inline: auto; }
+
+/* The post a reply answers, shown as a small box inside the reply (like Threads). */
+.sp-qbox { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 16px; display: grid; gap: 6px; cursor: pointer; overflow: hidden; background: transparent; }
+.sp-qbox__head { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.sp-qbox p { margin: 0; color: var(--text-primary); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sp-qbox__pic { width: 100%; max-height: 160px; object-fit: cover; border-radius: 12px; }
+.sp-qbox--gone { cursor: default; }

@@ -1,3 +1,4 @@
+import { earnEventCreator } from '../../features/badges';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../../features/authentication';
@@ -43,6 +44,8 @@ export default function MyEventsPage() {
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
+  // 100 approved events earn the Event Creator badge.
+  useEffect(() => { void earnEventCreator(); }, []);
   // Each new step starts at the top of the form so the progress bar stays in view.
   useEffect(() => {
     if (step > 0) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });

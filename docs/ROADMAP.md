@@ -897,3 +897,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Messages when you press things: a small bar at the bottom says "Working…", then what happened. Used on post likes, reposts, saves, claims, "I'm going", and every Admin > Spread button. More screens to follow.
 - Backlog notes: badge "Event Creator" (e.g. after 100 events, skip the approval queue); Anonymous nights open on Fridays (maybe renamed "Experience Night"); campus picker last.
 - No SQL. Version 151, service worker v21.
+
+## Update 152 (badges)
+- Earned badges (SQL 090): Night Crawler (open the app 9pm to midnight Nigerian time; full-screen moment; unlocks dark mode, which is locked until then; the team always has it), Amebo (shh emoji; scroll past every post of an Anonymous night, at least 5), Event Creator (100 approved events). Each can be hidden. Others see the ones you did not hide, as emoji on your profile page.
+- To do: Event Creator should also skip the approval queue (needs a change to submit_event).
+- Run supabase/090_earned_badges.sql. Version 152, service worker v22.

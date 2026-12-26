@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { isAdminRole, useAuth } from '../../features/authentication';
-import { SpecialBadges } from '../../features/badges';
+import { EarnedBadges, SpecialBadges } from '../../features/badges';
 import { DailyReward } from '../../features/daily';
 import { openOnboarding } from '../../features/onboarding';
 import { SpreadSection } from '../../features/spread';
@@ -134,7 +134,7 @@ export function AccountProfile() {
         )}
         {tab === 'posts' && <SpreadSection start="mine" />}
         {tab === 'games' && <ProfileGames userId={profile.id} />}
-        {tab === 'badges' && <SpecialBadges />}
+        {tab === 'badges' && (<><EarnedBadges /><SpecialBadges /></>)}
         {tab === 'settings' && (
           <>
             <ul className="pf-list" aria-label="Settings">

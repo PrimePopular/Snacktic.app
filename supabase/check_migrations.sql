@@ -78,4 +78,5 @@ select
   to_regclass('public.event_going') is not null as "086 Event going",
   exists (select 1 from pg_proc where proname = 'owner_delete_billboard_posts') as "087 Clear old billboards",
   to_regclass('public.event_links') is not null as "088 Connections",
-  exists (select 1 from pg_constraint where conname = 'profiles_banner_ok' and pg_get_constraintdef(oid) like '%img:%') as "089 Banner pictures";
+  exists (select 1 from pg_constraint where conname = 'profiles_banner_ok' and pg_get_constraintdef(oid) like '%img:%') as "089 Banner pictures",
+  to_regclass('public.earned_badges') is not null as "090 Earned badges";

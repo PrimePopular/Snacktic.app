@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { AdCard, useRotatedAds } from '../../features/ads';
+import { earnAmebo } from '../../features/badges';
 import { getMyPenName, listAnonFeed, postAnon, recordAnonViews, reportAnon, shareAnonPost, useAnonStatus } from '../../features/anonymous';
 import type { AnonPost } from '../../features/anonymous';
 import { useAuth } from '../../features/authentication';
@@ -118,6 +119,15 @@ export default function AnonymousPage() {
       if (pending.current.length > 0) void recordAnonViews(pending.current.splice(0, 50));
     };
   }, []);
+  // Scrolled past every post of the night (at least 5): the Amebo badge.
+  const amebo = useRef(false);
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      if (amebo.current || !posts || posts.length < 5) return;
+      if (posts.every((p) => seen.current.has(p.id))) { amebo.current = true; void earnAmebo(); }
+    }, 3000);
+    return () => window.clearInterval(t);
+  }, [posts]);
   const watch = useCallback((node: HTMLElement | null, id: string) => {
     if (!node || seen.current.has(id) || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver((entries) => {

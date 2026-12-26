@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getTheme, setTheme } from '../../shared/theme';
 import type { ThemeChoice as Choice } from '../../shared/theme';
 import { getLook, setLook } from '../../shared/look';
 import type { Look } from '../../shared/look';
+import { DARK_EVENT, darkUnlocked } from '../../features/badges';
 
 const icon = (path: ReactNode) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
@@ -20,17 +21,20 @@ const looks: [Look, string][] = [['pop', 'Sticker'], ['polish', 'Soft'], ['class
 export function ThemePicker() {
   const [value, setValue] = useState<Choice>(getTheme);
   const [look, setLookState] = useState<Look>(getLook);
+  const [open, setOpen] = useState(darkUnlocked);
+  useEffect(() => { const on = () => setOpen(darkUnlocked()); window.addEventListener(DARK_EVENT, on); return () => window.removeEventListener(DARK_EVENT, on); }, []);
   return (
     <div className="theme-picker" role="group" aria-label="Appearance">
       <span className="theme-picker__label">Appearance</span>
       <div className="theme-picker__row">
         {options.map(([v, label, svg]) => (
-          <button key={v} type="button" className="theme-picker__btn" aria-pressed={value === v} onClick={() => { setValue(v); setTheme(v); }}>
+          <button key={v} type="button" className="theme-picker__btn" aria-pressed={value === v} disabled={v !== 'light' && !open} onClick={() => { setValue(v); setTheme(v); }}>
             {svg}
             <span>{label}</span>
           </button>
         ))}
       </div>
+      {!open && <small className="text-secondary">Dark mode is locked. Open Snacktic between 9pm and midnight to earn the Night Crawler badge and unlock it.</small>}
       <span className="theme-picker__label">Look</span>
       <div className="theme-picker__row">
         {looks.map(([v, label]) => (

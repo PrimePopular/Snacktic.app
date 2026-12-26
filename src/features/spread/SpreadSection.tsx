@@ -35,7 +35,7 @@ function GoingList({ userId, own }: { userId: string; own: boolean }) {
   useEffect(() => { let on = true; void listGoingEvents(userId).then((r) => on && setItems(r), () => on && setItems([])); return () => { on = false; }; }, [userId]);
   if (!items) return <Loading label="Loading events" />;
   if (items.length === 0) return <EmptyState title="No events yet">{own ? 'Tap "I\'m going" on an event and it shows here. Anyone who opens your profile can see it.' : 'Events this person is going to show here.'}</EmptyState>;
-  return <ul className="event-grid sp-going">{items.map((e) => <li key={e.id}><EventCard event={e} /></li>)}</ul>;
+  return <ul className="event-grid event-grid--big sp-going">{items.map((e) => <li key={e.id}><EventCard event={e} big /></li>)}</ul>;
 }
 
 const EMPTY: Record<UserKind, { title: string; text: string }> = {

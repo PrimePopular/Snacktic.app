@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { POINTS_CHANGED_EVENT } from '../points';
 import { useAuth } from '../authentication';
+import { shareContent } from '../feed/share';
 import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
 
@@ -202,6 +203,9 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
               <Heart filled={post.myGiven > 0} />{post.generated > 0 ? nice(post.generated) : ''}
             </button>
           )}
+          <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareContent(`${post.username} on Snacktic`, post.body ? `${post.body.slice(0, 200)}${post.body.length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+          </button>
           {post.views !== null ? (
             <span className="sp-act sp-act--static" title="Views" aria-label={`${post.views} views`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>

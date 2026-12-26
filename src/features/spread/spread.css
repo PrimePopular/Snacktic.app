@@ -81,7 +81,7 @@ html[data-look='pop'] .sp-post { border: 0; border-bottom: 2px solid var(--borde
 .sp-avatar--official img { object-fit: contain; }
 .sp-post__body { font-size: 1.0625rem; line-height: 1.4; }
 .sp-pics { border-radius: 18px; }
-.sp-post__foot { justify-content: space-between; max-width: 340px; gap: 8px; margin: 0 0 2px -8px; }
+.sp-post__foot { justify-content: space-between; max-width: 380px; gap: 8px; margin: 0 0 2px -8px; }
 .sp-act { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .sp-act em { font-style: normal; font-size: var(--text-xs); }
 .sp-act--give { cursor: pointer; transition: color .15s, transform .15s; }

@@ -855,3 +855,11 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Discover: no banner. A search glass opens the search box; the section pills sit beside it. Events are big cards, one per row, grouped as Happening now, Today, This week, Later with counts.
 - "Happening now" says when it ends ("ends Tue 29 Dec") instead of "5 days left". See docs/BATCHES.md for the work plan.
 - No SQL. Version 144, service worker v14.
+
+## Update 145 (batch 1)
+- Places and Shops keep their original card size again (the small-card rule was too wide).
+- Saving an event shows "Saved. Only you can see it." The Going tab shows big cards.
+- Home reminds you of events you are going to, 2 days before and on the day (shown when you open the app; real phone notifications need the scheduled job, batch 8).
+- A major announcement stays at the top of every page until opened and "Got it".
+- Share button on every post (phone share sheet, or copies text).
+- No SQL. Version 145, service worker v15.

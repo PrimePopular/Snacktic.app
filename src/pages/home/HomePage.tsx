@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdCard, listLiveAds, NudgeCard, nudges, orderAds } from '../../features/ads';
 import { SignupBanner } from '../../features/authentication';
 import { DailyReward } from '../../features/daily';
+import { GoingReminder } from '../../features/events';
 import { HomeFeed } from '../../features/spread/HomeFeed';
 import { CrossBonus } from '../../features/bonus';
 import { CrossFeature } from '../../features/cross';
@@ -278,6 +279,7 @@ export default function HomePage() {
       {state.kind === 'ready' && ordered.length > 0 && <ul className="home-feed home-feed--first">{ordered.slice(0, FIRST).map(renderSlot)}</ul>}
 
       <SignupBanner />
+      <GoingReminder />
 
       {state.kind === 'error' && (
         <EmptyState title="We couldn't load your feed" action={<Button onClick={() => void load()}>Try again</Button>}>

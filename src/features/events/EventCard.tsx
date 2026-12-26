@@ -114,6 +114,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
   if (phone) links.push({ href: phone, label: `Call ${event.contactPhone.trim()}`, onClick: () => recordInterest(event.categoryId, 3) });
 
   const cd = useCountdown(event);
+  const toggleSave = () => { const was = actions.saved; actions.toggle(); setNote(was ? 'Removed from saved' : 'Saved. Only you can see it.'); window.setTimeout(() => setNote(''), 2500); };
   const mapUrl = googleMapsUrl({ address: event.locationText }) || undefined;
   const line = goingLine(info);
   const tint = (event.categoryId ?? 0) % 3;
@@ -161,7 +162,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
         {note && <span className="ev-status" role="status">{note}</span>}
         <div className="ev-tile__row">
           <button type="button" className={`ev-go${info.mine ? ' ev-go--on' : ''}`} aria-pressed={info.mine} disabled={busy} onClick={() => void toggleGoing()}>{info.mine ? "Going ✓" : "I'm going"}</button>
-          <button type="button" className="ev-round" aria-pressed={actions.saved} aria-label={actions.saved ? `Remove ${event.name} from saved` : `Save ${event.name}`} onClick={actions.toggle}><HeartIcon filled={actions.saved} /></button>
+          <button type="button" className="ev-round" aria-pressed={actions.saved} aria-label={actions.saved ? `Remove ${event.name} from saved` : `Save ${event.name}`} onClick={toggleSave}><HeartIcon filled={actions.saved} /></button>
           <button type="button" className="ev-round" aria-label={`Share ${event.name}`} onClick={() => void shareCard()}><ShareIcon /></button>
         </div>
       </article>
@@ -180,7 +181,7 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
           links={links}
           onClose={() => setOpen(false)}
           onGoing={() => void toggleGoing()}
-          onSave={actions.toggle}
+          onSave={toggleSave}
           onShare={() => void shareCard()}
           onDismissAsk={() => setAsk(false)}
         />

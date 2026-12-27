@@ -283,3 +283,9 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 .sp-qbox__pic { width: 100%; max-height: 160px; object-fit: cover; border-radius: 12px; }
 .sp-qbox--gone { cursor: default; }
 .sp-prof__earned { margin: 0; display: flex; gap: 6px; font-size: 1.4rem; }
+
+/* A like: the heart pops and a ring bursts. No message. */
+.sp-act--on { position: relative; }
+.sp-act--on::after { content: ''; position: absolute; left: 4px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; border: 2px solid var(--color-rose); opacity: 0; animation: sp-ring .5s ease-out; pointer-events: none; }
+@keyframes sp-ring { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sp-act--on::after { animation: none; } }

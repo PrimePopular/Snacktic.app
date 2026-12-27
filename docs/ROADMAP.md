@@ -936,3 +936,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 ## Update 158 (badges: names only)
 - No screen tells anyone how a badge is earned or what it does: the owner-only "how each badge is earned" list and the "What it does" block in a badge's details are gone. Badge names, pictures and the owner's own description stay.
 - DECISION (digital rewards / banners): banner pictures ship inside the app files for now (Cloudflare serves them free and cached; no Supabase Storage or egress). Price, stock and end date live in a tiny database row per banner, so they can be changed or closed without a new release. Secrecy of the files is traded for a free-tier-friendly system; move the files to storage when the project upgrades. Banners are made banner-shaped before they go in (animation stays whole).
+
+## Update 159 (like your own post, quiet likes, Fuse side platforms)
+- SQL 096: you can like your own post (points go to its pool, collected later). Re-run 095 (safe): the Feed ranking ignores the poster's own like.
+- Likes show only the heart pop and a ring (no "Liked" message). Errors still show (for example "You need 2 points").
+- Fuse: boards with left/right moving platforms now shrink slightly so the platforms stay on screen.

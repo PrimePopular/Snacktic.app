@@ -22,9 +22,9 @@ begin
       select c.id,
              least(public.post_affinity(uid, c.topics), 12) / 6.0
              + 1.0 / (1 + extract(epoch from (now() - c.created_at)) / 3600.0 / 24)
-             + least(ln(1 + c.views + 5 * (select count(*) from public.feed_contributions k where k.post_id = c.id and k.undone_at is null)), 4) / 8.0
+             + least(ln(1 + c.views + 5 * (select count(*) from public.feed_contributions k where k.post_id = c.id and k.undone_at is null and k.giver_id <> c.author_id)), 4) / 8.0
              + ((abs(hashtext(c.id::text || uid::text || to_char(now(), 'YYYYMMDDHH24')))::numeric % 1000) / 1000.0) * 0.7 as rank
-        from (select p.id, p.created_at, p.topics, p.views from public.feed_posts p
+        from (select p.id, p.created_at, p.topics, p.views, p.author_id from public.feed_posts p
                where p.deleted_at is null and p.expires_at > now() and (p_before is null or p.created_at < p_before)
                order by p.created_at desc limit greatest(1, least(coalesce(p_limit, 20), 50))) c) x;
   end if;

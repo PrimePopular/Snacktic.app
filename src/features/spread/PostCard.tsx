@@ -87,14 +87,14 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
       const r = await fn();
       window.dispatchEvent(new Event(POINTS_CHANGED_EVENT));
       if (after && onPatch) after(r); else onChanged();
-      toast(msg, 'ok');
+      if (msg) toast(msg, 'ok');
     } catch (e) { const m = e instanceof Error ? e.message : 'Something went wrong.'; setError(m); toast(m, 'bad'); }
   }
 
   async function give() {
     const undo = post.canUndo;
     // Update this one post in place. Reloading the whole list made the page jump after a like.
-    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)), undo ? 'Like removed' : 'Liked', (total) => {
+    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)), '', (total) => {
       const diff = total - post.generated;
       onPatch?.(post.id, undo ? { generated: total, myGiven: Math.max(0, post.myGiven + diff), canUndo: false } : { generated: total, myGiven: post.myGiven + diff, canUndo: true });
     });
@@ -198,9 +198,6 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
             {post.repostCount > 0 ? nice(post.repostCount) : ''}
           </button>
-          {post.mine && !post.official ? (
-            <span className="sp-act sp-act--static" title="Points this post has received"><Heart />{post.generated > 0 ? nice(post.generated) : ''}</span>
-          ) : (
             <button
               type="button"
               className={`sp-act sp-act--give${post.myGiven > 0 ? ' sp-act--on' : ''}`}
@@ -211,7 +208,6 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             >
               <Heart filled={post.myGiven > 0} />{post.generated > 0 ? nice(post.generated) : ''}
             </button>
-          )}
           <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareContent(`${post.username} on Snacktic`, post.body ? `${post.body.slice(0, 200)}${post.body.length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
           </button>

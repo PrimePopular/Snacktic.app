@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, CheckboxField, Loading, TextField } from '../../shared/components';
-import { bannerInfo, ownerBannerList, ownerSetBanner } from '../../features/banners';
+import { BannerArt, BannerViewer, bannerInfo, ownerBannerList, ownerSetBanner } from '../../features/banners';
 import type { OwnerBanner, Rarity } from '../../features/banners';
 
 const day = (iso: string | null): string => (iso ? iso.slice(0, 10) : '');
@@ -15,6 +15,7 @@ function Row({ b, onSaved }: { b: OwnerBanner; onSaved: () => void }) {
   const [active, setActive] = useState(b.active);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [watch, setWatch] = useState(false);
   async function save() {
     setBusy(true); setMsg('');
     try {
@@ -26,6 +27,11 @@ function Row({ b, onSaved }: { b: OwnerBanner; onSaved: () => void }) {
   return (
     <div className="bn-adm__row">
       <strong>{bannerInfo(b.slug).name} <span className="text-secondary">({b.sold} sold)</span></strong>
+      <div className="bn-adm__pic">
+        <BannerArt slug={b.slug} play={false} />
+        <button type="button" className="bn-tap" aria-label={`Watch ${bannerInfo(b.slug).name}`} onClick={() => setWatch(true)} />
+      </div>
+      {watch && <BannerViewer banner={`anim:${b.slug}`} name="" onClose={() => setWatch(false)} />}
       <div className="bn-adm__grid">
         <TextField label="Price (points)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
         <TextField label="Limit (empty = unlimited)" type="number" value={stock} onChange={(e) => setStock(e.target.value)} />

@@ -102,7 +102,17 @@ export function PxIcon({ onOpen }: { onOpen: () => void }) {
       onPointerCancel={up}
       onClick={click}
     >
-      <span className="px-icon__x" aria-hidden="true">x</span>
+      <svg className="px-icon__svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="px-g" cx="38%" cy="30%" r="80%"><stop offset="0" stopColor="#fff2c9" /><stop offset=".45" stopColor="#ff9a6b" /><stop offset="1" stopColor="#e1425f" /></radialGradient>
+          <linearGradient id="px-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffd36b" /><stop offset="1" stopColor="#ff6fa1" /></linearGradient>
+        </defs>
+        <circle className="px-icon__halo" cx="24" cy="24" r="22" fill="none" stroke="url(#px-h)" strokeWidth="2" strokeDasharray="3 5" />
+        <path d="M24 5 L28.500 16.500 L41 18 L31.500 26.500 L34 39 L24 32.500 L14 39 L16.500 26.500 L7 18 L19.500 16.500 Z" fill="url(#px-g)" stroke="#fff6e2" strokeWidth="1.400" strokeLinejoin="round" />
+        <path d="M24 5 L28.500 16.500 L24 24 L19.500 16.500 Z" fill="#fff" opacity=".35" />
+        <text x="24" y="28.500" textAnchor="middle" fontSize="13" fontWeight="800" fill="#4a1f2b" style={{ fontFamily: 'var(--font-heading)' }}>X</text>
+        <circle className="px-icon__spark" cx="40" cy="8" r="2" fill="#fff" />
+      </svg>
     </button>
   );
 }

@@ -31,3 +31,4 @@
 .bn-strip { max-height: 200px; }
 .bn-strip .bn-art { height: 100%; aspect-ratio: auto; }
 .pf-who, .sp-prof__who { position: relative; z-index: 2; }
+.bn-adm__pic { position: relative; max-width: 360px; border-radius: 10px; overflow: hidden; }

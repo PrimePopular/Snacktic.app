@@ -6,6 +6,7 @@ import { getBalance, POINTS_CHANGED_EVENT } from '../features/points';
 import { useCountUp } from '../shared/useCountUp';
 import { Logo } from '../shared/components';
 import { touchDevice, useAnonStatus } from '../features/anonymous';
+import { useMyLook } from '../pages/profile/profileLook';
 import { Link, navigate, pathBeforeProfile, useRoutePath } from './router';
 
 /**
@@ -57,6 +58,7 @@ export function TopBar() {
   }, [auth.status]);
 
   const initial = auth.profile?.username.charAt(0).toUpperCase() ?? '';
+  const look = useMyLook(auth.profile?.id);
 
   return (
     <header className="top-bar">
@@ -74,7 +76,7 @@ export function TopBar() {
         )}
         {auth.status === 'signed-in' ? (
           <Link to="/profile" className={`avatar-button${anonOpen ? ' avatar-button--ring' : ''}`} aria-label="Your profile" onClick={toggleProfile}>
-            {initial}
+            {look.avatarUrl ? <img src={look.avatarUrl} alt="" className="avatar-button__img" /> : initial}
           </Link>
         ) : (
           <Link to="/profile" className="top-bar__signin" onClick={toggleProfile}>

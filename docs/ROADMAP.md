@@ -964,3 +964,16 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 ## Update 164 (delivery confirmation)
 - SQL 099: vouchers get delivered / confirmed / not-received steps. Vendor: Check, Mark as used, Mark as delivered. Student: "Did you get your item?" Yes / No in My vouchers (a note at the top of My vouchers asks until answered). "No" goes to Admin > Vendors (owner). Vendors see per-reward counts: waiting, delivered, confirmed, reported.
 - NOT done: a timed reminder days later (no push yet; the My vouchers note is the reminder), vendor screen redesign, popular posts for vendors.
+
+## Update 165 (connections list and people search)
+- SQL 100: `my_connections()` (private list of people you did things with), `search_people(q)` (nickname only, 2+ letters, max 20, connected first; never the owner, vendors, suspended accounts or emails), `profiles.search_hidden` (for a later "hide me from search" setting).
+- Profile > Overview: "Connections" and "Find people" folds. Tapping a person opens their page full screen; back closes it.
+- Later: hide-from-search setting, connections "web" picture.
+
+## Update 166 (small fixes and checks)
+- Your profile picture now shows in the top bar (it was only the first letter).
+- SQL 101: "Hide me from people search" (Profile > Settings > Search). Event Creators' events go live at once (no approval queue).
+- Admin > Banners: each banner shows its picture and opens full size to watch.
+- Page X floating icon redrawn (glowing star, turning ring, sparkle).
+- Flicker fixes for the billboard circle, avatars and the game gallery tiles (clip and layer fixes; if they still flicker on a phone, tell me which screen).
+- `check_migrations.sql` now checks 091 to 101.

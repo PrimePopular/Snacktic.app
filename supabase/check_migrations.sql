@@ -79,4 +79,15 @@ select
   exists (select 1 from pg_proc where proname = 'owner_delete_billboard_posts') as "087 Clear old billboards",
   to_regclass('public.event_links') is not null as "088 Connections",
   exists (select 1 from pg_constraint where conname = 'profiles_banner_ok' and pg_get_constraintdef(oid) like '%img:%') as "089 Banner pictures",
-  to_regclass('public.earned_badges') is not null as "090 Earned badges";
+  to_regclass('public.earned_badges') is not null as "090 Earned badges",
+  to_regclass('public.event_creator_requests') is not null as "091 Badges v2",
+  to_regclass('public.detective_pages') is not null as "092 Detective",
+  to_regclass('public.user_interests') is not null as "093 Post interests",
+  to_regclass('public.interest_picks') is not null as "094 Interest picks",
+  exists (select 1 from pg_proc where proname = 'feed_list' and pg_get_functiondef(oid) like '%hashtext%') as "095 Stable feed order",
+  exists (select 1 from pg_proc where proname = 'feed_contribute' and pg_get_functiondef(oid) not like '%your own post%') as "096 Like own post",
+  to_regclass('public.banner_shop') is not null as "097 Banner shop",
+  exists (select 1 from information_schema.columns where table_name = 'rewards' and column_name = 'voucher_percent') as "098 Voucher prices",
+  exists (select 1 from information_schema.columns where table_name = 'vouchers' and column_name = 'delivered_at') as "099 Voucher delivery",
+  exists (select 1 from pg_proc where proname = 'search_people') as "100 People search",
+  exists (select 1 from pg_proc where proname = 'set_search_hidden') as "101 Hide from search, Event Creator skip";

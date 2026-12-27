@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { EmptyState, Loading, Logo } from '../../shared/components';
@@ -48,9 +48,10 @@ const EMPTY: Record<UserKind, { title: string; text: string }> = {
  * Everything about posts in one place: the timeline, a post with its thread, a person's page (posts, reposts, saved) and the Snacktic page.
  * It keeps its own back stack so "back" always returns to where you were. `start="mine"` is your own list, used inside your profile.
  */
-export function SpreadSection({ start = 'feed', extras = [], header = null }: { start?: 'feed' | 'mine'; extras?: ReactNode[]; header?: ReactNode }) {
+export function SpreadSection({ start = 'feed', startPerson, onExit, extras = [], header = null }: { start?: 'feed' | 'mine'; startPerson?: string; onExit?: () => void; extras?: ReactNode[]; header?: ReactNode }) {
   const { profile, status } = useAuth();
-  const [stack, setStack] = useState<View[]>([start === 'mine' ? { k: 'mine' } : { k: 'feed' }]);
+  const [stack, setStack] = useState<View[]>([startPerson ? { k: 'person', id: startPerson } : start === 'mine' ? { k: 'mine' } : { k: 'feed' }]);
+  const depth = useRef(1);
   const [writing, setWriting] = useState<{ replyTo: SpreadPost | null } | null>(null);
   const [canAs, setCanAs] = useState(false);
   const [hideFab, setHideFab] = useState(false);
@@ -60,6 +61,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   const look = useMyLook(profile?.id);
   const mix = useMixCards(start === 'feed');
   const view = stack[stack.length - 1];
+  depth.current = stack.length;
   const feedMode = start === 'feed';
   // While you are in the feed the page turns immersive: no top bar, a clean page, stars in dark mode.
   useEffect(() => {
@@ -69,7 +71,7 @@ export function SpreadSection({ start = 'feed', extras = [], header = null }: { 
   }, [feedMode]);
 
   const push = useCallback((v: View) => { setStack((s) => [...s, v]); setKind('posts'); window.history.pushState({ sp: true }, ''); window.scrollTo(0, 0); }, []);
-  const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
+  const back = useCallback(() => { if (depth.current <= 1) { onExit?.(); return; } setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }, [onExit]);
   // The phone's back button goes back inside Spread first.
   useEffect(() => {
     const on = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));

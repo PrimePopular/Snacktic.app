@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { isAdminRole, useAuth } from '../../features/authentication';
 import { EarnedBadges, SpecialBadges } from '../../features/badges';
+import { PeoplePanel, SearchPrivacy } from '../../features/connections';
 import { DailyReward } from '../../features/daily';
 import { openOnboarding } from '../../features/onboarding';
 import { SpreadSection } from '../../features/spread';
@@ -127,7 +128,12 @@ export function AccountProfile() {
             </ul>
             <ul className="pf-list" aria-label="Quick links">
               <li><Link to="/saved" className="pf-row pf-row--link"><Ico tone="b" d="M12 21s-7-4.500-9.500-9A5.500 5.500 0 0 1 12 6a5.500 5.500 0 0 1 9.500 6C19 16.500 12 21 12 21Z" /><span className="pf-row__t"><strong>Saved events</strong><small>With reminders</small></span></Link></li>
-              <Soon tone="c" d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h3v3h-3ZM20 14v6h-3" title="Connections" sub="Scan a friend's QR code to link up" />
+              <Fold icon={<Ico tone="c" d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h3v3h-3ZM20 14v6h-3" />} title="Connections" sub="People you have done things with">
+                <PeoplePanel mode="connections" />
+              </Fold>
+              <Fold icon={<Ico tone="b" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.300-4.300" />} title="Find people" sub="Search by nickname">
+                <PeoplePanel mode="search" />
+              </Fold>
               <Soon tone="a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700Z" title="Customise your profile" sub="Themes, frames and effects from Rewards" />
               <li><button type="button" className="pf-row pf-row--link" onClick={openOnboarding}><Ico tone="c" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4l3 2" /><span className="pf-row__t"><strong>Take the tour</strong><small>A quick walk around Snacktic</small></span></button></li>
               <li><Link to="/rewards" className="pf-row pf-row--link"><Ico tone="d" d="M20 12v9H4v-9M2 7h20v5H2ZM12 21V7M12 7H7.500a2.500 2.500 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7Z" /><span className="pf-row__t"><strong>Rewards</strong><small>Spend your points</small></span></Link></li>
@@ -143,6 +149,9 @@ export function AccountProfile() {
               <Soon tone="b" d="M3 10l9-6 9 6v2H3ZM5 12v7M9 12v7M15 12v7M19 12v7M3 20h18" title="Your campus" sub="See more from your school first" />
               <Fold icon={<Ico tone="c" d="M4 6h16M7 12h10M10 18h4" />} title="Your feed" sub="Choose what Home and the Feed show you">
                 <YourFeed />
+              </Fold>
+              <Fold icon={<Ico tone="b" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.300-4.300" />} title="Search" sub="Let people find you by nickname">
+                <SearchPrivacy />
               </Fold>
               <Fold icon={<Ico tone="a" d="M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />} title="Your details" sub="Nickname and WhatsApp number">
                 <DetailsForm />

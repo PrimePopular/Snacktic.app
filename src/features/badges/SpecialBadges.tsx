@@ -9,7 +9,7 @@ import { DetectiveList } from './DetectiveList';
 import { EARNED_INFO, myBadgeHides, myEarnedBadges, setBadgeHidden } from './earnedService';
 import type { EarnedBadge, EarnedSlug, PublicBadge } from './earnedService';
 import {
-  announceBadgesChanged, BADGES_CHANGED, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, perksOf, respondBadgeTransfer, transferSpecialBadge,
+  announceBadgesChanged, BADGES_CHANGED, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, respondBadgeTransfer, transferSpecialBadge,
 } from './badgeService';
 import type { MySpecialBadges, SpecialBadge } from './badgeService';
 import '../gallery/medal.css';
@@ -154,12 +154,6 @@ export function SpecialBadges() {
             <h2 id={detailId}>{shown.name}</h2>
             <p className="badge-offer__serial">Badge number {shown.serial}{shown.limited && shown.maxSupply ? ` of ${shown.maxSupply}` : ''}</p>
             <p className="text-secondary">{shown.description}</p>
-            <div className="badge-perks">
-              <strong>What it does</strong>
-              {perksOf(shown).length > 0
-                ? <ul className="special-badge__abilities">{perksOf(shown).map((a) => <li key={a}>{a}</li>)}</ul>
-                : <p className="text-secondary text-small">It is a mark of what you have done. Others may notice it.</p>}
-            </div>
             {shown.pendingTo ? (
               <p className="text-small">Waiting for {shown.pendingTo} to accept. <button type="button" className="link-button" onClick={() => void run(() => cancelBadgeTransfer(shown.id), 'Cancelled.')}>Cancel</button></p>
             ) : shown.transferable ? (

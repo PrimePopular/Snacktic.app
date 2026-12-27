@@ -932,3 +932,7 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Liking or taking back a like changes that one post in place (no list reload). Wording: "Liked" / "Like removed".
 - SQL 095: the Feed's bit of luck stays the same for an hour, so a reload never reshuffles the page.
 - "How each badge is earned" is now OWNER only and folded away; admins see only Event Creator requests when there are some.
+
+## Update 158 (badges: names only)
+- No screen tells anyone how a badge is earned or what it does: the owner-only "how each badge is earned" list and the "What it does" block in a badge's details are gone. Badge names, pictures and the owner's own description stay.
+- DECISION (digital rewards / banners): banner pictures ship inside the app files for now (Cloudflare serves them free and cached; no Supabase Storage or egress). Price, stock and end date live in a tiny database row per banner, so they can be changed or closed without a new release. Secrecy of the files is traded for a free-tier-friendly system; move the files to storage when the project upgrades. Banners are made banner-shaped before they go in (animation stays whole).

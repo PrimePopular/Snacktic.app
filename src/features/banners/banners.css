@@ -8,11 +8,11 @@
 .bn-view { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .9); }
 .bn-view__box { width: min(96vw, 960px); aspect-ratio: 3 / 1; border-radius: 14px; overflow: hidden; }
 .bn-view__x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 1.1rem; cursor: pointer; }
-.bn-shop { display: grid; gap: 10px; margin: 18px 0; }
+.bn-shop { display: grid; gap: 8px; margin: 4px 0 14px; }
 .bn-shop h2 { margin: 0; }
 .bn-shop p { margin: 0; }
-.bn-grid { display: grid; gap: 14px; }
-@media (min-width: 640px) { .bn-grid { grid-template-columns: 1fr 1fr; } }
+.bn-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.bn-grid > .bn-card { flex: 0 0 min(78%, 300px); scroll-snap-align: start; }
 .bn-card { display: grid; gap: 10px; padding: 10px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle, rgb(0 0 0 / .1)); }
 .bn-card__pic { position: relative; border-radius: 10px; overflow: hidden; }
 .bn-card__play { position: absolute; inset: auto 8px 8px auto; padding: 6px 12px; border: 0; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font-weight: 700; font-size: .8rem; cursor: pointer; }
@@ -27,3 +27,7 @@
 .bn-adm__row { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle, rgb(0 0 0 / .1)); }
 .bn-adm__grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .bn-box { position: relative; overflow: hidden; }
+
+.bn-strip { max-height: 200px; }
+.bn-strip .bn-art { height: 100%; aspect-ratio: auto; }
+.pf-who, .sp-prof__who { position: relative; z-index: 2; }

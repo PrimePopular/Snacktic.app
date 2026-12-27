@@ -1,4 +1,5 @@
 import { useEffect, useId } from 'react';
+import { naira, voucherDeal } from '../../features/bonus/voucher';
 import { endsText, isDiscountLive, isOfferLive, priceOf } from '../../features/bonus';
 import { trackOpen } from '../../features/badges/badgeService';
 import { CardArt } from '../../features/feed';
@@ -42,6 +43,7 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
   const bonus = reward.isBonus && isOfferLive(reward);
   const discount = isDiscountLive(reward) ? reward.discountPercent : null;
   const price = priceOf(reward);
+  const deal = voucherDeal(reward);
   const ends = bonus ? endsText(reward) : null;
   const { label, disabled } = rewardAction(reward, balance, eligible, claimed);
   const goal = goalFraction(reward, balance);
@@ -56,6 +58,12 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
         {(bonus || discount !== null) && <span className="reward-card__was">{reward.costPoints.toLocaleString()} points</span>}
         {discount !== null && !bonus && <span className="text-small"> · {discount}% off</span>}
       </p>
+      {deal && (
+        <div className="voucher-deal">
+          <p className="voucher-deal__item"><span className="reward-card__was">{naira(deal.was)}</span> <strong>{naira(deal.pay)}</strong> <span className="text-small">· {deal.percent}% off the item</span></p>
+          <p className="text-secondary text-small">You are buying a voucher, not the item. After you buy it, you show the code to the vendor and pay them {naira(deal.pay)} for the item.</p>
+        </div>
+      )}
       <p className="text-secondary text-small">
         {reward.kind === 'digital' ? `${productTypeLabels[reward.productType]}. A digital reward, delivered at once.` : 'A physical reward, delivered in school.'}
       </p>

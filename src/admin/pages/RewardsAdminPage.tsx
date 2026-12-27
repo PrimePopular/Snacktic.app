@@ -29,6 +29,8 @@ interface RewardForm {
   bonusEnds: string;
   bonusLimit: string;
   productType: ProductType;
+  itemPrice: string;
+  voucherPercent: string;
   discountMode: 'none' | '50' | '80' | '90' | 'custom';
   discountCustom: string;
   discountStart: string;
@@ -38,7 +40,7 @@ interface RewardForm {
   categoryId: string;
 }
 
-const emptyReward: RewardForm = { name: '', description: '', cost: '', stock: '', kind: 'physical', fileUrl: '', active: true, isBonus: false, bonusCost: '', bonusEnds: '', bonusLimit: '1', productType: 'item', discountMode: 'none', discountCustom: '', discountStart: '', discountEnd: '', perUserLimit: '', categoryId: '', pageX: false };
+const emptyReward: RewardForm = { name: '', description: '', cost: '', stock: '', kind: 'physical', fileUrl: '', active: true, isBonus: false, bonusCost: '', bonusEnds: '', bonusLimit: '1', productType: 'item', itemPrice: '', voucherPercent: '', discountMode: 'none', discountCustom: '', discountStart: '', discountEnd: '', perUserLimit: '', categoryId: '', pageX: false };
 
 /** An ISO time as the text a datetime-local box wants (in the admin's own time zone). */
 function toLocalInput(iso: string | null): string {
@@ -105,7 +107,7 @@ export function RewardsAdminPage() {
       setForm(emptyReward);
       picture.reset(null);
     } else {
-      setForm({ name: target.name, description: target.description, cost: String(target.costPoints), stock: target.stock === null ? '' : String(target.stock), kind: target.kind, fileUrl: '', active: target.active, isBonus: target.isBonus, bonusCost: target.bonusCost === null ? '' : String(target.bonusCost), bonusEnds: toLocalInput(target.bonusEndsAt), bonusLimit: String(target.bonusLimitPerUser), productType: target.productType, discountMode: target.discountPercent === null ? 'none' : [50, 80, 90].includes(target.discountPercent) ? (String(target.discountPercent) as '50' | '80' | '90') : 'custom', discountCustom: target.discountPercent !== null && ![50, 80, 90].includes(target.discountPercent) ? String(target.discountPercent) : '', discountStart: toLocalInput(target.discountStartsAt), discountEnd: toLocalInput(target.discountEndsAt), perUserLimit: target.perUserLimit === null ? '' : String(target.perUserLimit), categoryId: target.categoryId ?? '', pageX: target.pageX });
+      setForm({ name: target.name, description: target.description, cost: String(target.costPoints), stock: target.stock === null ? '' : String(target.stock), kind: target.kind, fileUrl: '', active: target.active, isBonus: target.isBonus, bonusCost: target.bonusCost === null ? '' : String(target.bonusCost), bonusEnds: toLocalInput(target.bonusEndsAt), bonusLimit: String(target.bonusLimitPerUser), productType: target.productType, itemPrice: target.itemPriceNaira === null ? '' : String(target.itemPriceNaira), voucherPercent: target.voucherPercent === null ? '' : String(target.voucherPercent), discountMode: target.discountPercent === null ? 'none' : [50, 80, 90].includes(target.discountPercent) ? (String(target.discountPercent) as '50' | '80' | '90') : 'custom', discountCustom: target.discountPercent !== null && ![50, 80, 90].includes(target.discountPercent) ? String(target.discountPercent) : '', discountStart: toLocalInput(target.discountStartsAt), discountEnd: toLocalInput(target.discountEndsAt), perUserLimit: target.perUserLimit === null ? '' : String(target.perUserLimit), categoryId: target.categoryId ?? '', pageX: target.pageX });
       if (target.kind === 'digital') void adminGetRewardFile(target.id).then((url) => setForm((f) => ({ ...f, fileUrl: url }))).catch(() => undefined);
       picture.reset(target.imagePath);
     }
@@ -148,11 +150,17 @@ export function RewardsAdminPage() {
     const perUserLimit = form.perUserLimit.trim() ? Number(form.perUserLimit) : null;
     if (perUserLimit !== null && (!Number.isInteger(perUserLimit) || perUserLimit < 1)) return setFormError('The limit per person must be a whole number, at least 1.');
     const productType: ProductType = form.kind === 'physical' ? 'item' : form.productType === 'item' ? 'ebook' : form.productType;
-    const store = { productType, discountPercent, discountStartsAt: discountStartsAt ? discountStartsAt.toISOString() : null, discountEndsAt: discountEndsAt ? discountEndsAt.toISOString() : null, perUserLimit, categoryId: form.categoryId || null };
+    const isVoucher = form.kind === 'digital' && productType === 'voucher';
+    const itemPriceNaira = isVoucher && form.itemPrice.trim() ? Number(form.itemPrice) : null;
+    const voucherPercent = isVoucher && form.voucherPercent.trim() ? Number(form.voucherPercent) : null;
+    if (isVoucher && (itemPriceNaira === null) !== (voucherPercent === null)) return setFormError('For a voucher, fill in both the item price in naira and the percent off, or leave both empty.');
+    if (itemPriceNaira !== null && (!Number.isInteger(itemPriceNaira) || itemPriceNaira < 1)) return setFormError('The item price must be a whole number of naira.');
+    if (voucherPercent !== null && (!Number.isInteger(voucherPercent) || voucherPercent < 1 || voucherPercent > 99)) return setFormError('The voucher percent must be a whole number from 1 to 99.');
+    const store = { itemPriceNaira, voucherPercent, productType, discountPercent, discountStartsAt: discountStartsAt ? discountStartsAt.toISOString() : null, discountEndsAt: discountEndsAt ? discountEndsAt.toISOString() : null, perUserLimit, categoryId: form.categoryId || null };
     const original = editing && editing !== 'new' ? editing : null;
     const defaultType: ProductType = form.kind === 'physical' ? 'item' : 'ebook';
-    const storeUsed = productType !== defaultType || discountPercent !== null || perUserLimit !== null || store.categoryId !== null;
-    const storeHad = original ? original.discountPercent !== null || original.perUserLimit !== null || original.categoryId !== null || original.productType !== (original.kind === 'physical' ? 'item' : 'ebook') : false;
+    const storeUsed = itemPriceNaira !== null || productType !== defaultType || discountPercent !== null || perUserLimit !== null || store.categoryId !== null;
+    const storeHad = original ? original.itemPriceNaira !== null || original.discountPercent !== null || original.perUserLimit !== null || original.categoryId !== null || original.productType !== (original.kind === 'physical' ? 'item' : 'ebook') : false;
     setFormError(null);
     const id = editing && editing !== 'new' ? editing.id : null;
     const ok = await run(async () => {
@@ -225,7 +233,13 @@ export function RewardsAdminPage() {
           )}
           {!form.isBonus && (
             <>
-              <SelectField label="Discount" value={form.discountMode} onChange={(e) => setForm({ ...form, discountMode: e.target.value as RewardForm['discountMode'] })}>
+              {form.kind === 'digital' && form.productType === 'voucher' && (
+                <>
+                  <TextField label="Real price of the item (naira)" type="number" inputMode="numeric" min={1} value={form.itemPrice} onChange={(e) => setForm({ ...form, itemPrice: e.target.value })} hint="What the vendor normally sells it for. Students see this crossed out." />
+                  <TextField label="Percent the voucher takes off the item" type="number" inputMode="numeric" min={1} max={99} value={form.voucherPercent} onChange={(e) => setForm({ ...form, voucherPercent: e.target.value })} hint="Example: item 10000, 80 percent: students see 10000 crossed out and 2000 to pay the vendor. The points price above is what they spend on the voucher." />
+                </>
+              )}
+              <SelectField label="Sale on the points price (not the item)" value={form.discountMode} onChange={(e) => setForm({ ...form, discountMode: e.target.value as RewardForm['discountMode'] })}>
                 <option value="none">No discount</option>
                 <option value="50">50% off</option>
                 <option value="80">80% off</option>

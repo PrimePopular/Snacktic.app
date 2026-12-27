@@ -46,6 +46,9 @@ export interface Reward {
   categoryId: string | null;
   /** Offered at half price in Page X (needs supabase/044). */
   pageX: boolean;
+  /** Discount voucher: the vendor item's real price in naira and the percent off it the voucher gives (needs supabase/098). */
+  itemPriceNaira: number | null;
+  voucherPercent: number | null;
   /** A voucher from a vendor: bought with points, then the student shows the code to the vendor (needs supabase/075). */
   vendorVoucher?: boolean;
 }

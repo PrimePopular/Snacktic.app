@@ -3,9 +3,12 @@ import { listAllAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
 import { adminListRewards } from '../../features/points';
 import type { Reward } from '../../features/points';
-import { ownerEndRequests, ownerMakeVendor, ownerRemoveVendor, ownerResolveEndRequest, ownerSetAdVendor, ownerSetRewardVendor, ownerVendors } from '../../features/vendors';
-import type { EndRequest, OwnerVendor } from '../../features/vendors';
+import { ownerDeliveryProblems, ownerEndRequests, ownerMakeVendor, ownerRemoveVendor, ownerResolveEndRequest, ownerSetAdVendor, ownerSetRewardVendor, ownerVendors } from '../../features/vendors';
+import type { DeliveryProblem, EndRequest, OwnerVendor } from '../../features/vendors';
 import { Button, Card, Loading, SelectField, TextField } from '../../shared/components';
+import { supabase } from '../../services/database';
+
+interface Pick { username: string; fullName: string; email: string }
 
 const dayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
@@ -18,12 +21,24 @@ export function VendorsAdminPage() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [requests, setRequests] = useState<EndRequest[]>([]);
+  const [problems, setProblems] = useState<DeliveryProblem[]>([]);
+  useEffect(() => { ownerDeliveryProblems().then(setProblems, () => setProblems([])); }, []);
   const [email, setEmail] = useState('');
   const [business, setBusiness] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [days, setDays] = useState('30');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [people, setPeople] = useState<Pick[]>([]);
+  const [find, setFind] = useState('');
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.rpc('admin_list_students').then(({ data }) => {
+      setPeople(((data ?? []) as { username: string; full_name: string | null; email: string }[]).map((r) => ({ username: r.username, fullName: r.full_name ?? '', email: r.email })));
+    });
+  }, []);
+  const needle = find.trim().toLowerCase();
+  const matches = needle.length < 2 ? [] : people.filter((x) => `${x.username} ${x.fullName} ${x.email}`.toLowerCase().includes(needle)).slice(0, 6);
 
   const load = useCallback(async () => {
     try {
@@ -72,8 +87,21 @@ export function VendorsAdminPage() {
         </Card>
       )}
 
+      {problems.length > 0 && (
+        <Card>
+          <h2>Students who say they did not get their item</h2>
+          {problems.map((p) => (
+            <p key={p.code} className="text-small"><strong>{p.username}</strong> · {p.reward} · {p.business}{p.whatsapp ? ` (${p.whatsapp})` : ''} · code {p.code} · reported {dayFmt.format(new Date(p.problemAt))}</p>
+          ))}
+        </Card>
+      )}
+
       <Card>
         <h2>Add a vendor</h2>
+        <TextField label="Find a student (nickname, name or email)" value={find} onChange={(e) => setFind(e.target.value)} autoComplete="off" />
+        {matches.map((x) => (
+          <button key={x.email} type="button" className="pf-btn" onClick={() => { setEmail(x.email); setFind(''); }}>{x.username}{x.fullName ? ` · ${x.fullName}` : ''} · {x.email}</button>
+        ))}
         <TextField label="Their account email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
         <TextField label="Business name" value={business} onChange={(e) => setBusiness(e.target.value)} />
         <TextField label="Business WhatsApp (students message this number)" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/authentication';
-import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, redeemVoucher, requestEndReward, getVendorRewards } from '../features/vendors';
-import type { CheckedVoucher, MyVendor, VendorAd, VendorDay, VendorReward } from '../features/vendors';
+import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, getDeliverySummary, markDelivered, redeemVoucher, requestEndReward, getVendorRewards } from '../features/vendors';
+import type { CheckedVoucher, DeliverySummary, MyVendor, VendorAd, VendorDay, VendorReward } from '../features/vendors';
 import { Button, Card, EmptyState, Loading, TextField } from '../shared/components';
 import './vendor.css';
 
@@ -17,8 +17,8 @@ function Terms({ onAccept }: { onAccept: () => void }) {
       <ul>
         <li>Snacktic lists your reward in its store and students buy it with Crumb Points. Students then pay you directly, at the discount we agreed. Snacktic never handles the money.</li>
         <li>You honour every real voucher that has not been used, and you check each code on this screen.</li>
-        <li>Your reward stays in the store for the agreed time (usually 30 days). If you must stop earlier, you ask with a reason and the Snacktic team decides.</li>
-        <li>In return, Snacktic runs your ad for the agreed time.</li>
+        <li>In return for your reward, Snacktic runs your ad for the agreed time (usually 30 days).</li>
+        <li>If your item is sold, or is about to be, before students have bought it through Snacktic, tell the Snacktic team beforehand. We can then swap it for another item or take it out of the store.</li>
         <li>If you refuse an agreed discount or do not deliver, you can be removed from the program.</li>
       </ul>
       <Button disabled={busy} onClick={() => { setBusy(true); onAccept(); }}>I agree</Button>
@@ -41,26 +41,33 @@ function VoucherDesk({ onChanged }: { onChanged: () => void }) {
     setBusy(true);
     try { await redeemVoucher(found.code); setFound(await checkVoucher(found.code)); setMessage('Marked as used.'); onChanged(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not mark it used.'); } finally { setBusy(false); }
   }
+  async function deliver() {
+    if (!found) return;
+    setBusy(true);
+    try { await markDelivered(found.code); setFound(await checkVoucher(found.code)); setMessage('Marked as delivered.'); onChanged(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not mark it delivered.'); } finally { setBusy(false); }
+  }
   return (
     <Card className="vendor__desk">
       <h2>Check a voucher</h2>
-      <p className="text-secondary text-small">A student shows you a code like SNK-ABC234. Look it up, give the discount, then mark it used.</p>
+      <p className="text-secondary text-small">A student shows you a code like SNK-ABC234. Look it up, then mark it used. When you have handed over the item, mark it delivered. The student is then asked to confirm.</p>
       <TextField label="Voucher code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" />
       <Button disabled={busy || code.trim().length < 4} onClick={() => void look()}>Check</Button>
       {message && <p role="status" className="text-secondary">{message}</p>}
       {found && (
         <div className={`vendor__found vendor__found--${found.status}`}>
-          <strong>{found.status === 'valid' ? 'Valid voucher' : found.status === 'used' ? 'Already used' : 'Expired'}</strong>
+          <strong>{found.status === 'valid' ? 'Valid voucher' : found.status === 'used' ? 'Used, not delivered yet' : found.status === 'delivered' ? 'Delivered' : 'Expired'}</strong>
           <span>{found.title}</span>
           <span className="text-secondary text-small">For {found.username}</span>
           {found.status === 'valid' && <Button disabled={busy} onClick={() => void use()}>Mark as used</Button>}
+          {found.status === 'used' && <Button disabled={busy} onClick={() => void deliver()}>Mark as delivered</Button>}
+          {found.status === 'delivered' && <span className="text-secondary text-small">Delivered. The student will confirm that they got it.</span>}
         </div>
       )}
     </Card>
   );
 }
 
-function MyRewards({ rewards, onChanged }: { rewards: VendorReward[]; onChanged: () => void }) {
+function MyRewards({ rewards, summary, onChanged }: { rewards: VendorReward[]; summary: DeliverySummary[]; onChanged: () => void }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -86,6 +93,7 @@ function MyRewards({ rewards, onChanged }: { rewards: VendorReward[]; onChanged:
               {r.bought} bought · {r.used} used{r.stock !== null ? ` · ${r.stock} left` : ''}{r.active ? '' : ' · ended'}
               {r.active && r.liveUntil ? ` · stays up until ${dayFmt.format(new Date(r.liveUntil))}` : ''}
             </span>
+            {(() => { const d = summary.find((x) => x.rewardId === r.rewardId); return d && (d.waiting + d.delivered + d.confirmed + d.problems > 0) ? <span className="text-small">{d.waiting > 0 ? `${d.waiting} waiting to be handed over · ` : ''}{d.delivered} delivered · {d.confirmed} confirmed by students{d.problems > 0 ? ` · ${d.problems} reported as not received` : ''}</span> : null; })()}
             {r.active && !r.endRequested && asking !== r.rewardId && <Button variant="secondary" onClick={() => setAsking(r.rewardId)}>Ask to end this reward</Button>}
             {r.endRequested && <span className="text-secondary text-small">You asked to end this. Waiting for the Snacktic team.</span>}
             {asking === r.rewardId && (
@@ -139,7 +147,8 @@ export function VendorApp() {
   const [days, setDays] = useState(30);
   const [ads, setAds] = useState<VendorAd[] | null>(null);
   const [rewards, setRewards] = useState<VendorReward[]>([]);
-  const loadRewards = () => { getVendorRewards().then(setRewards, () => setRewards([])); };
+  const [summary, setSummary] = useState<DeliverySummary[]>([]);
+  const loadRewards = () => { getVendorRewards().then(setRewards, () => setRewards([])); getDeliverySummary().then(setSummary, () => setSummary([])); };
   useEffect(() => { if (vendor?.termsAccepted) loadRewards(); }, [vendor?.termsAccepted]);
 
   useEffect(() => { getMyVendor().then(setVendor, () => setVendor(null)); }, []);
@@ -167,7 +176,7 @@ export function VendorApp() {
         {vendor?.termsAccepted && (
           <>
             <VoucherDesk onChanged={loadRewards} />
-            <MyRewards rewards={rewards} onChanged={loadRewards} />
+            <MyRewards rewards={rewards} summary={summary} onChanged={loadRewards} />
             <h1>My ads</h1>
             <p className="text-secondary">How your ads are doing on Snacktic, updated live.</p>
             <div className="vendor__ranges" role="group" aria-label="Time range">

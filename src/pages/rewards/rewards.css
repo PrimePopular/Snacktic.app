@@ -106,3 +106,6 @@
 .goal-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--color-pistachio, #b8c99a); transition: width 0.8s cubic-bezier(0.2, 0.9, 0.3, 1); animation: goal-grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 @keyframes goal-grow { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .goal-bar > i { animation: none; transition: none; } }
+.voucher-deal { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgb(255 140 0 / .12); }
+.voucher-deal p { margin: 0; }
+.voucher-deal__item { margin: 2px 0 0; }

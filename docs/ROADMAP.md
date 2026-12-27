@@ -954,3 +954,13 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 
 ## Update 162 (banner pictures)
 - Each banner has a still picture (`public/banners/<slug>.jpg`, 18-56 KB). The shop shows only pictures (nothing heavy plays); tap a card to watch it move full size. Profile banners show the picture first, the animation plays over it.
+
+## Update 163 (banners in Digital, voucher prices, vendor wording)
+- Banner stills are the finished look. Banners moved into Rewards > Digital as a sliding row (swiping it no longer switches tabs). Profile and name now sit in front of the banner; banner height capped at 200px on wide screens.
+- SQL 098: `item_price_naira`, `voucher_percent` on rewards. Discount vouchers show the item's real price crossed out, the price to pay the vendor, and "you are buying a voucher". Admin reward form has both fields for Discount voucher type; the old "Discount" is now called "Sale on the points price".
+- Vendor terms: the 30-day line is about the ad only; added "tell the team before the item is sold".
+- Admin > Vendors: find a student by nickname, name or email and tap to fill the email.
+
+## Update 164 (delivery confirmation)
+- SQL 099: vouchers get delivered / confirmed / not-received steps. Vendor: Check, Mark as used, Mark as delivered. Student: "Did you get your item?" Yes / No in My vouchers (a note at the top of My vouchers asks until answered). "No" goes to Admin > Vendors (owner). Vendors see per-reward counts: waiting, delivered, confirmed, reported.
+- NOT done: a timed reminder days later (no push yet; the My vouchers note is the reminder), vendor screen redesign, popular posts for vendors.

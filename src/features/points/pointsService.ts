@@ -118,6 +118,8 @@ interface RewardRow {
   per_user_limit?: number | null;
   category_id?: string | null;
   page_x?: boolean;
+  item_price_naira?: number | null;
+  voucher_percent?: number | null;
 }
 
 const BASE_COLUMNS = 'id, name, description, cost_points, active, image_path, stock, kind, created_at';
@@ -125,6 +127,7 @@ const BONUS_COLUMNS = `${BASE_COLUMNS}, is_bonus, bonus_cost, bonus_ends_at, bon
 const STORE_COLUMNS = `${BONUS_COLUMNS}, product_type, discount_percent, discount_starts_at, discount_ends_at, per_user_limit, category_id`;
 /** Everything, including the Page X flag (needs supabase/044). Falls back step by step so the app works before each update is run. */
 const FULL_COLUMNS = `${STORE_COLUMNS}, page_x`;
+const VOUCHER_COLUMNS = `${FULL_COLUMNS}, item_price_naira, voucher_percent`;
 
 const rewardFromRow = (r: RewardRow): Reward => ({
   id: r.id,
@@ -148,6 +151,8 @@ const rewardFromRow = (r: RewardRow): Reward => ({
   perUserLimit: r.per_user_limit ?? null,
   categoryId: r.category_id ?? null,
   pageX: r.page_x === true,
+  itemPriceNaira: r.item_price_naira ?? null,
+  voucherPercent: r.voucher_percent ?? null,
 });
 
 /**
@@ -156,7 +161,8 @@ const rewardFromRow = (r: RewardRow): Reward => ({
  */
 export async function listRewards(): Promise<Reward[]> {
   const run = (columns: string) => client().from('rewards').select(columns).eq('active', true).order('cost_points', { ascending: true });
-  let { data, error } = await run(FULL_COLUMNS);
+  let { data, error } = await run(VOUCHER_COLUMNS);
+  if (error) ({ data, error } = await run(FULL_COLUMNS));
   if (error) ({ data, error } = await run(STORE_COLUMNS));
   if (error) ({ data, error } = await run(BONUS_COLUMNS));
   if (error) ({ data, error } = await run(BASE_COLUMNS));
@@ -207,7 +213,8 @@ export async function listMyRedemptions(): Promise<Redemption[]> {
 
 export async function adminListRewards(): Promise<Reward[]> {
   const run = (columns: string) => client().from('rewards').select(columns).order('cost_points', { ascending: true });
-  let { data, error } = await run(FULL_COLUMNS);
+  let { data, error } = await run(VOUCHER_COLUMNS);
+  if (error) ({ data, error } = await run(FULL_COLUMNS));
   if (error) ({ data, error } = await run(STORE_COLUMNS));
   if (error) ({ data, error } = await run(BONUS_COLUMNS));
   if (error) ({ data, error } = await run(BASE_COLUMNS));
@@ -233,7 +240,7 @@ export async function adminSaveReward(
     /** Store settings. Leave out to keep them as they are. Only sent when given, so saving works before supabase/034 is run. */
     /** Page X: only sent when given, so saving works before supabase/044 is run. */
     pageX?: boolean;
-    store?: { productType: Reward['productType']; discountPercent: number | null; discountStartsAt: string | null; discountEndsAt: string | null; perUserLimit: number | null; categoryId: string | null };
+    store?: { itemPriceNaira?: number | null; voucherPercent?: number | null; productType: Reward['productType']; discountPercent: number | null; discountStartsAt: string | null; discountEndsAt: string | null; perUserLimit: number | null; categoryId: string | null };
   },
 ): Promise<void> {
   const row = {
@@ -244,7 +251,7 @@ export async function adminSaveReward(
     image_path: input.imagePath,
     stock: input.stock,
     ...(input.kind ? { kind: input.kind } : {}),
-    ...(input.store ? { product_type: input.store.productType, discount_percent: input.store.discountPercent, discount_starts_at: input.store.discountStartsAt, discount_ends_at: input.store.discountEndsAt, per_user_limit: input.store.perUserLimit, category_id: input.store.categoryId } : {}),
+    ...(input.store ? { ...(input.store.itemPriceNaira !== undefined ? { item_price_naira: input.store.itemPriceNaira, voucher_percent: input.store.voucherPercent ?? null } : {}), product_type: input.store.productType, discount_percent: input.store.discountPercent, discount_starts_at: input.store.discountStartsAt, discount_ends_at: input.store.discountEndsAt, per_user_limit: input.store.perUserLimit, category_id: input.store.categoryId } : {}),
     ...(input.pageX !== undefined ? { page_x: input.pageX } : {}),
     ...(input.bonus ? { is_bonus: input.bonus.isBonus, bonus_cost: input.bonus.bonusCost, bonus_ends_at: input.bonus.bonusEndsAt, bonus_limit_per_user: input.bonus.bonusLimitPerUser } : {}),
   };

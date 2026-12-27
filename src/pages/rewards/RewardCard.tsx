@@ -1,3 +1,4 @@
+import { naira, voucherDeal } from '../../features/bonus/voucher';
 import { isDiscountLive, isEarlyOnly, isOfferLive, priceOf } from '../../features/bonus';
 import { CardArt } from '../../features/feed';
 import { productTypeLabels } from '../../features/points';
@@ -54,6 +55,7 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
   const bonus = reward.isBonus && isOfferLive(reward);
   const price = priceOf(reward);
   const discount = isDiscountLive(reward) ? reward.discountPercent : null;
+  const deal = voucherDeal(reward);
 
   const { label, disabled } = rewardAction(reward, balance, eligible, claimed);
 
@@ -80,6 +82,7 @@ export function RewardCard({ reward, balance, ownedUrl, suspended, eligible, cla
       </div>
       <div className="reward-card__body">
         <h3>{reward.name}</h3>
+        {deal && <p className="voucher-deal__item text-small"><span className="reward-card__was">{naira(deal.was)}</span> <strong>{naira(deal.pay)}</strong> · {deal.percent}% off</p>}
         {goal !== null && <GoalBar fraction={goal} />}
         {reward.stock !== null && reward.stock > 0 && reward.stock <= 5 && <p className="text-small reward-card__low">Only {reward.stock} left</p>}
         {ownedUrl ? (

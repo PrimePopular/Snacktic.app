@@ -266,7 +266,6 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       </section>
 
       <FpBadge />
-      {profile && <BannerShop userId={profile.id} />}
       <MyVouchers refreshKey={voucherKey} />
       {liveChallenge && (
         <div className="fps-entry">
@@ -295,6 +294,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       </div>
 
       <div key={tab} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="market-swipe swap-in">
+        {tab === 'digital' && profile && <BannerShop userId={profile.id} />}
         {state.kind === 'ready' && <CategoryChips categories={categories} rewards={state.rewards.filter((r) => r.kind === tab)} selected={categoryId} onSelect={setCategoryId} />}
       {items.length === 0 ? (
           <EmptyState title={tab === 'digital' ? 'No digital rewards yet' : 'No items yet'}>New things are added by the Snacktic team. Check back soon.</EmptyState>

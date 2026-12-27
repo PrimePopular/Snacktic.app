@@ -42,9 +42,9 @@ export function BannerShop({ userId }: { userId: string }) {
   if (list === null) return <Loading />;
   if (list.length === 0) return null;
   return (
-    <section className="bn-shop" aria-label="Banners">
+    <section className="bn-shop" aria-label="Banners" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}>
       <h2>Banners</h2>
-      <p className="text-secondary">Moving pictures for the top of your profile. You keep them for good.</p>
+      <p className="text-secondary">Moving pictures for the top of your profile. Tap one to watch it move.</p>
       <div className="bn-grid">
         {list.map((b) => {
           const info = bannerInfo(b.slug);

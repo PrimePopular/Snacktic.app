@@ -21,7 +21,7 @@ insert into public.detective_pages (slug, label) values
  ('gallery', 'Game gallery'), ('duo', 'Play Together'), ('find-a-friend', 'Find a Friend'), ('support', 'Support'), ('fp-store', 'Friend Points store'),
  ('rewards', 'Rewards'), ('profile', 'Profile: About'), ('profile-posts', 'Profile: Posts'), ('profile-games', 'Profile: Games'),
  ('profile-badges', 'Profile: Badges'), ('profile-settings', 'Profile: Settings'), ('terms', 'Terms'), ('privacy', 'Privacy'), ('fair-play', 'Fair play'),
- ('anonymous', 'Anonymous nights'), ('saved', 'Saved events'), ('my-events', 'Add your event'), ('about', 'About Snacktic')
+ ('anonymous', 'Anonymous nights'), ('page-x', 'Page X'), ('saved', 'Saved events'), ('my-events', 'Add your event'), ('about', 'About Snacktic')
 on conflict (slug) do nothing;
 
 -- Called after a page has been open for a couple of seconds. True = the Detective badge was just earned.

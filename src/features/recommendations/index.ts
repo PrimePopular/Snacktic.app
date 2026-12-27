@@ -6,3 +6,5 @@ export type { SavedKind } from './saved';
 export { getTopicAffinities, recordTopic } from './topics';
 export { readHomeMix, readPicked, writeHomeMix, writePicked } from './homeMix';
 export type { HomeMix } from './homeMix';
+export { InterestAsk } from './InterestAsk';
+export { TOPIC_CHOICES, myInterestState, setMyInterests } from './topicPicks';

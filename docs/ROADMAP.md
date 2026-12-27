@@ -923,3 +923,7 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Share badge as a picture card (no how-to-earn text, no date).
 - SQL 093: Feed learns interests. Hidden topic tags per post (word list in `topic_words`), per-person interest scores that fade (14-day half-life) fed by likes, reposts, saves, replies and own posts. Inside each Feed page, posts matching your interests move up; freshness, popularity and a little luck mix in. feed_resurface leans towards interests. PostList now continues from the OLDEST post shown.
 - Events already use category interests (rankForHome); word topics for events can follow.
+
+## Update 156 (Page X in Detective, "What are you into?")
+- SQL 092 now also lists Page X (27 pages). If 092 was already run: `insert into public.detective_pages (slug, label) values ('page-x', 'Page X') on conflict do nothing;` (nobody holds the badge yet, so nothing is lost).
+- SQL 094: first-time "What are you into?" sheet (14 topics) and the same picks in Profile > Settings > Your feed. A pick is a steady boost of 4 points on top of what likes teach the Feed.

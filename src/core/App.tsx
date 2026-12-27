@@ -8,6 +8,7 @@ import { SignupStrip } from '../features/authentication';
 import { AnnouncementStrip } from '../features/announcements';
 import { ToastHost } from '../shared/toast';
 import { BadgeMoment, PageTracker } from '../features/badges';
+import { InterestAsk } from '../features/recommendations';
 import { BadgeOffer } from '../features/badges';
 import { BehaviourTracker } from '../features/behaviour';
 import { Onboarding, TourClaimer } from '../features/onboarding';
@@ -206,6 +207,7 @@ export default function App() {
         <ToastHost />
         <BadgeMoment />
       <PageTracker />
+      <InterestAsk />
         <Suspense fallback={<Loading label="Loading" />}>
           <Router routes={routes} notFound={notFound} />
         </Suspense>

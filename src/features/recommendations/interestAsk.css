@@ -1,0 +1,8 @@
+.ia { display: grid; gap: var(--space-3); }
+.ia h2 { margin: 0; }
+.ia__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ia__chip { padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--color-cream-line); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s cubic-bezier(.3, 1.4, .5, 1), background .15s; -webkit-tap-highlight-color: transparent; }
+.ia__chip:active { transform: scale(.93); }
+.ia__chip[aria-pressed='true'] { background: var(--color-orange); border-color: var(--color-orange); color: #35231f; }
+.ia__chip:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ia__chip { transition: none; } }

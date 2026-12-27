@@ -8,6 +8,7 @@ import { notifyPointsChanged } from '../points/pointsService';
 import { pictureUrl } from '../../services/pictures';
 import { Button, HoldButton, SelectField } from '../../shared/components';
 import { PxIcon } from './PxIcon';
+import { usePageVisit } from '../badges';
 import { Celebrate } from '../../shared/components';
 import { buyFromMarket, getMarket, ownerPreview, pageXAppear, trackPageX } from './pageXService';
 import type { MarketItem } from './pageXService';
@@ -40,6 +41,7 @@ export function PageXLauncher() {
   const [stage, setStage] = useState<'intro' | 'main'>('intro');
   const [leaving, setLeaving] = useState(false);
   const introTimer = useRef<number | undefined>(undefined);
+  usePageVisit(open && !preview ? 'page-x' : null);
 
   // Login for the day, then time on the platform (a beat every 5 minutes while the app is on screen).
   useEffect(() => {

@@ -4,6 +4,8 @@ import { Link } from '../../core/router';
 import { listMyBadges, Medal } from '../gallery';
 import type { Badge } from '../gallery';
 import { Button, Modal, TextField } from '../../shared/components';
+import { shareBadge } from './badgeShareCard';
+import { DetectiveList } from './DetectiveList';
 import { EARNED_INFO, myBadgeHides, myEarnedBadges, setBadgeHidden } from './earnedService';
 import type { EarnedBadge, EarnedSlug, PublicBadge } from './earnedService';
 import {
@@ -176,6 +178,7 @@ export function SpecialBadges() {
                 <button type="button" className="link-button" onClick={() => { setPassing(true); setMessage(null); }}>Pass this badge on</button>
               )
             ) : null}
+            {shown.grantsRole ? null : <Button onClick={() => void shareBadge(shown.name, shown.emoji, shown.color)}>Share badge</Button>}
             {shown.grantsRole ? null : hideBtn('special', shown.slug)}
             {message && <p className={message.ok ? 'form-notice' : 'form-error'} role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
             <Button variant="secondary" onClick={close}>Close</Button>
@@ -194,6 +197,7 @@ export function SpecialBadges() {
             <p className="text-small text-secondary">Badge code</p>
             <p className="badge-card__code">{galleryOpen.code}</p>
             <p className="text-small text-secondary">{new Date(galleryOpen.earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <Button onClick={() => void shareBadge(galleryOpen.name, galleryOpen.emoji, galleryOpen.color)}>Share badge</Button>
             {hideBtn('gallery', galleryOpen.gameId)}
             <Button variant="secondary" onClick={() => setGalleryOpen(null)}>Close</Button>
           </div>
@@ -207,6 +211,7 @@ export function SpecialBadges() {
             <h2 id={earnedId}>{EARNED_INFO[earnedOpen].name}</h2>
             <p className="text-secondary">{EARNED_INFO[earnedOpen].about}</p>
             <p className="text-small text-secondary">Earned {new Date(earned.find((b) => b.slug === earnedOpen)?.earnedAt ?? Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <Button onClick={() => void shareBadge(EARNED_INFO[earnedOpen].name, EARNED_INFO[earnedOpen].emoji, EARNED_INFO[earnedOpen].color)}>Share badge</Button>
             {hideBtn('earned', earnedOpen)}
             <Button variant="secondary" onClick={() => setEarnedOpen(null)}>Close</Button>
           </div>
@@ -221,6 +226,7 @@ export function SpecialBadges() {
           <Button variant="secondary" onClick={() => setHowOpen(false)}>Close</Button>
         </div>
       </Modal>
+      <DetectiveList held={earned.some((b) => b.slug === 'detective')} />
     </section>
   );
 }

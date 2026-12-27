@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useId, useState } from 'react';
+import { discoverSlug, usePageVisit } from '../../features/badges';
 import { levelLabels, listLiveAnnouncements } from '../../features/announcements';
 import { listNews, NewsCard } from '../../features/news';
 import type { NewsItem } from '../../features/news';
@@ -171,6 +172,7 @@ function FilterButton({ categories, usedIds, hasSaved, value, onChange, dateValu
  */
 export default function DiscoverPage() {
   const [section, setSection] = useState<Section>('events');
+  usePageVisit(discoverSlug(section));
   const [searchOpen, setSearchOpen] = useState(false);
   const [events, setEvents] = useState<LoadState<{ items: EventItem[]; categories: EventCategory[] }>>({ kind: 'loading' });
   const [places, setPlaces] = useState<LoadState<{ items: Place[]; categories: EventCategory[] }>>({ kind: 'loading' });

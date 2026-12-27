@@ -8,6 +8,9 @@ import type { SpreadPost } from './spreadService';
 import './spread.css';
 
 /** Any list of posts: the timeline, one person's page, Snacktic's page. A post counts as seen after a second on screen. */
+/** The feed is ranked by interest inside each page, so the next page starts after the OLDEST post shown, not the last one. */
+const oldest = (list: SpreadPost[]): string => list.reduce((a, p) => (new Date(p.createdAt) < new Date(a) ? p.createdAt : a), list[0].createdAt);
+
 export function PostList({ load, actions, extras = [], empty, refreshKey = 0, resurface, every = 4 }: {
   load: (before?: string) => Promise<SpreadPost[]>; actions: PostActions; extras?: ReactNode[]; empty: { title: string; text: string }; refreshKey?: number;
   resurface?: () => Promise<SpreadPost[]>; every?: number;
@@ -25,7 +28,7 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0, re
   const reload = useCallback(async () => {
     try {
       const first = await load();
-      cursor.current = first.length ? first[first.length - 1].createdAt : undefined;
+      cursor.current = first.length ? oldest(first) : undefined;
       let shown = first;
       if (resurface) {
         // fetched once per visit so a refresh after a give keeps the same order
@@ -72,7 +75,7 @@ export function PostList({ load, actions, extras = [], empty, refreshKey = 0, re
     setBusy(true);
     try {
       const next = await load(cursor.current);
-      if (next.length) cursor.current = next[next.length - 1].createdAt;
+      if (next.length) cursor.current = oldest(next);
       setPosts((cur) => (cur ? [...cur, ...next.filter((n) => !cur.some((p) => p.id === n.id))] : cur));
       setMore(next.length >= SPREAD_PAGE);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load more.'); setMore(false); }

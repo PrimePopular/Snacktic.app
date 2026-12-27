@@ -917,3 +917,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Event Creator: 100 approved events sends a request; an admin approves it (admins/owner cannot earn it). Admin-only panel in Profile > Badges shows requests and how each badge is earned.
 - Directions button now sits inside the place card.
 - Later: customise your feed, notifications and newsletter. Detective badge (shows names of all badges, never how) - qualification undecided.
+
+## Update 155 (Detective, share badge, Feed learns interests)
+- SQL 092: Detective badge. Open every page (each for 2.5 s) to earn it; admin pages never count. Holders see every badge name (never how). A new page added with `owner_add_detective_page` removes the badge from everyone until they find it ("A new page appeared" message once).
+- Share badge as a picture card (no how-to-earn text, no date).
+- SQL 093: Feed learns interests. Hidden topic tags per post (word list in `topic_words`), per-person interest scores that fade (14-day half-life) fed by likes, reposts, saves, replies and own posts. Inside each Feed page, posts matching your interests move up; freshness, popularity and a little luck mix in. feed_resurface leans towards interests. PostList now continues from the OLDEST post shown.
+- Events already use category interests (rankForHome); word topics for events can follow.

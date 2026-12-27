@@ -1,12 +1,13 @@
 /** Badges people earn by doing things. Night Crawler also unlocks dark mode. */
 import { supabase } from '../../services/database';
 
-export type EarnedSlug = 'night-crawler' | 'amebo' | 'event-creator';
+export type EarnedSlug = 'night-crawler' | 'amebo' | 'event-creator' | 'detective';
 export interface EarnedBadge { slug: EarnedSlug; earnedAt: string; hidden: boolean }
 
 export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; color: string; about: string; how: string; moment: string }> = {
   'night-crawler': { name: 'Night Crawler', emoji: '🌙', color: '#4b3fa8', about: 'For people who show up after dark. It also opens dark mode.', how: 'Open Snacktic between 9pm and midnight.', moment: 'You showed up after dark. Dark mode is now unlocked for you. Find it in Profile, Settings, Look and sound.' },
   amebo: { name: 'Amebo', emoji: '🤫', color: '#c0507a', about: 'For people who read everything.', how: 'Read every post of an Anonymous night.', moment: 'You read everything. Nothing gets past you. Shhh.' },
+  detective: { name: 'Detective', emoji: '🕵️', color: '#2f6f8f', about: 'For people who leave no corner unchecked. Detectives can see every badge there is.', how: 'Open every page of Snacktic, secret ones too (admin pages do not count). Staying a couple of seconds on each. A new page makes everyone lose it until they find it.', moment: 'You found every corner of Snacktic. Now you can see every badge there is.' },
   'event-creator': { name: 'Event Creator', emoji: '🎟️', color: '#d08a1e', about: 'For people who keep the campus busy with events.', how: 'Get 100 events approved, then the team says yes.', moment: 'A hundred events and counting. You make things happen on campus.' },
 };
 
@@ -65,3 +66,9 @@ export async function decideEventCreator(userId: string, ok: boolean): Promise<v
   const { error } = await supabase.rpc('admin_decide_event_creator', { p_user: userId, p_ok: ok });
   if (error) throw new Error(error.message);
 }
+
+export interface DetectiveStatus { found: number; total: number; held: boolean; newPage: boolean; slugs: string[] }
+export const detectiveStatus = (): Promise<DetectiveStatus | null> => rpc<DetectiveStatus>('detective_status');
+export async function detectiveVisit(slug: string): Promise<boolean> { const got = await rpc<boolean>('detective_visit', { p_slug: slug }); if (got) announce('detective'); return !!got; }
+export interface ListedBadge { kind: 'special'; ref: string; name: string; emoji: string; color: string; have: boolean }
+export const detectiveBadgeList = async (): Promise<ListedBadge[]> => (await rpc<ListedBadge[]>('detective_badge_list')) ?? [];

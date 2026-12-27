@@ -49,3 +49,7 @@
 .earned__text { flex: 1; display: grid; }
 .earned__text small { color: var(--text-secondary); }
 .sp-prof__badges { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.detlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; font-size: var(--text-xs); }
+.detlist li { display: grid; gap: 4px; justify-items: center; opacity: .55; filter: saturate(.5); }
+.detlist li.detlist__have { opacity: 1; filter: none; }
+.badge-share { margin-top: 4px; }

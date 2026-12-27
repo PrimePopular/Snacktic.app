@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { profileSlug, usePageVisit } from '../../features/badges';
 import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { isAdminRole, useAuth } from '../../features/authentication';
@@ -69,6 +70,7 @@ export function AccountProfile() {
   const [saving, setSaving] = useState(false);
   const [panel, setPanel] = useState<'send' | 'edit' | null>(null);
   const [tab, setTab] = useState<'overview' | 'posts' | 'games' | 'badges' | 'settings'>('overview');
+  usePageVisit(profileSlug(tab));
   const profile = auth.profile;
   const look = useMyLook(profile?.id);
 

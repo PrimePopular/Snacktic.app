@@ -1,0 +1,27 @@
+.bn-art { position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; background: #000; display: grid; place-items: center; }
+.bn-art__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; display: block; }
+.bn-art__name { color: #fff; font-family: var(--font-heading); font-weight: 800; opacity: .85; }
+.bn-art[data-still] { background: linear-gradient(135deg, #1b1330, #3a1d4a); }
+.bn-strip { position: relative; height: auto !important; aspect-ratio: 3 / 1; overflow: hidden; }
+.bn-tap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: zoom-in; }
+.bn-view { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .9); }
+.bn-view__box { width: min(96vw, 960px); aspect-ratio: 3 / 1; border-radius: 14px; overflow: hidden; }
+.bn-view__x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .16); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.bn-shop { display: grid; gap: 10px; margin: 18px 0; }
+.bn-shop h2 { margin: 0; }
+.bn-shop p { margin: 0; }
+.bn-grid { display: grid; gap: 14px; }
+@media (min-width: 640px) { .bn-grid { grid-template-columns: 1fr 1fr; } }
+.bn-card { display: grid; gap: 10px; padding: 10px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle, rgb(0 0 0 / .1)); }
+.bn-card__pic { position: relative; border-radius: 10px; overflow: hidden; }
+.bn-card__play { position: absolute; inset: auto 8px 8px auto; padding: 6px 12px; border: 0; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font-weight: 700; font-size: .8rem; cursor: pointer; }
+.bn-card__row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.bn-card__row strong { display: block; }
+.bn-card__meta { display: grid; justify-items: end; font-size: .8rem; }
+.bn-rare { display: inline-block; margin-top: 2px; padding: 1px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; text-transform: capitalize; background: #8884; }
+.bn-rare--rare { background: #2f7de144; }
+.bn-rare--epic { background: #8a3fe144; }
+.bn-rare--legendary { background: #e0a21f55; }
+.bn-adm { display: grid; gap: 14px; }
+.bn-adm__row { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle, rgb(0 0 0 / .1)); }
+.bn-adm__grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

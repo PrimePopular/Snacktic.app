@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ice flower</title>
+<meta name="claude:search" content="A looping animation: a crystal hits a frozen lake, opens into an ice flower, wakes a field of flowers and northern lights, then gathers back into the crystal.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{width:min(100%,1500px);aspect-ratio:3/1}#m{position:fixed;bottom:8px;color:#fff;font:13px system-ui}</style></head><body>
+<canvas id="c" role="img" aria-label="An ice flower opening on a frozen lake under northern lights"></canvas><div id="m"></div>
+<script>
+onerror=e=>{document.getElementById('m').textContent='Could not start: '+e};
+const cv=document.getElementById('c'),gl=cv.getContext('webgl'),{sin,cos,PI,min,max,exp,hypot}=Math;
+let seed=21;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rn=(a,b)=>a+R()*(b-a);
+const T_END=982/60,BEAT=T_END/18,BEATS=[0,2,4].map(k=>.36+(4+k)*BEAT),TAN=.37,SHY=.04;
+const clamp=x=>max(0,min(1,x)),ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)};
+const interp=(s,X,Y)=>{let i=1;while(i<X.length-1&&s>X[i])i++;return Y[i-1]+(Y[i]-Y[i-1])*clamp((s-X[i-1])/(X[i]-X[i-1]))};
+function curve(t,...kv){const n=kv.length;if(t<=kv[0][0])return kv[0][1];if(t>=kv[n-1][0])return kv[n-1][1];
+ const d=i=>(kv[i+1][1]-kv[i][1])/(kv[i+1][0]-kv[i][0]),m=i=>i<1||i>n-2||d(i-1)*d(i)<=0?0:2*d(i-1)*d(i)/(d(i-1)+d(i));
+ let i=0;while(t>=kv[i+1][0])i++;const h=kv[i+1][0]-kv[i][0],s=(t-kv[i][0])/h,u=m(i)*h,v=m(i+1)*h,e=kv[i+1][1]-kv[i][1],r=u+v-2*e;return kv[i][1]+s*(u+s*(e-u-r+s*r))}
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=hypot(...a)||1;return a.map(x=>x/l)};
+// ---- mesh: pos3, normal3, s, u, born, free, hot
+const mesh=[],parts=[],grains=[],frost=[];
+function crystalPoint(){const a=R()*6|0,f=a*PI/3+.35,g=f+PI/3,y=rn(-.6,.6),r=y>.25?.2*(.6-y)/.35:y<-.25?.2*(y+.6)/.35:.2,k=R();return[(cos(f)*(1-k)+cos(g)*k)*r,y+.6,(sin(f)*(1-k)+sin(g)*k)*r]}
+function addPart(P,born,free,hot){const first=mesh.length/11,c=[0,0,0];let n=0;
+ for(let i=0;i<P.length-1;i++)for(let j=0;j<P[0].length-1;j++){const q=[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]],N=norm(cross(sub(q[2].p,q[0].p),sub(q[3].p,q[1].p)));
+  for(const k of[0,1,2,0,2,3]){const v=q[k];mesh.push(...v.p,...N,v.s,v.u,born,free,hot);v.p.forEach((x,a)=>c[a]+=x);n++}
+  for(let g=0;g<(hot?5:90);g++){const a=R(),b=R(),at=k=>(q[0].p[k]*(1-a)+q[1].p[k]*a)*(1-b)+(q[3].p[k]*(1-a)+q[2].p[k]*a)*b;
+   grains.push(at(0),at(1),at(2),q[0].s*(1-a)+q[1].s*a,born,free,...crystalPoint(),R())}}
+ parts.push({first,count:n,c:c.map(x=>x/n)})}
+[[6,1,.27,30,9,14,0,.07],[6,.84,.27,52,33,44,.594,.05],[5,.56,.25,75,57,126,1.09,.045]].forEach(([n,size,wide,t0,t1,off,born,base],ring)=>{
+ for(let k=0;k<n;k++){const yaw=(off+k*360/n+rn(-3,3))*PI/180,len=size*rn(.94,1.06),F=[cos(yaw),0,sin(yaw)],S=[-F[2],0,F[0]],P=[];
+  for(const s of[0,.08,.16,.27,.37,.46,.56,.64,.73,.8,.88,.94,1]){
+   const angle=q=>(t0+(t1-t0)*interp(q,[0,.34,.4,.7,.76,1],[0,.12,.45,.55,.88,1]))*PI/180;
+   let x=0,y=0;for(let i=0;i<30;i++){const a=angle((i+.5)/30*s);x+=cos(a)*len*s/30;y+=sin(a)*len*s/30}
+   const a=angle(s),w=len*wide*interp(s,[0,.16,.37,.56,.73,.88,1],[.17,.36,.72,.93,1,.66,.02]);
+   P.push([-1,-.75,-.55,-.28,0,.28,.55,.75,1].map(u=>{const h=.26*w*Math.pow(Math.abs(u),1.5)+.16*u*w+(Math.abs(u)==1?rn(-.012,.012):0),o=base+x-sin(a)*h;
+    return{p:[F[0]*o+S[0]*w*u,y+.03+cos(a)*h,F[2]*o+S[2]*w*u],s,u}}))}
+  addPart(P,born+R()*.05,ring*.28+R()*.1,0)}});
+for(let k=0;k<11;k++){const f=k*2.39996+.3,l=(5+30*Math.sqrt(k/11))*PI/180,r=.028*Math.sqrt(k),L=.44-.012*k+R()*.05,d=[sin(l)*cos(f),cos(l),sin(l)*sin(f)],a=norm(cross(d,[.3,.2,1])),b=cross(d,a);
+ addPart([[0,.004],[.12,.02],[.66,.024],[1,.003]].map(([h,w])=>[0,1,2,3,4,5,6].map(j=>({p:[0,1,2].map(q=>[cos(f)*r,.05,sin(f)*r][q]+d[q]*L*h+(a[q]*cos(j*PI/3)+b[q]*sin(j*PI/3))*w),s:h,u:.3}))),.95+k*.03,1,1)}
+function branch(x,z,a,len,lv,t0){const n=lv?3:5;for(let i=0;i<n;i++){const b=a+rn(-.13,.13),X=x+cos(b)*len/n,Z=z+sin(b)*len/n;
+ for(let j=0;j<40;j++){const f=j/40;frost.push(x+(X-x)*f,z+(Z-z)*f,t0+(i+f)/n*len,lv)}
+ if(lv<2&&i)for(const s of[-1,1])if(R()<.78)branch(X,Z,b+s*rn(.9,1.15),len*(lv?.42:.36)*(1-.12*i),lv+1,t0+(i+1)/n*len);x=X;z=Z}}
+for(let k=0;k<7;k++)branch(0,0,k*2*PI/7+rn(-.2,.2),rn(1.2,2.3),0,0);
+const field=[];for(let i=0;i<4000&&field.length<90;i++){const r=2.3+14*Math.pow(R(),.72),a=r>6?rn(-.9,.9):rn(-2,2),x=r*sin(a),z=-r*cos(a),s=rn(.3,.82);
+ if(!(z>-.3&&Math.abs(x)<1.9)&&field.every(q=>hypot(x-q.x,z-q.z)>1.02*(s+q.s)))field.push({x,z,s,turn:R()*6.28,born:BEATS[0]+.12+(Math.sqrt(1.21+13.2*(r-.3))-1.1)/6.6,free:9.35+.75*(1-r/17)+R()*.25})}
+const crystal=[];for(let k=0;k<6;k++){const f=k*PI/3+.35,g=f+PI/3,P=(a,y,r)=>[cos(a)*r,y,sin(a)*r],N=norm([cos(f+PI/6),0,sin(f+PI/6)]);
+ for(const[a,b,c]of[[P(0,0,0),P(f,.35,.2),P(g,.35,.2)],[P(f,.35,.2),P(f,.85,.2),P(g,.85,.2)],[P(f,.35,.2),P(g,.85,.2),P(g,.35,.2)],[P(f,.85,.2),P(0,1.22,0),P(g,.85,.2)]])
+  [a,b,c].forEach((p,i)=>crystal.push(...p,...N,i==0,i==1,0,0,2))}
+const snow=[];for(let i=0;i<900;i++)snow.push(rn(-11,11),rn(0,8),rn(-20,4),R());
+// ---- shaders
+const NOISE=`precision highp float;
+float h2(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`;
+const CAM=`uniform vec3 E,F,U,V;uniform float T,ASP;
+vec4 proj(vec3 p){vec3 d=p-E;float z=dot(d,F);return vec4(dot(d,U)/(ASP*${TAN}),dot(d,V)/${TAN}+${SHY}*z,0,z);}`;
+const WORLD=NOISE+`uniform vec3 E,F,U,V;uniform float ASP,A,LOW,LP,RING,RA,WARM;varying vec2 q;
+vec3 aurora(vec3 d){vec3 s=vec3(0);float az=atan(d.x,-d.z),y=d.y;vec2 o=vec2(cos(LP),sin(LP));for(int i=0;i<3;i++){float n=float(i),a=az*(1.+.25*n)+n*1.7;
+ float b=.125+.045*n+(.034+.01*n)*sin(a*5.2+o.x*.55+n*2.)+.016*sin(a*12.5-o.y*.8+n)+(.1-.12*n)*az,bend=a+.045*sin(a*17.+y*9.+o.y*.7);
+ float ray=.22+.55*pow(vn(vec2(bend*34.+o.x*.8,n*7.+o.y*.8)),1.5)+.75*pow(vn(vec2(bend*95.+o.y*1.2,n*5.+o.x*.9)),2.5),u=y-b;
+ float e=smoothstep(-.012,.012,u)*exp(-max(u,0.)/(.058+.03*n));
+ vec3 c=mix(vec3(.1,1,.72),mix(vec3(.1,.55,1),vec3(.62,.22,1),smoothstep(.06,.16,u)),smoothstep(.015,.075,u));
+ s+=c*ray*(.25+1.1*vn(vec2(a*4.+o.x*.5,n*9.)))*e*(1.-.27*n);}return s;}
+vec3 land(vec3 d){float az=atan(d.x,-d.z),sh=-E.y/46.,y=d.y-sh;
+ vec3 c=mix(vec3(.0026,.0075,.021),vec3(.0008,.0018,.0075),smoothstep(0.,.45,d.y))*LOW;vec3 au=aurora(d);c+=au*sqrt(au)*A*.24;
+ vec2 g=vec2(az,d.y)*95.,f=fract(g)-.5;c+=step(.95,h2(floor(g)))*exp(-dot(f,f)*60.)*LOW*.5*smoothstep(.04,.14,d.y);
+ float m=.03+.075*(1.-abs(2.*vn(vec2(az*7.,1.))-1.))+.025*(1.-abs(2.*vn(vec2(az*23.,5.))-1.))+.006*vn(vec2(az*90.,2.));
+ if(y<m){float snow=smoothstep(.35,.75,vn(vec2(az*40.+y*60.,y*90.))+y*5.);c=mix(vec3(.004,.007,.018),vec3(.035,.065,.13),snow)*LOW+A*vec3(.002,.014,.012);}
+ float x=az*75.,id=floor(x),H=.018+.03*h2(vec2(id,3.)),ty=y/H,dx=abs(fract(x)-.5)/75./H;
+ if(ty<1.&&dx<(1.-ty)*.3*(.55+.6*(1.-fract(ty*6.5)))&&abs(az+.075)>.07)c=vec3(.0015,.004,.009)*(LOW+.8*A);
+ vec2 k=vec2(az+.075,y-.0035)/.0125;float rf=1.85-abs(k.x)*.8;
+ if(abs(k.x)<1.&&k.y<.95&&k.y>0.)c=vec3(.005,.0046,.006)*LOW;
+ if(abs(k.x)<1.28&&k.y<rf&&k.y>.72)c=mix(vec3(.004,.006,.012),vec3(.05,.085,.13),smoothstep(.42,.12,rf-k.y))*LOW;
+ vec2 w=abs(k-vec2(.28,.45));c+=WARM*(vec3(1.7,.78,.24)*step(max(w.x-.27,w.y-.24),0.)*.85+vec3(1.4,.55,.15)*.05*exp(-dot(k,k)/3.2));return c;}
+void main(){vec3 d=normalize(F+U*q.x*ASP*${TAN}+V*(q.y-${SHY})*${TAN});vec3 c;
+ if(d.y>-E.y/46.)c=land(d);else{float t=(E.y+.02)/max(-d.y,1e-4);vec2 g=(E+d*t).xz;float R=length(g);
+  vec2 n=(vec2(vn(g*1.3),vn(g*1.3+9.))-.5)*.04;vec3 r=normalize(vec3(d.x+n.x,-d.y+abs(n.y),d.z+n.y));
+  c=land(r)*(.06+.8*pow(1.-abs(d.y),4.));
+  vec3 lit=vec3(.03,.095,.19)*(.1+.9*exp(-R*R*.3))+vec3(.012,.07,.072)*A;
+  vec2 w=g*.9+vec2(vn(g*3.),vn(g*3.+4.))*.7;float cr=exp(-pow(abs(vn(w)-.5)/(.006+t*.0012),2.))+.5*exp(-pow(abs(vn(w*2.3+7.)-.5)/(.01+t*.002),2.));
+  c+=lit*cr*.35*exp(-t*.13);
+  c+=RA*vec3(.045,.2,.42)*exp(-pow((R-RING)/(.02+.02*RING),2.))*(.4+1.2*vn(g*7.))*step(0.,RING);}
+ c=1.-exp(-1.45*c*1.25);gl_FragColor=vec4(pow(c+vec3(.001,.0022,.0085),vec3(1./2.2)),1);}`;
+const ICE_V=CAM+`attribute vec3 p,n;attribute vec4 a;attribute float hot;uniform vec3 at;uniform float S,Y,MIR,OPEN,BT;varying vec3 P,N,Q;varying vec4 k;varying float h;
+void main(){vec3 q=p;q.y+=length(q.xz)*((1.-OPEN)*.12+BT*.03)*(1.-hot);Q=q;float c=cos(Y),s=sin(Y);mat3 M=mat3(c,0,-s,0,1,0,s,0,c);
+ q=M*q*S+at;N=M*n;P=q;k=a;h=hot;if(MIR>0.)q.y=-.04-q.y;gl_Position=proj(q);}`;
+const ICE_F=NOISE+`uniform vec3 E;uniform float GW,TT,MIR,A,HI,BT,ALPHA,SOLID;varying vec3 P,N,Q;varying vec4 k;varying float h;
+void main(){float s=k.x,su=k.y,u=abs(su),near=min(u,min(abs(u-.55),.5)),r=length(Q-vec3(0,.24,0));
+ vec3 e=E;if(MIR>0.)e.y=-.04-e.y;vec3 Vd=normalize(e-P),Nn=normalize(N+.1*vec3(vn(vec2(s*26.,su*9.))-.5));if(dot(Nn,Vd)<0.)Nn=-Nn;
+ float cs=dot(Nn,Vd),Fr=.03+.97*pow(1.-cs,5.),sp=pow(max(dot(reflect(-Vd,Nn),normalize(vec3(-.55,.75,.5))),0.),60.)*3.;vec3 c;float al;
+ if(h>1.5){if(P.y>SOLID)discard;float edge=exp(-min(s,su)*40.);c=vec3(.02,.09,.2)+vec3(.3,.7,1.)*(edge*.9+Fr*.7)+sp*.6+vec3(1.4,.6,.2)*exp(-dot(Q.xz,Q.xz)*90.)*HI*.5;al=.55;}
+ else{float left=h>.5?GW-k.z-s:GW-k.z-(.72*s+.55*near);if(left<0.)discard;
+  float n1=vn(vec2(s*26.,su*9.)),n2=vn(vec2(s*70.,su*26.)),age=TT-9.85-k.w-(1.-s)*.6,keep=1.-smoothstep(-.02,.26,age+.22*(n2-.5));if(keep<=0.)discard;
+  if(h>.5){c=mix(vec3(1.35,.42,.14),vec3(1.9,1.25,.7),s)*(.3+.55*HI)*(.35+.65*cs)+sp*.4;al=.92;}else{
+   float ed=max(1.-u,0.),fr=clamp(smoothstep(.56,1.1,s+.3*u*s+.46*(n1*.6+n2*.4-.5))*.92+.6*smoothstep(.14,0.,ed+.05*(n2-.5))+.2*smoothstep(.05,0.,abs(u-.55))+.22*smoothstep(.035,0.,u),0.,1.);
+   vec3 li=vec3(.34,.46,.62)*pow(max(dot(Nn,normalize(vec3(-.55,.75,.5)))*.55+.45,0.),1.6)+vec3(.045,.11,.24)+A*vec3(.01,.09,.08);
+   vec3 heart=(vec3(1.4,.52,.17)*exp(-r*r/.052)+vec3(.5,.26,.36)*.24*exp(-r*r/.17)+vec3(.045,.21,.46)*.95*exp(-r*r/.6))*HI;
+   float th=.35+.65*smoothstep(0.,.5,ed);vec3 body=vec3(.012,.085,.205)*th+heart*.9*th,frost=vec3(.74,.88,1.)*li*(.72+.5*n2)+heart*.42;
+   c=mix(body,frost,fr)+Fr*vec3(.15,.35,.6)+sp*(1.-.85*fr)*vec3(.8,.95,1.1)+vec3(.55,.85,1.1)*.42*exp(-ed/.02)*(.35+li.b);
+   c+=BT*exp(-r*1.5)*exp(-pow(near/.02,2.))*vec3(1.7,.86,.36)*2.;c+=vec3(.45,.95,1.25)*exp(-left/.03)*.9*step(GW,2.2);al=clamp(.4+.54*fr+.35*Fr+.12*th,0.,.97);}
+  al*=keep;}
+ al*=MIR>0.?MIR*exp(-P.y*.75):ALPHA;c=1.-exp(-1.45*c*.8);gl_FragColor=vec4(pow(c,vec3(1./2.2))*al,al);}`;
+const PT_F=`precision highp float;varying vec4 c;void main(){vec2 d=gl_PointCoord-.5;gl_FragColor=c*max(0.,1.-dot(d,d)*4.);}`;
+const GRAIN_V=CAM+`attribute vec3 p,m,g;attribute float r;uniform float px;varying vec4 c;
+void main(){float s=m.x,age=T-(9.85+m.z+(1.-s)*.6);vec3 q=p;float al=0.;
+ if(age>0.){float k=1.-exp(-age/.3);vec3 j=vec3(sin(r*91.7),cos(r*77.3),sin(r*53.1));q+=k*((p-vec3(0,.15,0))*.045+vec3(0,.025,0)+j*.05);al=smoothstep(0.,.12,age)*(.3+.7*step(.93,r));}
+ float x=clamp((T-12.-.45*r)/(2.2+.5*fract(r*7.)),0.,1.);
+ if(x>0.){float k=x*x*x*(x*(6.*x-15.)+10.),a=1.1*sin(3.14159*k);vec3 o=mix(q,g,k);o.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*o.xz;q=o;}
+ al*=1.-smoothstep(14.9,15.3,T);gl_Position=proj(q);gl_PointSize=px*(r>.97?6.:3.)*4./gl_Position.w;c=vec4(.55,.85,1.,0)*al;}`;
+const FROST_V=CAM+`attribute vec4 p;uniform float GT,px;varying vec4 c;void main(){float on=step(p.z,GT),R=length(p.xy);gl_Position=proj(vec3(p.x,-.02,p.y));gl_PointSize=on*px*(3.-p.w*.5);c=vec4(.3,.65,1.,0)*on*(.12+.5/(1.+R*R*3.)+exp(-(GT-p.z)*6.));}`;
+const SNOW_V=CAM+`attribute vec4 p;uniform float px;varying vec4 c;void main(){vec3 q=p.xyz;q.y=mod(q.y-8.*T/${T_END},8.);q.x+=.15*sin(6.2832*T/${T_END}*2.+p.w*20.);gl_Position=proj(q);float z=gl_Position.w;gl_PointSize=z>.7?px*min(30./z*(.4+p.w*p.w),22.):0.;c=vec4(.6,.8,1.,.4)*.45*smoothstep(.7,1.8,z);}`;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+const buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b};
+const world=prog('attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0,1);}',WORLD),ice=prog(ICE_V,ICE_F),grain=prog(GRAIN_V,PT_F),fro=prog(FROST_V,PT_F),sno=prog(SNOW_V,PT_F);
+const B={q:buf([-1,-1,3,-1,-1,3]),m:buf(mesh),x:buf(crystal),g:buf(grains),f:buf(frost),s:buf(snow)};
+let pg;function use(p,b,layout,U){pg=p;gl.useProgram(p);for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);gl.bindBuffer(gl.ARRAY_BUFFER,b);const stride=layout.reduce((a,x)=>a+x[1],0)*4;let o=0;for(const[n,s]of layout){const l=gl.getAttribLocation(p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,stride,o)}o+=s*4}set(U)}
+function set(U){for(const n in U){const l=gl.getUniformLocation(pg,n),v=U[n];if(l)v.length?gl.uniform3fv(l,v):gl.uniform1f(l,v)}}
+const ML=[['p',3],['n',3],['a',4],['hot',1]];
+// their path: hover high, fall along a tilted axis, sink into the ice, straighten, then the shards swing open
+const AXIS=norm([.38,.92,.05]),SHARDS=[[.55,-.22,25,.74,.078],[1.75,-.12,17,.62,.062],[2.75,-.26,34,.48,.064],[3.85,-.18,21,.68,.072],[4.75,-.28,40,.36,.052],[5.55,-.1,15,.52,.054],[.05,-.3,46,.3,.044]];
+function turned(d,spin){const x=norm(cross(d,[0,0,1])),z=cross(x,d),c=cos(spin),k=sin(spin),X=x.map((v,i)=>v*c+z[i]*k),Z=z.map((v,i)=>v*c-x[i]*k);return p=>[0,1,2].map(i=>X[i]*p[0]+d[i]*p[1]+Z[i]*p[2])}
+const splash=prog(CAM+'attribute vec4 p;uniform float px;varying vec4 c;void main(){gl_Position=proj(p.xyz);gl_PointSize=px*p.w*4./gl_Position.w;c=vec4(.6,.88,1.,.5);}',PT_F),SB=gl.createBuffer();
+function drawCrystal(t,cam,HI){
+ if(t>1.8&&t<14.05)return;
+ const early=t<6,tt=early?t:t-T_END;let spin,d,C;
+ if(early&&t>.36){const x=ease(.5,1.5,t);d=norm(AXIS.map((v,i)=>v*(1-x)+(i==1?x:0)));spin=.324;const sink=.2*(1-exp(-(t-.36)/.035));C=d.map((v,i)=>v*(.61-sink)+(i==1?-.02:0))}
+ else{d=AXIS;spin=.9*tt;const t0=-.45,h=tt<t0?.85+.018*sin((tt-t0)*2.6)*ease(0,.5,t0-tt):.85*(1-((tt-t0)/(.36-t0))**2);C=d.map((v,i)=>v*(.61+h)+(i==1?-.02:0))}
+ const M=turned(d,spin),open=early?1-Math.pow(1-clamp((t-.6)/.95),2.2):0,sol=early?.75-1.5*ease(.54,1,t):-.72+1.47*ease(14.15,15.2,t);
+ const draw=(f,alpha,solid)=>{const v=[];for(let i=0;i<crystal.length;i+=11){const p=f(crystal.slice(i,i+3),false),n=f(crystal.slice(i+3,i+6),true),w=M(p),m=M(n);v.push(w[0]+C[0],w[1]+C[1],w[2]+C[2],...m,...crystal.slice(i+6,i+11))}
+  gl.bindBuffer(gl.ARRAY_BUFFER,B.x);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);
+  use(ice,B.x,ML,{...cam,HI,at:[0,0,0],S:1,Y:0,MIR:0,OPEN:1,BT:0,ALPHA:alpha,SOLID:solid});gl.drawArrays(gl.TRIANGLES,0,crystal.length/11)};
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ draw((p,n)=>n?p:[p[0],p[1]-.61,p[2]],1,C[1]+sol);
+ const fade=early?1-ease(1.15,1.75,t):1;
+ for(const[az,y,tilt,len,r]of SHARDS){const th=(tilt+(64-tilt)*open)*PI/180,u=[cos(az)*sin(th),cos(th),sin(az)*sin(th)],S=turned(u,0),rad=.1-.02*open,
+   c=[cos(az)*rad,y+(-.36-y)*open,sin(az)*rad].map((v,i)=>v+u[i]*len*.36);
+  draw((p,n)=>{if(n)return S(p);const q=S([p[0]*r/.2,(p[1]-.61)*len/1.22,p[2]*r/.2]);return q.map((v,i)=>v+c[i])},fade,early?9:C[1]+sol)}
+ const q=t-.36;
+ if(q>0&&q<1.1){const v=[];for(let i=0;i<46;i++){const a=i*2.39996,r=.5+1.2*((i*.618)%1),up=1.2+1.9*((i*.377)%1),k=(1-exp(-2.2*q))/2.2,h=up*k-2.6*q*q;if(h>0)v.push(cos(a)*r*k,h,sin(a)*r*k,(i%3?5:11)*(1-q/1.1))}
+  gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,SB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);use(splash,SB,[['p',4]],cam);gl.drawArrays(gl.POINTS,0,v.length/4)}
+}
+let start=null;cv.onclick=()=>start=null;
+function loop(now){
+ start??=now;const t=((now-start)/1000+T_END-1.2)%T_END,d=min(devicePixelRatio||1,1.5),W=cv.clientWidth*d|0,H=cv.clientHeight*d|0;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);
+ const el=curve(t,[0,45.6],[2.5,45.6],[6.3,11],[9.8,8.2],[12.7,45.6])*PI/180,dist=curve(t,[.6,4.65],[2.6,4.6],[3.7,4.45],[6.6,6.2],[9.8,6.9],[12.7,4.65]),up=curve(t,[2.7,.2],[6.4,.78],[9.8,.88],[12.7,.2]),
+  yaw=.2*sin(2*PI*(t/T_END-.1))+curve(t,[2.9,0],[6.4,-.2],[9.6,.06],[12.4,0]),q=t-.36,at=[0,up+(q>0?.022*exp(-q/.09)*cos(q*40):0),0],
+  E=[at[0]+dist*sin(yaw)*cos(el),at[1]+dist*sin(el),dist*cos(yaw)*cos(el)],F=norm(sub(at,E)),U=norm(cross(F,[0,1,0])),V=cross(U,F);
+ let bt=0;BEATS.forEach((b,i)=>{if(t>=b&&t<b+.85){const p=(t-b)/.85;bt=(i?.75:1)*min(1,(t-b)/.06)*(1-ease(.75,1,p))}});
+ let ring=-1,ra=0;BEATS.forEach((b,n)=>{const s=t-b-.12;if(s>=0&&s<2.4){ring=.3+1.1*s+[3.3,6,52][n]*s*s;ra=[1,.55,.6][n]*exp(-s/[1.2,.9,.9][n])*ease(0,.25,s)}});
+ const A=curve(t,[BEATS[1]+.1,0],[BEATS[1]+1.5,1],[10.3,1],[12.2,0]),LOW=.35+.65*curve(t,[3.4,0],[5.4,.55],[BEATS[1]+1.3,1],[10.3,1],[12.4,0]),
+  w=t-BEATS[2]-.92,WARM=w<0?0:(1-exp(-w/.07))*(1+.9*exp(-w/.28))*(1-ease(10.6,12,t)),px=H/600,
+  cam={E,F,U,V,T:t,ASP:W/H,A,px},mir=curve(t,[3.2,.17],[6.2,.42],[9.8,.42],[12,.17]),HI=.5*bt+curve(t,[0,1],[3.6,.85],[4.1,1.15],[6.2,.85],[11.6,.8],[14.6,1]);
+ gl.disable(gl.BLEND);use(world,B.q,[['p',2]],{...cam,LOW,LP:2*PI*t/T_END,RING:ring,RA:ra,WARM});gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+ if(t>.36&&t<11.9){use(fro,B.f,[['p',4]],{...cam,GT:3.5*(1-exp(-(t-.36)/.55))*(1-ease(10.3,11.9,t))});gl.drawArrays(gl.POINTS,0,frost.length/4)}
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ use(ice,B.m,ML,{...cam,HI,BT:bt,OPEN:ease(.8,3.9,t),ALPHA:1,SOLID:9});
+ const grow=interp(t,[.72,1.15,1.75,2.35,3.7],[0,.36,.68,1.15,2.2]);
+ const flower=(pos,S,Y,GW,TT,MIR,list)=>{set({at:pos,S,Y,GW,TT,MIR});if(list)for(const p of list)gl.drawArrays(gl.TRIANGLES,p.first,p.count);else gl.drawArrays(gl.TRIANGLES,0,mesh.length/11)};
+ const dep=c=>(c[0]-E[0])*F[0]+(c[1]-E[1])*F[1]+(c[2]-E[2])*F[2];
+ if(t>BEATS[0]){const list=field.filter(f=>t>f.born&&t-f.free<3&&t<15.9).sort((a,b)=>dep([b.x,0,b.z])-dep([a.x,0,a.z]));
+  for(const m of[mir,0])for(const f of list){const x=min(1,(t-f.born)/1.75);flower([f.x,0,f.z],f.s,f.turn,2.25*x*(1.6-.6*x),t-f.free+9.85,m)}}
+ if(t>.6&&t<13.2){const list=[...parts].sort((a,b)=>dep(b.c)-dep(a.c));for(const m of[mir,0])flower([0,0,0],1,0,grow,t,m,list)}
+ drawCrystal(t,cam,HI);
+ gl.blendFunc(gl.ONE,gl.ONE);
+ if(t>9.8&&t<15.3){use(grain,B.g,[['p',3],['m',3],['g',3],['r',1]],cam);gl.drawArrays(gl.POINTS,0,grains.length/10)}
+ use(sno,B.s,[['p',4]],cam);gl.drawArrays(gl.POINTS,0,snow.length/4);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

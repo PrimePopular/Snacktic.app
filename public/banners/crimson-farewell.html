@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spider lily</title>
+<meta name="claude:search" content="A loop of a red spider lily drawn in points: words swirl into a bud, it opens, a sphere of words collapses into it and a field blooms.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}#s{position:relative;width:min(100%,1500px);aspect-ratio:3/1}canvas{position:absolute;inset:0;width:100%;height:100%}#m{position:fixed;bottom:8px;color:#fff;font:13px system-ui}</style></head><body>
+<div id="s"><canvas id="c" width="1500" height="500" role="img" aria-label="A red spider lily blooming"></canvas><canvas id="t" width="1500" height="500"></canvas></div><div id="m"></div>
+<script>
+onerror=e=>{document.getElementById('m').textContent='Could not start: '+e};
+const $=id=>document.getElementById(id),gl=$('c').getContext('webgl'),x2=$('t').getContext('2d'),{sin,cos,PI,min,max,exp,sqrt,hypot,abs,pow}=Math,TAU=2*PI;
+let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rn=(a,b)=>a+R()*(b-a);
+const sm=x=>{x=min(1,max(0,x));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],nrm=a=>{const l=hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+// their constants
+const T_END=16.4,T_BLOOM=3.4,H=41.5,LIGHT=nrm([-.45,.75,.5]),UP=[0,1,0],DEEP=[.8,.05,.13],PETAL=[1,.16,.26],TIP=[1,.42,.55],STAMEN=[1,.24,.34],ANTHER=[1,.76,.36],STEM=[.2,.88,.62];
+const KEYS=[[0,-2.2,0,15,43.4,0],[1.7,-.8,.2,12.8,43,0],[3.3,.4,.24,24,41.5,0],[5.2,.8,.36,31,40.5,0],[7.1,1,.36,30,41,0],[9.5,1.26,.18,46,40,0],[12.1,1.48,-.02,86,37.5,-150],[14.5,1.6,-.05,96,38,-225],[16.4,1.67,-.05,100,38,-235]];
+const spring=x=>{x=max(x,0);const z=.62,w=2.3,wd=w*sqrt(1-z*z);return 1-exp(-z*w*x)*(cos(wd*x)+z*w/wd*sin(wd*x))};
+const florets=[...Array(6)].map((_,i)=>({phi:TAU*i/6+rn(-.3,.3),el:rn(-.05,.4),delay:rn(0,.45),prot:R()*TAU,
+ pet:[...Array(6)].map((_,j)=>({b:TAU*j/6+rn(-.1,.1),curl:rn(.85,1.12),len:rn(.9,1.1),wph:R()*TAU,tw:rn(-.5,.5)})),
+ sta:[...Array(7)].map((_,j)=>({b:TAU*j/6+PI/6+rn(-.12,.12),len:rn(.85,1.1),bend:rn(.7,1.25),pist:j==6}))}));
+// one flower head, same formulas as Flower.head()
+function head(out,top,bf,W,S){
+ const put=(p,c,a)=>out.push(p[0],p[1],p[2],c[0],c[1],c[2],a);
+ florets.forEach((f,i)=>{const b=bf[i],bs=sm(b),el=lerp(1.4,f.el,sm(b*1.25)),r=[cos(f.phi),0,sin(f.phi)],tt=[-sin(f.phi),0,cos(f.phi)],a=add(r.map(v=>v*cos(el)),UP,sin(el)),v=cross(a,tt),ped=lerp(.3,1.9,bs),P0=add(top,a,ped);
+  for(let j=0;j<22;j++)put(add(top,a,ped*j/22),STEM,ped/22*.12);
+  for(const q of f.pet){const beta=q.b+f.prot,e=add(tt.map(x=>x*cos(beta)),v,sin(beta)),B=cross(a,e),psi0=lerp(.3,.58,b),curl=lerp(-.78,3,b)*q.curl,L=lerp(2.3,4.7,bs)*q.len,hw0=lerp(.21,.3,bs),ds=L/(S-1),amp=lerp(.01,.13,bs);let C=P0;
+   for(let k=0;k<S;k++){const s=k/(S-1),psi=psi0+curl*pow(s,1.7),Tg=add(a.map(x=>x*cos(psi)),e,sin(psi)),Nn=cross(Tg,B),tw=q.tw*bs*s,Bt=add(B.map(x=>x*cos(tw)),Nn,sin(tw)),Nt=add(Nn.map(x=>x*cos(tw)),B,-sin(tw)),
+     hw=hw0*pow(s,.4)*pow(1-s,.55)/.52,lam=abs(dot(Nt,LIGHT)),col=mix(DEEP,mix(DEEP,mix(PETAL,TIP,pow(s,1.5)*.75),.35+.65*bs),sm(s/.35));
+    for(let m=0;m<W;m++){const w=m/(W-1)*2-1,wave=amp*pow(abs(w),1.5)*sin(TAU*4.5*s+q.wph+2.5*w),p=add(add(C,Bt,w*hw),Nt,wave),g=(.35+.65*lam)*(.4+.6*sm(s/.3))*(abs(w)>.99?1.7:1);
+     put([p[0]+rn(-.01,.01),p[1]+rn(-.01,.01),p[2]+rn(-.01,.01)],[col[0]*g,col[1]*g,col[2]*g],ds*2*hw/(W-1))}
+    C=add(C,Tg,ds)}}
+  for(const q of f.sta){const beta=q.b+f.prot,e=add(tt.map(x=>x*cos(beta)),v,sin(beta)),g0=q.pist?.08:.32,T0=nrm(add(a.map(x=>x*cos(g0)),e,sin(g0))),T1=nrm(add(add(UP,a,.5),e,.4*q.bend)),grow=sm((b-.15)/.85),Ls=lerp(1.3,8.8,grow)*q.len*(q.pist?1.08:1),SS=S*1.6|0,ds=Ls/SS,vis=.25+.75*sm((b-.1)/.5);let C=P0;
+   for(let k=0;k<SS;k++){const s=k/SS,kk=pow(s,1.25)*min(1.1,max(0,b)),Tm=nrm(add(T0.map(x=>x*(1-kk)),T1,kk));C=add(C,Tm,ds);const g=vis*(.55+.45*s);put(C,[STAMEN[0]*g,STAMEN[1]*g,STAMEN[2]*g],ds*.16)}
+   const av=sm((b-.3)/.4);for(let k=0;k<30;k++)put([C[0]+rn(-.1,.1),C[1]+rn(-.06,.06),C[2]+rn(-.1,.1)],(q.pist?[1,.8,.88]:ANTHER).map(c=>c*av),.012)}})}
+function stemPts(out,n){for(let i=0;i<n;i++){const y=R()*H,a=R()*TAU,r=.46-.1*y/H,g=.35+.65*max(0,cos(a)*LIGHT[0]+sin(a)*LIGHT[2]);out.push(cos(a)*r,y,sin(a)*r,STEM[0]*g,STEM[1]*g,STEM[2]*g,H/n*TAU*r)}}
+const stemData=[],farData=[];stemPts(stemData,9000);
+head(farData,[0,H,0],[1,1,1,1,1,1],5,30);stemPts(farData,700);
+const field=[...Array(90)].map(()=>{const a=R()*TAU,d=9+pow(R(),.7)*75;return{x:cos(a)*d,z:sin(a)*d,y:rn(-13,-3),s:rn(.75,1),rot:R()*TAU,d}}).filter(f=>hypot(f.x-90,f.z-9)>25);
+const VS=`attribute vec3 p,c;attribute float a;uniform vec3 E,F,Ri,U,off;uniform float S,rot,grow,off2,ring,lv,T;varying vec3 col;
+void main(){vec3 q=p;float cs=cos(rot),sn=sin(rot);q.xz=mat2(cs,sn,-sn,cs)*q.xz;q=q*S+off;
+ float y=clamp(p.y/41.5,0.,1.4);q.x+=y*y*(.35*sin(.7*T)+.15*sin(1.9*T+1.));q.z+=y*y*.25*sin(.55*T+2.);
+ vec3 d=q-E;float z=dot(d,F);if(z<1.||p.y>grow){gl_Position=vec4(2,2,2,1);gl_PointSize=0.;col=vec3(0);return;}
+ float f=720.,e=min(.55,a*S*S*(f/z)*(f/z))*1.7;float rr=(length(q-vec3(0,41.5,0))-ring)/4.;
+ col=c*e*lv*(1.+1.5*exp(-rr*rr));
+ gl_Position=vec4(dot(d,Ri)*f/750./z,(dot(d,U)*f/z+off2)/250.,0,1);gl_PointSize=2.;}`;
+const FS=`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1);}`;
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+const U={};for(const n of['E','F','Ri','U','off','S','rot','grow','off2','ring','lv','T'])U[n]=gl.getUniformLocation(pg,n);
+const L=['p','c','a'].map(n=>gl.getAttribLocation(pg,n));L.forEach(l=>gl.enableVertexAttribArray(l));
+const B=[gl.createBuffer(),gl.createBuffer(),gl.createBuffer()];
+const load=(b,d,u)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),u)};
+load(B[1],stemData,gl.STATIC_DRAW);load(B[2],farData,gl.STATIC_DRAW);
+function draw(b,n,off,S,rot,grow,lv){gl.bindBuffer(gl.ARRAY_BUFFER,B[b]);[[3,0],[3,12],[1,24]].forEach(([s,o],i)=>gl.vertexAttribPointer(L[i],s,gl.FLOAT,false,28,o));
+ gl.uniform3fv(U.off,off);gl.uniform1f(U.S,S);gl.uniform1f(U.rot,rot);gl.uniform1f(U.grow,grow);gl.uniform1f(U.lv,lv);gl.drawArrays(gl.POINTS,0,n)}
+const WORDS=['until we meet again','また会う日まで','다시 만날 때까지','后会有期','hasta que nos volvamos a ver','jusqu’à ce qu’on se revoie','tekrar görüşene dek','até nos vermos de novo','bis wir uns wiedersehen','до новой встречи','حتى نلتقي مجددًا','फिर मिलेंगे','a hui hou','tutaonana tena','hẹn gặp lại','finché non ci rivedremo'];
+const swirl=[...Array(70)].map((_,i)=>({w:WORDS[i%16],a:R()*TAU,y:rn(-9,9),r:rn(8,20),d:R()}));
+const ball=[];for(let row=0;row<13;row++){const lat=(row-6)*.205,n=max(2,cos(lat)*11|0);for(let i=0;i<n;i++)ball.push({w:WORDS[(row*5+i)%16],lat,lon:TAU*i/n+row})}
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+let start=null;$('t').onclick=()=>start=null;
+function loop(now){start??=now;const t=(now-start)/1000%T_END;
+ let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],k=sm((t-a[0])/(b[0]-a[0]))*.5+(t-a[0])/(b[0]-a[0])*.5,[,az,el,dist,ty,so]=a.map((v,j)=>lerp(v,b[j],k));
+ const at=[0,ty,0],E=[dist*cos(el)*sin(az),ty+dist*sin(el),dist*cos(el)*cos(az)],F=nrm(add(at,E,-1)),Ri=nrm(cross(F,UP)),Up=cross(Ri,F),off2=0;
+ gl.clearColor(.012,0,.012,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform3fv(U.E,E);gl.uniform3fv(U.F,F);gl.uniform3fv(U.Ri,Ri);gl.uniform3fv(U.U,Up);gl.uniform1f(U.off2,off2);gl.uniform1f(U.T,t);gl.uniform1f(U.ring,t>10.5?(t-10.5)*170:-99);
+ const fade=sm(t/.6)*(1-sm((t-15.6)/.8)),bf=florets.map(f=>spring(t-T_BLOOM-f.delay)),main=[];
+ head(main,[0,H,0],bf,13,64);load(B[0],main,gl.DYNAMIC_DRAW);
+ draw(0,main.length/7,[0,0,0],1,0,99,fade);
+ draw(1,stemData.length/7,[0,0,0],1,0,lerp(30,41.5,sm(t/3.3)),fade);
+ for(const f of field){const g=sm((t-9.9-f.d/28)/1.6);if(g>0)draw(2,farData.length/7,[f.x,f.y,f.z],f.s,f.rot,lerp(0,60,g),fade*.8)}
+ x2.clearRect(0,0,1500,500);x2.textAlign='center';
+ const text=(s,p,al,col,sz)=>{const d=add(p,E,-1),z=dot(d,F);if(z<2||al<=0)return;x2.globalAlpha=min(1,al);x2.fillStyle=col;x2.font=`${min(30,sz*720/z)}px serif`;x2.fillText(s,750+dot(d,Ri)*720/z,250-(dot(d,Up)*720/z+off2))};
+ if(t<3.6)for(const w of swirl){const g=sm((t-w.d*.8)/2.4),an=w.a+t*1.6,r=lerp(w.r,.6,g);text(w.w,[cos(an)*r,H+w.y*(1-g),sin(an)*r],.8*(1-g*g),'#7affcc',.5)}
+ if(t>7&&t<10.6){const col=sm((t-9.8)/.75),r=12*(1-col)+.5,sp=(t-7)*.35;for(const w of ball){const al=sm((t-7-w.lat*.3-.4)/.7),front=cos(w.lon+sp-az);text(w.w,[sin(w.lon+sp)*cos(w.lat)*r,H+sin(w.lat)*r,cos(w.lon+sp)*cos(w.lat)*r],al*(.25+.55*max(0,front))*(1-sm((t-10.35)/.25)),w.lat>0?'#ff73bf':'#59ffc7',.62)}}
+ if(t>13.2){x2.globalAlpha=sm((t-13.2)/1.2)*(1-sm((t-15.6)/.8));x2.fillStyle='#eee';x2.font='italic 30px serif';x2.fillText('Let’s run away together.',750,465)}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

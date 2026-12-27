@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../../features/authentication';
 import { validateUsername } from '../../features/authentication/validation';
 import { TextField } from '../../shared/components';
+import { bannerInfo, myBanners } from '../../features/banners';
 import { BANNERS, bannerCss, defaultBanner, isBannerPicture, saveLook, uploadBanner } from './profileLook';
 import type { MyLook } from './profileLook';
 
@@ -15,6 +16,8 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
   const [upBusy, setUpBusy] = useState(false);
   const [banner, setBanner] = useState(look.banner ?? defaultBanner(profile?.username ?? ''));
   const [error, setError] = useState('');
+  const [owned, setOwned] = useState<string[]>([]);
+  useEffect(() => { void myBanners().then(setOwned); }, []);
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
   const me = profile;
@@ -50,6 +53,13 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
             <button key={b.key} type="button" className="pf-swatch" style={{ background: bannerCss(b.key, '') }} aria-pressed={banner === b.key} aria-label={b.name} onClick={() => setBanner(b.key)} />
           ))}
         </div>
+        {owned.length > 0 && (
+          <div className="pf-owned">
+            {owned.map((slug) => (
+              <button key={slug} type="button" className="pf-btn" aria-pressed={banner === `anim:${slug}`} onClick={() => setBanner(`anim:${slug}`)}>{bannerInfo(slug).name}</button>
+            ))}
+          </div>
+        )}
         <div className="pf-upload">
           <label className="pf-btn">
             {upBusy ? 'Uploading…' : isBannerPicture(banner) ? 'Change your picture' : 'Use your own picture'}

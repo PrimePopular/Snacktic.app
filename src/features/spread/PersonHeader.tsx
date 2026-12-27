@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BannerStrip } from '../banners';
 import { BANNERS, bannerCss } from '../../pages/profile/profileLook';
 import { getPublicProfile, getSnackticProfile, ownerSetSnackticProfile } from './spreadService';
 import type { PublicProfile, SnackticProfile } from './spreadService';
@@ -28,7 +29,7 @@ export function PersonHeader({ userId, onBack }: { userId: string; onBack: () =>
   return (
     <header className="sp-prof">
       <Back onBack={onBack} />
-      <div className="sp-prof__banner" style={{ background: bannerCss(info?.banner, name) }} />
+      <BannerStrip className="sp-prof__banner" banner={info?.banner} name={name} />
       <div className="sp-prof__who">
         <button type="button" className="sp-avatar sp-avatar--xl sp-avatar--btn" aria-label={`View ${name}'s picture`} disabled={!info?.avatarUrl} onClick={() => setViewing(true)}>{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</button>
         {viewing && info?.avatarUrl && <PhotoViewer src={info.avatarUrl} name={name} onClose={() => setViewing(false)} />}

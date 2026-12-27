@@ -941,3 +941,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - SQL 096: you can like your own post (points go to its pool, collected later). Re-run 095 (safe): the Feed ranking ignores the poster's own like.
 - Likes show only the heart pop and a ring (no "Liked" message). Errors still show (for example "You need 2 points").
 - Fuse: boards with left/right moving platforms now shrink slightly so the platforms stay on screen.
+
+## Update 160 (animated banners)
+- SQL 097: `banner_shop` (price, rarity, limit, start/end, on/off), `banner_owned`, `buy_banner`, `my_banners`, owner functions. All six banners are seeded switched OFF.
+- Six HTML banners in `public/banners/` (Moonlit Jasmine, Ember Lily, Crimson Farewell, Burning Bouquet, Digit Galaxy, Ice Bloom). They load only when seen (iframe, sandboxed), never at app start. Reduced-motion users get a still card.
+- Rewards: "Banners" shop (tap to preview, one plays at a time, Buy with points). Edit profile: owned banners to pick. Tapping any profile banner opens it alone, in front.
+- Admin > Banners (owner): price, rarity, limit, dates, on/off. Ended banners leave the shop; owners keep theirs.

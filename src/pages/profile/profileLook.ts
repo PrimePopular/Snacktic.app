@@ -51,7 +51,7 @@ export async function uploadBanner(userId: string, file: File): Promise<string> 
 }
 
 export const bannerCss = (key: string | null | undefined, name: string) =>
-  key && isBannerPicture(key) ? `center / cover no-repeat url("${bannerPictureUrl(key.slice(4))}")` : (BANNERS.find((b) => b.key === key) ?? BANNERS.find((b) => b.key === defaultBanner(name)) ?? BANNERS[0]).css;
+  key && key.startsWith('anim:') ? 'linear-gradient(135deg, #1b1330, #3a1d4a)' : key && isBannerPicture(key) ? `center / cover no-repeat url("${bannerPictureUrl(key.slice(4))}")` : (BANNERS.find((b) => b.key === key) ?? BANNERS.find((b) => b.key === defaultBanner(name)) ?? BANNERS[0]).css;
 
 export interface MyLook { bio: string; banner: string | null; avatarUrl: string | null; ready: boolean }
 const EMPTY: MyLook = { bio: '', banner: null, avatarUrl: null, ready: false };

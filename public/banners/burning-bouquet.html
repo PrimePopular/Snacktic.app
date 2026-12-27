@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flame lily</title>
+<meta name="claude:search" content="A pixel-art loop: two sparks collide and weave a bouquet of lilies and roses, which burns into ash that becomes two sparks again.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{width:min(100%,1500px);aspect-ratio:3/1;image-rendering:pixelated;background:radial-gradient(#1b0b1c,#05030a 70%)}#m{position:fixed;bottom:8px;color:#fff;font:13px system-ui}</style></head><body>
+<canvas id="c" width="600" height="200" role="img" aria-label="Sparks weaving a bouquet that later burns"></canvas><div id="m"></div>
+<script>
+onerror=e=>{document.getElementById('m').textContent='Could not start: '+e};
+const cv=document.getElementById('c'),gl=cv.getContext('webgl'),{sin,cos,PI,min,max,sqrt,hypot}=Math,TAU=2*PI;
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,rn=(a,b)=>a+R()*(b-a);
+const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),unit=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const DOME=[0,.1,0],EL=33*PI/180,HD=[0,sin(EL),cos(EL)],TIE=[0,-1.42,0],D=[];
+const tAt=y=>.32+(min(1.95,max(-2,y))+2)/3.95*3.13;
+const put=(p,birth,col,type,c,u=0)=>D.push(...p,birth,...col,type,...c,R(),u);
+function frame(d,spin){const y=unit(d),up=Math.abs(y[1])<.97?[0,1,0]:[1,0,0],x=unit(add(up,y,-(up[0]*y[0]+up[1]*y[1]+up[2]*y[2]))),z=cross(x,y),c=cos(spin),s=sin(spin);return[add(x.map(v=>v*c),z,s),y,add(z.map(v=>v*c),x,-s)]}
+const at=(o,F,x,y,z)=>[0,1,2].map(i=>o[i]+F[0][i]*x+F[1][i]*y+F[2][i]*z);
+function stem(a,axis,col){const d=add(a,TIE,-1),c1=[a[0]*.1,.42*d[1]+.12,a[2]*.1],c2=add(d,axis,-.34*hypot(...d));
+ for(let i=0;i<420;i++){const x=R(),m=1-x,p=[0,1,2].map(q=>TIE[q]+3*m*m*x*c1[q]+3*m*x*x*c2[q]+x*x*x*d[q]+rn(-.014,.014));put(p,tAt(p[1]),col,1,p)}}
+const green=[.22,.34,.13];
+// the lily midline and width are the ones in their code
+function lily(o,axis,size,open,tone,spin,birth){const F=frame(axis,spin),mixc=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),deep=mixc([.46,.01,.09],[.72,.08,.09],tone);
+ for(let k=0;k<6;k++){const inner=k%2,a=k*TAU/6+rn(-.05,.05),p0=((inner?40:62)+rn(-3,3))*(.45+.55*open)*PI/180,p1=((inner?124:150)+rn(-7,7))*Math.pow(open,1.3)*PI/180,L=size*rn(.92,1.12),Wd=L*(inner?.232:.172),M=[];
+  let cx=0,cy=.034*inner;for(let i=0;i<48;i++){const x=(i+.5)/48,an=p0+(p1-p0)*Math.pow(x,1.35);cx+=sin(an)*L/48;cy+=cos(an)*L/48;M.push([cx,cy,Wd*2.77*Math.pow(x,.66)*Math.pow(1-x,.8),an])}
+  for(let i=0;i<1500;i++){const j=R()*48|0,[r,h,w,an]=M[j],s=j/48,u=i%5==0?(R()<.5?-1:1):i%11==0?0:rn(-1,1);
+   let col=mixc([.98,.66,.26],deep,min(1,max(0,(s-.08)*3.2)));
+   const lit=(.72+.4*cos(a+u*.8)+.25*s)*(Math.abs(u)>.96?1.7:1)*(u==0?.65:1);
+   if(s>.2&&s<.55&&R()<.05)col=[.25,0,.03];
+   put(at(o,F,cos(a)*r-sin(a)*u*w,h+.25*u*u*w-cos(an)*0,sin(a)*r+cos(a)*u*w),birth+R()*.35,col.map(v=>v*lit),0,o,Math.abs(u)*s)}}
+ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6,L=size*rn(.56,.68);for(let i=0;i<70;i++){const x=R(),r=L*.55*x*x,dot=i<28;put(at(o,F,cos(a)*(dot?L*.55:r)+rn(-.012,.012),(dot?L*.8:L*x*(1-.2*x))+rn(-.02,.02),sin(a)*(dot?L*.55:r)+rn(-.012,.012)),birth+.3,dot?[.9,.5,.1]:[.6,.65,.3],0,o)}}
+ stem(o,unit(axis),green)}
+function rose(o,d){const F=frame(add(d,[0,.25,0]),R()*TAU),Rr=rn(.34,.44),birth=tAt(o[1]-.1);
+ for(let k=0;k<22;k++){const t=k/21,a=k*2.39996;for(let i=0;i<260;i++){const u=sqrt(R()),v=rn(-1,1),r=Rr*(.15+.85*t)*sin(u*1.6),h=Rr*(.75*u*u-.35*t)+.04*u*v*v,g=a+v*(1.3-.5*t),rim=u>.9?1.7:1;
+  put(at(o,F,cos(g)*r,h,sin(g)*r),birth+R()*.35,[.5,.012,.05].map(c=>c*(.45+u*.9+t*.3)*rim),0,o,u*u)}}
+ stem(o,unit(d),green)}
+function leaf(o,dir,len){const F=frame(dir,R()*TAU);for(let i=0;i<650;i++){const s=R(),u=rn(-1,1),w=len*.16*sin(PI*Math.pow(s,.7));
+ put(at(o,F,u*w,s*len,.25*u*u*w-.2*s*s*len),tAt(o[1])+R()*.4,green.map(c=>c*(.6+.7*s+(Math.abs(u)<.07?.6:0))),0,o,Math.abs(u))}}
+const sph=(az,el)=>[cos(el)*cos(az),sin(el),cos(el)*sin(az)];
+lily(add(DOME,HD,1.3),HD,.84,1,.45,.5,2.7);
+for(let i=0;i<9;i++){const d=sph(i*2.39996+2.1,(12+i*8.5)*PI/180);lily(add(DOME,[d[0]*1.04,d[1]*1.36*(1+.34*(.75*d[0]-.66*d[2])),d[2]*1.04]),unit([d[0],d[1]*.7+.22,d[2]]),rn(.58,.76),rn(.62,1),(i*.618)%1,R()*TAU,tAt(d[1]))}
+lily([-.98,-.16,.62],[-.75,-.05,.6],.66,.95,.2,1,1.6);lily([-.92,-.46,.02],[-.85,-.35,.1],.56,.78,.8,2,1.4);
+for(let i=0;i<9;i++){const d=sph(i*2.39996+.6,(-6+i*9)*PI/180);rose(add(DOME,[d[0]*.82,d[1]*.98,d[2]*.82]),d)}
+for(const[az,el,rh,rv]of[[-50,66,1,2.05],[-20,48,1.25,1.85],[-95,52,1.1,1.9],[30,60,1,1.75],[150,30,1.5,1.5],[205,-10,1.16,1.5],[134,-6,1.4,1.4],[235,46,1.2,1.7]]){const d=sph(az*PI/180,el*PI/180),o=add(DOME,[d[0]*rh,d[1]*rv,d[2]*rh]);lily(o,d,.3,.08,.7,R()*TAU,tAt(o[1]))}
+for(let i=0;i<38;i++){const d=sph(i*2.39996,rn(-.25,1.1));leaf(add(DOME,d,.7),d,rn(.55,.85))}
+// cut stems and satin ribbon
+for(let i=0;i<30;i++){const e=[rn(-.35,.35),rn(-2.15,-1.9),rn(-.25,.25)];for(let j=0;j<90;j++){const p=TIE.map((v,q)=>v+(e[q]-v)*j/90+rn(-.012,.012));put(p,tAt(p[1]),green,1,p)}}
+for(let i=0;i<4200;i++){const a=R()*TAU,h=rn(-.07,.07),k=i%3;let p;
+ if(k==0)p=[cos(a)*.17,-1.42+h,sin(a)*.17];else{const s=R(),side=i%2?1:-1;p=k==1?[side*.55*sin(PI*s),-1.42+.2*sin(TAU*s)+h,.2]:[side*(.08+.38*s),-1.45-.65*s+h*.6,.2+.1*sin(s*7)]}
+ put(p,tAt(-1.42)+R()*.3,[.62,.4,.22].map(c=>c*(.6+.8*Math.abs(sin(a*3)))),1,p)}
+const nBase=D.length/13;
+for(let k=0;k<2;k++)for(let i=0;i<2600;i++)D.push(0,0,0,0,1,.7,.3,2,k,0,0,R(),0);
+const VS=`
+attribute vec4 a,b,c;attribute float e;uniform float T,TH;varying vec3 col;
+const float PI=3.14159265,TE=14.8167,TBURN=9.21,TOUT=12.55;
+float sq(float x){return x*x;}
+float sm(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
+vec3 rotY(vec3 p,float t){return vec3(cos(t)*p.x-sin(t)*p.z,p.y,sin(t)*p.x+cos(t)*p.z);}
+vec3 fireCol(float h){return mix(vec3(.55,.035,.004),mix(vec3(1.,.24,.025),vec3(1.,.66,.24),sm((h-.5)*2.)),sm(h/.55));}
+vec3 helix(float t,float k){float h=clamp((t-.32)/3.13,0.,1.),an=.4+7.037*(t-.32)+k*PI,r=(.35+1.45*sin(PI*h*.85))*sm(h*7.);return vec3(cos(an)*r,-2.+3.95*h,sin(an)*r);}
+vec3 spark(float t,float k){
+ float s=k*2.-1.;t=mod(t,TE);
+ if(t<.32){float x=1.-t/.32;return vec3(s*5.5*x,-2.+.35*x*(1.-x),0);}
+ if(t<3.45)return helix(t,k);
+ if(t<TOUT)return mix(helix(3.45,k),rotY(vec3(0,.86,1.15),TH),sm((t-3.45)/.5));
+ float x=(t-TOUT)/(TE-TOUT);
+ vec3 p=mix(vec3(0,.5,0),vec3(s*5.5,-2.,0),sm(x));p.x+=s*sin(PI*x)*.6;p.y+=sin(PI*x)*1.3;p.z+=sin(PI*x*2.)*s*.7;return p;}
+void main(){
+ float type=b.w,seed=c.w;vec3 p,q=a.xyz;float size=2.;
+ if(type>1.5){
+  float lag=seed*seed*.55,k=c.x;p=spark(T-lag,k);
+  p+=(vec3(fract(seed*91.),fract(seed*57.),fract(seed*33.))-.5)*(.06+lag*.5);p.y-=lag*lag*.8;
+  col=fireCol(1.-seed)*1.5;size=seed<.08?5.:2.;
+  if(T>3.97&&T<TOUT)size=0.;
+  if(T>.32&&T<.8){float g=(T-.32)*3.5;if(seed>.6){p=vec3(0,-2,0)+normalize(vec3(fract(seed*91.),fract(seed*57.),fract(seed*33.))-.5)*g;col=vec3(1.5,1.,.6)*(1.-g/1.7);size=3.;}}
+ }else{
+  vec3 wq=rotY(q,TH),HERO=vec3(0,.87,1.17);
+  float x=sm((T-a.w)/.75);
+  if(x<=0.){gl_Position=vec4(2,2,2,1);gl_PointSize=0.;return;}
+  float hero=step(length(c.xyz-vec3(0,.808,1.09)),.05),bl0=mix(a.w+.35+fract(seed*7.)*.1,3.35,hero),o=sm((T-bl0)/.95);
+  if(type<.5){vec3 r=q-c.xyz;q=c.xyz+r*mix(.45,1.,o);}
+  float sway=sin(T*1.7+c.x*3.+c.y*2.)*.018*max(0.,q.y+1.42)*(type<.5?1.+e:.5);
+  q.x+=sway;
+  p=rotY(q,TH);
+  vec3 from=spark(a.w,step(.5,fract(seed*13.)));
+  p=mix(from,p,x)+vec3(sin(seed*40.),cos(seed*70.),sin(seed*90.))*sin(PI*x)*.22;
+  float d=length(a.xyz-HERO);
+  float light=exp(-sq((d-(T-3.85)*2.6)/.22))*step(3.85,T);
+  float beat=exp(-sq((T-7.73)/.085))+exp(-sq((T-8.47)/.085));
+  col=b.rgb*(1.+light*2.2+beat*1.3*exp(-d*1.6))+fireCol(.8)*(1.-x)*.9+fireCol(.6)*light*.25;
+  float tb=TBURN+1.42*sqrt(d)*(1.-.04*d)+.42*(vn(a.xyz*5.5)-.5)+.2*(vn(a.xyz*17.)-.5)-(type<.5?.22*e*e:0.);
+  float warn=sm((T-tb+.3)/.3),age=T-tb;
+  col=mix(col,fireCol(.9)*1.6,warn*warn);
+  if(age>0.){
+   col=mix(fireCol(max(0.,1.-age*1.6))*1.3,vec3(.09,.07,.08),sm((age-.45)/.5));
+   if(fract(seed*31.)>.97)col=fireCol(.7)*(1.+sin(T*20.+seed*90.));
+   float k=age-(1.-exp(-2.*age))/2.;
+   p+=vec3(sin(age*2.+seed*30.)*.2,.35+fract(seed*5.)*.6,cos(age*1.7+seed*50.)*.2)*k;
+   float g=sm((T-11.5-fract(seed*3.)*.5)/.7);
+   p=mix(p,vec3(0,.5,0),g);col=mix(col,fireCol(.8),g);
+   if(fract(seed*19.)>.45&&age>.8||g>.99)size=0.;
+  }
+ }
+ float zoom=1.+.18*sm((T-5.4)/2.4)*(1.-sm((T-9.9)/1.6));
+ p-=mix(vec3(0,-.15,0),rotY(vec3(0,.8,1.1),TH),(zoom-1.)*1.5);
+ float w=9.-p.z;
+ gl_Position=vec4(p.xy*vec2(.3333,1.)*zoom*3.8/w,-p.z*.2,1);
+ gl_PointSize=max(1.,size*.7)*step(.1,size);
+}`;
+const FS=`precision mediump float;varying vec3 col;void main(){vec3 c=pow(clamp(col,0.,1.),vec3(.4545));c=floor(c*14.+.5)/14.;gl_FragColor=vec4(c,1);}`;
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW);
+[['a',4,0],['b',4,16],['c',4,32],['e',1,48]].forEach(([n,s,o])=>{const l=gl.getAttribLocation(pg,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,52,o)});
+// their spin: it slows in the close-up and is zero when the hero lily faces the camera
+const ss=x=>{x=min(1,max(0,x));return x*x*(3-2*x)},TE=889/60,TS=[],TH=[0];
+for(let i=0;i<=1400;i++)TS.push(i*TE/1400);
+const spd=t=>.44*(1-.6*ss((t-5.4)/2.4)*(1-ss((t-9.9)/1.6)));
+for(let i=1;i<=1400;i++)TH.push(TH[i-1]+(spd(TS[i])+spd(TS[i-1]))/2*TE/1400);
+const th=t=>TH[t/TE*1400|0]-TH[8.9/TE*1400|0];
+gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,600,200);
+const uT=gl.getUniformLocation(pg,'T'),uH=gl.getUniformLocation(pg,'TH');
+let start=null;cv.onclick=()=>start=null;
+function loop(now){start??=now;const t=(now-start)/1000%TE;
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(uT,t);gl.uniform1f(uH,th(t));
+ gl.drawArrays(gl.POINTS,0,D.length/13);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

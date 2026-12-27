@@ -32,6 +32,7 @@ import { GameArtPage } from './pages/GameArtPage';
 import { TreasureAdminPage } from './pages/TreasureAdminPage';
 import { FpStoreAdminPage } from './pages/FpStoreAdminPage';
 import { PageXAdminPage } from './pages/PageXAdminPage';
+import { BannersAdminPage } from './pages/BannersAdminPage';
 import { InviteAdminPage } from './pages/InviteAdminPage';
 import { RewardsAdminPage } from './pages/RewardsAdminPage';
 import { ShareLinkPage } from './pages/ShareLinkPage';
@@ -55,7 +56,7 @@ import './admin.css';
  * table and owner/admin checks inside the functions. The checks below only decide what to
  * display. Never trust them for security.
  */
-type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges' | 'teamview' | 'behaviour' | 'vendors' | 'spread';
+type Tab = 'students' | 'team' | 'announcements' | 'billboards' | 'news' | 'events' | 'places' | 'shops' | 'ads' | 'findfriend' | 'share' | 'campus' | 'gamechallenges' | 'dailynotes' | 'cleanup' | 'feedback' | 'delivery' | 'categories' | 'rewards' | 'points' | 'analysis' | 'treasure' | 'crossmix' | 'gameart' | 'games' | 'security' | 'fpstore' | 'pagex' | 'invites' | 'community' | 'eventrequests' | 'anonymous' | 'gallery' | 'badges' | 'teamview' | 'behaviour' | 'vendors' | 'spread' | 'banners';
 
 function Shell({ role, children }: { role?: Role; children: ReactNode }) {
   return (
@@ -95,6 +96,7 @@ const sections: Section[] = [
   { id: 'rewards', label: 'Rewards and orders', group: 'Store', hint: 'Orders to hand over, the items students can get, and special offers.' },
   { id: 'fpstore', label: 'Friend Points store', group: 'Store', hint: 'The store students spend Friend Points in. Add products, then send one announcement.' },
   { id: 'delivery', label: 'Delivery places', group: 'Store', ownerOnly: true, hint: 'Where students can collect their orders.' },
+  { id: 'banners', label: 'Banners', group: 'Store', ownerOnly: true, hint: 'Animated profile banners: price, rarity, limit and dates.' },
   { id: 'pagex', label: 'Page X', group: 'Store', ownerOnly: true, hint: 'The half-price surprise that appears for active students.' },
   { id: 'students', label: 'Students', group: 'People', ownerOnly: true, hint: 'Find a student, adjust points, or suspend an account.' },
   { id: 'team', label: 'Team', group: 'People', ownerOnly: true, hint: 'Who can use this admin area.' },
@@ -205,6 +207,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'rewards' && <RewardsAdminPage />}
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}
       {tab === 'pagex' && owner && <PageXAdminPage />}
+      {tab === 'banners' && owner && <BannersAdminPage />}
       {tab === 'invites' && owner && <InviteAdminPage />}
       {tab === 'points' && owner && <PointsAdminPage />}
       {tab === 'analysis' && owner && <AnalysisPage />}

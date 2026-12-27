@@ -10,7 +10,7 @@
  *  - Pictures from storage are kept (up to a limit) so they load fast and use less data.
  *  - Changing VERSION below discards all saved files on the next visit.
  */
-const VERSION = 'v29';
+const VERSION = 'v30';
 const SHELL = `snacktic-shell-${VERSION}`;
 const RUNTIME = `snacktic-runtime-${VERSION}`;
 const IMAGES = `snacktic-images-${VERSION}`;
@@ -103,7 +103,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin === self.location.origin) {
-    if (request.mode === 'navigate' && !url.pathname.startsWith('/games/')) {
+    if (request.mode === 'navigate' && !url.pathname.startsWith('/games/') && !url.pathname.startsWith('/banners/')) {
       event.respondWith(networkFirstShell(request));
     } else {
       event.respondWith(staleWhileRevalidate(RUNTIME, request));

@@ -297,3 +297,5 @@ button.pf-row--link { width: 100%; text-align: left; font: inherit; color: inher
 .pf-chip--pick { cursor: pointer; font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--color-cream-line); color: var(--text-primary); }
 .pf-chip--pick[aria-pressed='true'] { background: var(--color-orange); border-color: var(--color-orange); color: #35231f; }
 .pf-yf__note { min-height: 1.4em; }
+.pf-owned { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pf-owned .pf-btn[aria-pressed="true"] { outline: 3px solid var(--color-orange); }

@@ -7,7 +7,8 @@ import { listMyBadges } from '../../features/gallery';
 import { getBalance, POINTS_CHANGED_EVENT } from '../../features/points';
 import { getMyInvite } from '../../features/invites/inviteService';
 import { useCountUp } from '../../shared/useCountUp';
-import { bannerCss, uploadAvatar } from './profileLook';
+import { BannerStrip } from '../../features/banners';
+import { uploadAvatar } from './profileLook';
 import { ImageFit, PhotoViewer } from '../../shared/ImageFit';
 import type { MyLook } from './profileLook';
 
@@ -57,7 +58,7 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
   const initial = profile.username.charAt(0).toUpperCase();
   return (
     <header className="pf-head">
-      <div className="pf-banner" style={{ background: bannerCss(look.banner, profile.username) }} aria-hidden="true" />
+      <BannerStrip className="pf-banner" banner={look.banner} name={profile.username} />
       <div className="pf-who">
         <div className="pf-photo">
           <button type="button" className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`} aria-label="View profile picture" disabled={!look.avatarUrl} onClick={() => setViewing(true)}>

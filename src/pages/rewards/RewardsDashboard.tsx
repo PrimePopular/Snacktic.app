@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
+import { BannerShop } from '../../features/banners';
 import { useAuth } from '../../features/authentication';
 import { validatePhone } from '../../features/authentication/validation';
 import { AdCard, useRotatedAds, weaveAds } from '../../features/ads';
@@ -265,6 +266,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
       </section>
 
       <FpBadge />
+      {profile && <BannerShop userId={profile.id} />}
       <MyVouchers refreshKey={voucherKey} />
       {liveChallenge && (
         <div className="fps-entry">

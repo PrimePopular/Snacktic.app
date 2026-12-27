@@ -80,15 +80,24 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
     setMenu(!menu);
   }
 
-  async function points(fn: () => Promise<unknown>, msg = 'Done') {
+  async function points<T>(fn: () => Promise<T>, msg = 'Done', after?: (r: T) => void) {
     if (guest) { setError('Create a free account to like, repost, save or reply.'); return; }
     setError('');
-    try { await fn(); window.dispatchEvent(new Event(POINTS_CHANGED_EVENT)); onChanged(); toast(msg, 'ok'); } catch (e) { const m = e instanceof Error ? e.message : 'Something went wrong.'; setError(m); toast(m, 'bad'); }
+    try {
+      const r = await fn();
+      window.dispatchEvent(new Event(POINTS_CHANGED_EVENT));
+      if (after && onPatch) after(r); else onChanged();
+      toast(msg, 'ok');
+    } catch (e) { const m = e instanceof Error ? e.message : 'Something went wrong.'; setError(m); toast(m, 'bad'); }
   }
 
   async function give() {
     const undo = post.canUndo;
-    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)), undo ? 'Points taken back' : 'Points given');
+    // Update this one post in place. Reloading the whole list made the page jump after a like.
+    await points(() => (undo ? takeBackContribution(post.id) : contributeToPost(post.id)), undo ? 'Like removed' : 'Liked', (total) => {
+      const diff = total - post.generated;
+      onPatch?.(post.id, undo ? { generated: total, myGiven: Math.max(0, post.myGiven + diff), canUndo: false } : { generated: total, myGiven: post.myGiven + diff, canUndo: true });
+    });
     let seen = false;
     try { seen = localStorage.getItem(TIP_KEY) === '1'; } catch { /* private mode */ }
     if (!undo && !seen) {

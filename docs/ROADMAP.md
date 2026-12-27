@@ -927,3 +927,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 ## Update 156 (Page X in Detective, "What are you into?")
 - SQL 092 now also lists Page X (27 pages). If 092 was already run: `insert into public.detective_pages (slug, label) values ('page-x', 'Page X') on conflict do nothing;` (nobody holds the badge yet, so nothing is lost).
 - SQL 094: "What are you into?" picks live in Profile > Settings > Your feed only (the pop-up after sign-up is built but NOT mounted: the first take is a quick intro; interests and school go in the second half, the advanced setup in the profile). A pick is a steady boost of 4 points on top of what likes teach the Feed.
+
+## Update 157 (like no longer jumps)
+- Liking or taking back a like changes that one post in place (no list reload). Wording: "Liked" / "Like removed".
+- SQL 095: the Feed's bit of luck stays the same for an hour, so a reload never reshuffles the page.
+- "How each badge is earned" is now OWNER only and folded away; admins see only Event Creator requests when there are some.

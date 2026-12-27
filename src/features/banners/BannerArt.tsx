@@ -32,7 +32,7 @@ export function BannerStrip({ banner, name, className }: { banner: string | null
   const anim = isAnimBanner(banner);
   return (
     <>
-      <div className={`${className}${anim ? ' bn-strip' : ''}`} style={anim ? undefined : { background: bannerCss(banner, name) }}>
+      <div className={`${className} bn-box${anim ? ' bn-strip' : ''}`} style={anim ? undefined : { background: bannerCss(banner, name) }}>
         {anim && banner && <BannerArt slug={animSlug(banner)} />}
         <button type="button" className="bn-tap" aria-label="View banner" onClick={() => setOpen(true)} />
       </div>

@@ -947,3 +947,7 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Six HTML banners in `public/banners/` (Moonlit Jasmine, Ember Lily, Crimson Farewell, Burning Bouquet, Digit Galaxy, Ice Bloom). They load only when seen (iframe, sandboxed), never at app start. Reduced-motion users get a still card.
 - Rewards: "Banners" shop (tap to preview, one plays at a time, Buy with points). Edit profile: owned banners to pick. Tapping any profile banner opens it alone, in front.
 - Admin > Banners (owner): price, rarity, limit, dates, on/off. Ended banners leave the shop; owners keep theirs.
+
+## Update 161 (banner fixes)
+- Fixed: the tap layer of a plain-colour profile banner covered the whole page (Edit profile opened the banner). Now it only covers the banner.
+- Banner shop: the card most in view plays by itself (one at a time); no tap needed.

@@ -28,6 +28,17 @@ export function BannerShop({ userId }: { userId: string }) {
     return () => window.removeEventListener(POINTS_CHANGED_EVENT, read);
   }, []);
 
+  useEffect(() => {
+    if (!list || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => {
+      const best = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const slug = best?.target.getAttribute('data-slug');
+      if (slug) setLive(slug);
+    }, { threshold: [0.6, 0.9] });
+    document.querySelectorAll('.bn-card[data-slug]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [list]);
+
   async function buy(b: ShopBanner) {
     setBusy(b.slug);
     try { await buyBanner(b.slug); notifyPointsChanged(); toast(`${bannerInfo(b.slug).name} is yours`, 'ok'); await load(); } catch (e) { toast(e instanceof Error ? e.message : 'Could not buy it.', 'bad'); }
@@ -51,10 +62,10 @@ export function BannerShop({ userId }: { userId: string }) {
           const info = bannerInfo(b.slug);
           const playing = live === b.slug;
           return (
-            <article key={b.slug} className="bn-card">
+            <article key={b.slug} className="bn-card" data-slug={b.slug}>
               <div className="bn-card__pic">
                 <BannerArt slug={b.slug} play={playing} />
-                {!playing && <button type="button" className="bn-card__play" onClick={() => setLive(b.slug)}>Tap to preview</button>}
+                {!playing && <button type="button" className="bn-card__play" onClick={() => setLive(b.slug)}>Preview</button>}
                 {playing && <button type="button" className="bn-tap" aria-label="View full banner" onClick={() => setFull(b.slug)} />}
               </div>
               <div className="bn-card__row">

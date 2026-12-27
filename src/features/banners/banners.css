@@ -25,3 +25,4 @@
 .bn-adm { display: grid; gap: 14px; }
 .bn-adm__row { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle, rgb(0 0 0 / .1)); }
 .bn-adm__grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.bn-box { position: relative; overflow: hidden; }

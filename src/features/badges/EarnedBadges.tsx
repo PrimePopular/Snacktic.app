@@ -1,32 +1,42 @@
 import { useEffect, useState } from 'react';
-import { EARNED_INFO, myEarnedBadges, setEarnedHidden } from './earnedService';
-import type { EarnedBadge, EarnedSlug } from './earnedService';
+import { useAuth } from '../authentication';
+import { decideEventCreator, EARNED_INFO, eventCreatorRequests } from './earnedService';
+import type { CreatorRequest, EarnedSlug } from './earnedService';
 import { toast } from '../../shared/toast';
 
-/** Profile > Badges: the badges you earn. Earned ones can be hidden from other people. */
+/** Admins only: every badge people can earn, how it is earned, and Event Creator requests waiting for a yes. Everyone else never sees this. */
 export function EarnedBadges() {
-  const [list, setList] = useState<EarnedBadge[] | null>(null);
-  useEffect(() => { let on = true; void myEarnedBadges().then((l) => on && setList(l)); return () => { on = false; }; }, []);
-  async function hide(slug: EarnedSlug, hidden: boolean) {
-    setList((cur) => cur?.map((b) => (b.slug === slug ? { ...b, hidden } : b)) ?? cur);
-    try { await setEarnedHidden(slug, hidden); toast(hidden ? 'Hidden from your profile' : 'Shown on your profile', 'ok'); } catch (e) { setList((cur) => cur?.map((b) => (b.slug === slug ? { ...b, hidden: !hidden } : b)) ?? cur); toast(e instanceof Error ? e.message : 'Could not change that.', 'bad'); }
+  const { profile } = useAuth();
+  const isTeam = profile?.role === 'owner' || profile?.role === 'admin';
+  const [reqs, setReqs] = useState<CreatorRequest[]>([]);
+  useEffect(() => { if (isTeam) void eventCreatorRequests().then(setReqs); }, [isTeam]);
+  if (!isTeam) return null;
+  async function decide(r: CreatorRequest, ok: boolean) {
+    try { await decideEventCreator(r.userId, ok); setReqs((c) => c.filter((x) => x.userId !== r.userId)); toast(ok ? `${r.username} is now an Event Creator` : 'Request declined', 'ok'); } catch (e) { toast(e instanceof Error ? e.message : 'Could not save that.', 'bad'); }
   }
   const slugs = Object.keys(EARNED_INFO) as EarnedSlug[];
   return (
-    <section className="earned" aria-label="Badges you earn">
-      <h3 className="pf-sub">Badges you earn</h3>
-      <ul className="earned__list">
-        {slugs.map((s) => {
-          const got = list?.find((b) => b.slug === s);
-          const info = EARNED_INFO[s];
-          return (
-            <li key={s} className={`earned__item${got ? '' : ' earned__item--locked'}`}>
-              <span className="earned__emoji" aria-hidden="true">{info.emoji}</span>
-              <span className="earned__text"><strong>{info.name}</strong><small>{got ? `Earned ${new Date(got.earnedAt).toLocaleDateString()}` : info.how}</small></span>
-              {got && <button type="button" className="pf-share" aria-pressed={got.hidden} onClick={() => void hide(s, !got.hidden)}>{got.hidden ? 'Show' : 'Hide'}</button>}
+    <section className="earned" aria-label="Team only: earnable badges">
+      <h3 className="pf-sub">Team only: badges people can earn</h3>
+      {reqs.length > 0 && (
+        <ul className="earned__list">
+          {reqs.map((r) => (
+            <li key={r.userId} className="earned__item">
+              <span className="earned__emoji" aria-hidden="true">🎟️</span>
+              <span className="earned__text"><strong>{r.username} wants the Event Creator badge</strong><small>{r.events} approved events</small></span>
+              <button type="button" className="pf-share" onClick={() => void decide(r, true)}>Approve</button>
+              <button type="button" className="pf-share" onClick={() => void decide(r, false)}>No</button>
             </li>
-          );
-        })}
+          ))}
+        </ul>
+      )}
+      <ul className="earned__list">
+        {slugs.map((s) => (
+          <li key={s} className="earned__item">
+            <span className="earned__emoji" aria-hidden="true">{EARNED_INFO[s].emoji}</span>
+            <span className="earned__text"><strong>{EARNED_INFO[s].name}</strong><small>{EARNED_INFO[s].how}</small></span>
+          </li>
+        ))}
       </ul>
     </section>
   );

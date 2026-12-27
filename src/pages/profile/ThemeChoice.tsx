@@ -27,14 +27,13 @@ export function ThemePicker() {
     <div className="theme-picker" role="group" aria-label="Appearance">
       <span className="theme-picker__label">Appearance</span>
       <div className="theme-picker__row">
-        {options.map(([v, label, svg]) => (
-          <button key={v} type="button" className="theme-picker__btn" aria-pressed={value === v} disabled={v !== 'light' && !open} onClick={() => { setValue(v); setTheme(v); }}>
+        {options.filter(([v]) => v === 'light' || open).map(([v, label, svg]) => (
+          <button key={v} type="button" className="theme-picker__btn" aria-pressed={value === v} onClick={() => { setValue(v); setTheme(v); }}>
             {svg}
             <span>{label}</span>
           </button>
         ))}
       </div>
-      {!open && <small className="text-secondary">Dark mode is locked. Open Snacktic between 9pm and midnight to earn the Night Crawler badge and unlock it.</small>}
       <span className="theme-picker__label">Look</span>
       <div className="theme-picker__row">
         {looks.map(([v, label]) => (

@@ -4,10 +4,10 @@ import { supabase } from '../../services/database';
 export type EarnedSlug = 'night-crawler' | 'amebo' | 'event-creator';
 export interface EarnedBadge { slug: EarnedSlug; earnedAt: string; hidden: boolean }
 
-export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; how: string; moment: string }> = {
-  'night-crawler': { name: 'Night Crawler', emoji: '🌙', how: 'Open Snacktic between 9pm and midnight.', moment: 'You showed up after dark. Dark mode is now unlocked for you. Find it in Profile, Settings, Look and sound.' },
-  amebo: { name: 'Amebo', emoji: '🤫', how: 'Read every post of an Anonymous night.', moment: 'You read everything. Nothing gets past you. Shhh.' },
-  'event-creator': { name: 'Event Creator', emoji: '🎟️', how: 'Get 100 of your events approved.', moment: 'A hundred events and counting. You make things happen on campus.' },
+export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; color: string; about: string; how: string; moment: string }> = {
+  'night-crawler': { name: 'Night Crawler', emoji: '🌙', color: '#4b3fa8', about: 'For people who show up after dark. It also opens dark mode.', how: 'Open Snacktic between 9pm and midnight.', moment: 'You showed up after dark. Dark mode is now unlocked for you. Find it in Profile, Settings, Look and sound.' },
+  amebo: { name: 'Amebo', emoji: '🤫', color: '#c0507a', about: 'For people who read everything.', how: 'Read every post of an Anonymous night.', moment: 'You read everything. Nothing gets past you. Shhh.' },
+  'event-creator': { name: 'Event Creator', emoji: '🎟️', color: '#d08a1e', about: 'For people who keep the campus busy with events.', how: 'Get 100 events approved, then the team says yes.', moment: 'A hundred events and counting. You make things happen on campus.' },
 };
 
 const DARK_KEY = 'snacktic.darkUnlocked';
@@ -39,7 +39,7 @@ export async function earnAmebo(): Promise<boolean> { const got = await rpc<bool
 export async function earnEventCreator(): Promise<boolean> { const got = await rpc<boolean>('earn_event_creator'); if (got) announce('event-creator'); return !!got; }
 export async function myEarnedBadges(): Promise<EarnedBadge[]> {
   const list = (await rpc<EarnedBadge[]>('my_earned_badges')) ?? [];
-  if (list.some((b) => b.slug === 'night-crawler')) setDarkUnlocked(true);
+  setDarkUnlocked(list.some((b) => b.slug === 'night-crawler'));
   return list;
 }
 export async function setEarnedHidden(slug: EarnedSlug, hidden: boolean): Promise<void> {
@@ -48,3 +48,20 @@ export async function setEarnedHidden(slug: EarnedSlug, hidden: boolean): Promis
   if (error) throw new Error(error.message);
 }
 export async function earnedBadgesOf(userId: string): Promise<EarnedSlug[]> { return (await rpc<EarnedSlug[]>('earned_badges_of', { p_user: userId })) ?? []; }
+
+/** What anyone may see on a profile. Earned ones carry only a slug; the rest carry their own look. */
+export interface PublicBadge { kind: 'earned' | 'special' | 'gallery'; ref: string; name?: string; emoji?: string; color?: string }
+export async function publicBadgesOf(userId: string): Promise<PublicBadge[]> { return (await rpc<PublicBadge[]>('public_badges_of', { p_user: userId })) ?? []; }
+export async function myBadgeHides(): Promise<string[]> { return (await rpc<string[]>('my_badge_hides')) ?? []; }
+export async function setBadgeHidden(kind: PublicBadge['kind'], ref: string, hidden: boolean): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('set_badge_hidden', { p_kind: kind, p_ref: ref, p_hidden: hidden });
+  if (error) throw new Error(error.message);
+}
+export interface CreatorRequest { userId: string; username: string; events: number; at: string }
+export const eventCreatorRequests = async (): Promise<CreatorRequest[]> => (await rpc<CreatorRequest[]>('admin_event_creator_requests')) ?? [];
+export async function decideEventCreator(userId: string, ok: boolean): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('admin_decide_event_creator', { p_user: userId, p_ok: ok });
+  if (error) throw new Error(error.message);
+}

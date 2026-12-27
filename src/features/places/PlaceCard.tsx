@@ -41,7 +41,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
   const map = mapUrl ? { openUrl: mapUrl } : undefined;
 
   return (
-    <div className="place-wrap">
+    <>
       <FeedCard
         title={place.name}
         categoryId={place.categoryId}
@@ -53,13 +53,13 @@ export function PlaceCard({ place }: PlaceCardProps) {
         status={actions.status}
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
+        extra={mapUrl ? <a className="place-go" href={mapUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordInterest(place.categoryId, 3)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z" /><circle cx="12" cy="9.500" r="2.500" /></svg>Directions</a> : undefined}
         onOpen={() => {
           trackOpen('place', place.id);
           recordInterest(place.categoryId, 2);
           setOpen(true);
         }}
       />
-      {mapUrl && <a className="place-go" href={mapUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordInterest(place.categoryId, 3)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z" /><circle cx="12" cy="9.500" r="2.500" /></svg>Directions</a>}
       <DetailSheet
         open={open}
         onClose={() => setOpen(false)}
@@ -76,6 +76,6 @@ export function PlaceCard({ place }: PlaceCardProps) {
         map={map}
         contact={links.length > 0 ? { heading: 'Go there or get in touch', links } : undefined}
       />
-    </div>
+    </>
   );
 }

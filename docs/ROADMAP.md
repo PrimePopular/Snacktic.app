@@ -909,3 +909,11 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Game gallery: same poster tiles with a level bar in each game's colour.
 - Play Together: "how it works" three steps, big Scan button, press feedback.
 - Places: Directions button under each place card (card size unchanged).
+
+## Update 154 (badges v2)
+- SQL 091. Earned badges now sit on the same "My badges" shelf (tap for details, no "how to earn" text). Any badge can be hidden from your public profile.
+- Other people's profiles show their visible badges (Admin/Helper badges and the owner never show).
+- Dark mode is locked for everyone, admins too, and is not even listed in Look and sound until Night Crawler is earned. Per account, not per phone.
+- Event Creator: 100 approved events sends a request; an admin approves it (admins/owner cannot earn it). Admin-only panel in Profile > Badges shows requests and how each badge is earned.
+- Directions button now sits inside the place card.
+- Later: customise your feed, notifications and newsletter. Detective badge (shows names of all badges, never how) - qualification undecided.

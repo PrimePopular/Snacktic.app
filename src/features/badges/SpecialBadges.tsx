@@ -4,6 +4,8 @@ import { Link } from '../../core/router';
 import { listMyBadges, Medal } from '../gallery';
 import type { Badge } from '../gallery';
 import { Button, Modal, TextField } from '../../shared/components';
+import { EARNED_INFO, myBadgeHides, myEarnedBadges, setBadgeHidden } from './earnedService';
+import type { EarnedBadge, EarnedSlug, PublicBadge } from './earnedService';
 import {
   announceBadgesChanged, BADGES_CHANGED, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, perksOf, respondBadgeTransfer, transferSpecialBadge,
 } from './badgeService';
@@ -22,6 +24,20 @@ export function SpecialBadges() {
   const [open, setOpen] = useState<string | null>(null);
   const [passing, setPassing] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
+  const [earned, setEarned] = useState<EarnedBadge[]>([]);
+  const [earnedOpen, setEarnedOpen] = useState<EarnedSlug | null>(null);
+  const [hides, setHides] = useState<string[]>([]);
+  const earnedId = useId();
+  const isHidden = (kind: PublicBadge['kind'], ref: string) => hides.includes(`${kind}:${ref}`);
+  async function toggleHide(kind: PublicBadge['kind'], ref: string) {
+    const now = !isHidden(kind, ref);
+    const key = `${kind}:${ref}`;
+    setHides((h) => (now ? [...h, key] : h.filter((x) => x !== key)));
+    try { await setBadgeHidden(kind, ref, now); } catch { setHides((h) => (now ? h.filter((x) => x !== key) : [...h, key])); }
+  }
+  const hideBtn = (kind: PublicBadge['kind'], ref: string) => (
+    <button type="button" className="link-button" aria-pressed={isHidden(kind, ref)} onClick={() => void toggleHide(kind, ref)}>{isHidden(kind, ref) ? 'Show this badge on my profile' : 'Hide this badge from my profile'}</button>
+  );
   const [username, setUsername] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,6 +50,8 @@ export function SpecialBadges() {
     if (!profile) return;
     load();
     void listMyBadges().then(setGallery);
+    void myEarnedBadges().then(setEarned);
+    void myBadgeHides().then(setHides);
     window.addEventListener(BADGES_CHANGED, load);
     return () => window.removeEventListener(BADGES_CHANGED, load);
   }, [profile, load]);
@@ -94,8 +112,16 @@ export function SpecialBadges() {
         </div>
       ))}
 
-      {held.length + galleryBadges.length > 0 ? (
+      {held.length + galleryBadges.length + earned.length > 0 ? (
         <ul className="badges-row__list">
+          {earned.map((b) => (
+            <li key={b.slug}>
+              <button type="button" onClick={() => setEarnedOpen(b.slug)} aria-label={`${EARNED_INFO[b.slug].name} badge. View details`}>
+                <Medal emoji={EARNED_INFO[b.slug].emoji} color={EARNED_INFO[b.slug].color} seed={b.slug} size={56} />
+                <span>{EARNED_INFO[b.slug].name}</span>
+              </button>
+            </li>
+          ))}
           {held.map((b) => (
             <li key={b.id}>
               <button type="button" onClick={() => { setOpen(b.id); setMessage(null); }} aria-label={`${b.name} badge, number ${b.serial}. View details`}>
@@ -150,6 +176,7 @@ export function SpecialBadges() {
                 <button type="button" className="link-button" onClick={() => { setPassing(true); setMessage(null); }}>Pass this badge on</button>
               )
             ) : null}
+            {shown.grantsRole ? null : hideBtn('special', shown.slug)}
             {message && <p className={message.ok ? 'form-notice' : 'form-error'} role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
             <Button variant="secondary" onClick={close}>Close</Button>
           </div>
@@ -167,7 +194,21 @@ export function SpecialBadges() {
             <p className="text-small text-secondary">Badge code</p>
             <p className="badge-card__code">{galleryOpen.code}</p>
             <p className="text-small text-secondary">{new Date(galleryOpen.earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            {hideBtn('gallery', galleryOpen.gameId)}
             <Button variant="secondary" onClick={() => setGalleryOpen(null)}>Close</Button>
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={earnedOpen !== null} onClose={() => setEarnedOpen(null)} labelledBy={earnedId}>
+        {earnedOpen && (
+          <div className="badge-card">
+            <Medal emoji={EARNED_INFO[earnedOpen].emoji} color={EARNED_INFO[earnedOpen].color} size={110} seed={earnedOpen} label={`${EARNED_INFO[earnedOpen].name} badge`} />
+            <h2 id={earnedId}>{EARNED_INFO[earnedOpen].name}</h2>
+            <p className="text-secondary">{EARNED_INFO[earnedOpen].about}</p>
+            <p className="text-small text-secondary">Earned {new Date(earned.find((b) => b.slug === earnedOpen)?.earnedAt ?? Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            {hideBtn('earned', earnedOpen)}
+            <Button variant="secondary" onClick={() => setEarnedOpen(null)}>Close</Button>
           </div>
         )}
       </Modal>

@@ -1,5 +1,4 @@
-.place-wrap { display: grid; gap: 6px; }
-.place-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--color-cream-line); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; font-size: var(--text-sm); text-decoration: none; transition: transform .15s cubic-bezier(.3, 1.4, .5, 1); }
+.place-go { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 10px 0; padding: 8px 14px; border-radius: 999px; background: var(--color-orange-soft); color: var(--text-primary); font-weight: 800; font-size: var(--text-sm); text-decoration: none; transition: transform .15s cubic-bezier(.3, 1.4, .5, 1); }
 .place-go:active { transform: scale(.95); }
 .place-go:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .place-go { transition: none; } }

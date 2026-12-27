@@ -4,8 +4,10 @@ import { getPublicProfile, getSnackticProfile, ownerSetSnackticProfile } from '.
 import type { PublicProfile, SnackticProfile } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import { PhotoViewer } from '../../shared/ImageFit';
-import { EARNED_INFO, earnedBadgesOf } from '../badges';
-import type { EarnedSlug } from '../badges';
+import { EARNED_INFO, publicBadgesOf } from '../badges';
+import type { PublicBadge } from '../badges';
+import { Medal } from '../gallery';
+import '../gallery/medal.css';
 
 function Back({ onBack }: { onBack: () => void }) {
   return (
@@ -19,8 +21,8 @@ function Back({ onBack }: { onBack: () => void }) {
 export function PersonHeader({ userId, onBack }: { userId: string; onBack: () => void }) {
   const [info, setInfo] = useState<PublicProfile | null | undefined>(undefined);
   useEffect(() => { void getPublicProfile(userId).then(setInfo).catch(() => setInfo(null)); }, [userId]);
-  const [earned, setEarned] = useState<EarnedSlug[]>([]);
-  useEffect(() => { void earnedBadgesOf(userId).then(setEarned); }, [userId]);
+  const [badges, setBadges] = useState<PublicBadge[]>([]);
+  useEffect(() => { void publicBadgesOf(userId).then(setBadges); }, [userId]);
   const name = info?.username ?? 'Student';
   const [viewing, setViewing] = useState(false);
   return (
@@ -31,7 +33,16 @@ export function PersonHeader({ userId, onBack }: { userId: string; onBack: () =>
         <button type="button" className="sp-avatar sp-avatar--xl sp-avatar--btn" aria-label={`View ${name}'s picture`} disabled={!info?.avatarUrl} onClick={() => setViewing(true)}>{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</button>
         {viewing && info?.avatarUrl && <PhotoViewer src={info.avatarUrl} name={name} onClose={() => setViewing(false)} />}
         <h2>{name}</h2>
-        {earned.length > 0 && <p className="sp-prof__earned" aria-label="Badges">{earned.map((s) => <span key={s} title={EARNED_INFO[s].name} role="img" aria-label={EARNED_INFO[s].name}>{EARNED_INFO[s].emoji}</span>)}</p>}
+        {badges.length > 0 && (
+          <ul className="sp-prof__badges" aria-label="Badges">
+            {badges.map((b) => {
+              const e = b.kind === 'earned' ? EARNED_INFO[b.ref as keyof typeof EARNED_INFO] : undefined;
+              if (b.kind === 'earned' && !e) return null;
+              const name = e?.name ?? b.name ?? 'Badge';
+              return <li key={`${b.kind}:${b.ref}`} title={name}><Medal emoji={e?.emoji ?? b.emoji ?? '🏅'} color={e?.color ?? b.color ?? '#f28c28'} seed={b.ref} size={40} label={name} /></li>;
+            })}
+          </ul>
+        )}
         {info?.bio && <p>{info.bio}</p>}
         {info && <p className="sp-prof__counts"><strong>{info.posts}</strong> posts · <strong>{info.reposts}</strong> reposts</p>}
       </div>

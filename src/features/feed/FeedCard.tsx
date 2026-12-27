@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CardArt } from './CardArt';
 import './feed.css';
 import { Thumb } from '../../shared/Thumb';
@@ -43,6 +44,8 @@ interface FeedCardProps {
   onToggleSaved: () => void;
   onShare: () => void;
   onOpen: () => void;
+  /** Extra content inside the card, under the text (for example a Directions button). */
+  extra?: ReactNode;
 }
 
 export function HeartIcon({ filled }: { filled: boolean }) {
@@ -68,7 +71,7 @@ export function ShareIcon() {
  * The shared card for events and places: picture across the top (or the default art), a big title,
  * and a slim row with a like and a share button. Tapping the picture or title opens the details.
  */
-export function FeedCard({ title, categoryId, imageUrl, imagePath, categoryName, tag, pill, meta, saved, status, onToggleSaved, onShare, onOpen }: FeedCardProps) {
+export function FeedCard({ title, categoryId, imageUrl, imagePath, categoryName, tag, pill, meta, saved, status, onToggleSaved, onShare, onOpen, extra }: FeedCardProps) {
   const tint = (categoryId ?? 0) % 3;
 
   return (
@@ -82,6 +85,7 @@ export function FeedCard({ title, categoryId, imageUrl, imagePath, categoryName,
         <span className="feed-card__title">{title}</span>
         {meta && <span className="feed-card__meta">{meta}</span>}
       </button>
+      {extra}
       <div className="feed-card__row">
         <span className="feed-card__source">
           <span className="feed-card__avatar" aria-hidden="true">

@@ -13,8 +13,8 @@ export function BadgeMoment() {
     return () => window.removeEventListener(BADGE_EVENT, on);
   }, []);
   useEffect(() => {
+    if (status === 'signed-out') setDarkUnlocked(false);
     if (status !== 'signed-in' || !profile) return undefined;
-    if (profile.role === 'owner' || profile.role === 'admin' || profile.role === 'editor') setDarkUnlocked(true);
     void myEarnedBadges();
     const check = () => { if (new Date().getHours() >= 21) void earnNightCrawler(); };
     check();

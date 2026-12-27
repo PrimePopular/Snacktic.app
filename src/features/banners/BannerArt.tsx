@@ -20,8 +20,8 @@ export function BannerArt({ slug, play = true }: { slug: string; play?: boolean 
   const still = calm();
   return (
     <div ref={box} className="bn-art" data-still={still ? '1' : undefined}>
+      <img className="bn-art__pic" src={`/banners/${slug}.jpg`} alt="" loading="lazy" draggable={false} />
       {play && seen && !still && <iframe className="bn-art__frame" src={`/banners/${slug}.html`} title={bannerInfo(slug).name} sandbox="allow-scripts" tabIndex={-1} aria-hidden="true" />}
-      {(!play || still) && <span className="bn-art__name">{bannerInfo(slug).name}</span>}
     </div>
   );
 }

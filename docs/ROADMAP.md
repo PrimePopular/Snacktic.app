@@ -951,3 +951,6 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 ## Update 161 (banner fixes)
 - Fixed: the tap layer of a plain-colour profile banner covered the whole page (Edit profile opened the banner). Now it only covers the banner.
 - Banner shop: the card most in view plays by itself (one at a time); no tap needed.
+
+## Update 162 (banner pictures)
+- Each banner has a still picture (`public/banners/<slug>.jpg`, 18-56 KB). The shop shows only pictures (nothing heavy plays); tap a card to watch it move full size. Profile banners show the picture first, the animation plays over it.

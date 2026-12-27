@@ -1,5 +1,6 @@
 .bn-art { position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; background: #000; display: grid; place-items: center; }
-.bn-art__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; display: block; }
+.bn-art__pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bn-art__frame { z-index: 1; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; display: block; }
 .bn-art__name { color: #fff; font-family: var(--font-heading); font-weight: 800; opacity: .85; }
 .bn-art[data-still] { background: linear-gradient(135deg, #1b1330, #3a1d4a); }
 .bn-strip { position: relative; height: auto !important; aspect-ratio: 3 / 1; overflow: hidden; }

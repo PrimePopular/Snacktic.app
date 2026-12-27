@@ -11,11 +11,10 @@ import './banners.css';
 
 const dateText = (iso: string): string => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
-/** Banners for sale in Rewards. Tap one to preview it; only one plays at a time. */
+/** Banners for sale in Rewards.  */
 export function BannerShop({ userId }: { userId: string }) {
   const [list, setList] = useState<ShopBanner[] | null>(null);
-  const [live, setLive] = useState<string | null>(null);
-  const [full, setFull] = useState<string | null>(null);
+    const [full, setFull] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [balance, setBalance] = useState(0);
 
@@ -27,17 +26,6 @@ export function BannerShop({ userId }: { userId: string }) {
     window.addEventListener(POINTS_CHANGED_EVENT, read);
     return () => window.removeEventListener(POINTS_CHANGED_EVENT, read);
   }, []);
-
-  useEffect(() => {
-    if (!list || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver((entries) => {
-      const best = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      const slug = best?.target.getAttribute('data-slug');
-      if (slug) setLive(slug);
-    }, { threshold: [0.6, 0.9] });
-    document.querySelectorAll('.bn-card[data-slug]').forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [list]);
 
   async function buy(b: ShopBanner) {
     setBusy(b.slug);
@@ -60,13 +48,12 @@ export function BannerShop({ userId }: { userId: string }) {
       <div className="bn-grid">
         {list.map((b) => {
           const info = bannerInfo(b.slug);
-          const playing = live === b.slug;
           return (
-            <article key={b.slug} className="bn-card" data-slug={b.slug}>
+            <article key={b.slug} className="bn-card">
               <div className="bn-card__pic">
-                <BannerArt slug={b.slug} play={playing} />
-                {!playing && <button type="button" className="bn-card__play" onClick={() => setLive(b.slug)}>Preview</button>}
-                {playing && <button type="button" className="bn-tap" aria-label="View full banner" onClick={() => setFull(b.slug)} />}
+                <BannerArt slug={b.slug} play={false} />
+                <button type="button" className="bn-card__play" onClick={() => setFull(b.slug)}>Watch it move</button>
+                <button type="button" className="bn-tap" aria-label={`Watch ${info.name}`} onClick={() => setFull(b.slug)} />
               </div>
               <div className="bn-card__row">
                 <div>

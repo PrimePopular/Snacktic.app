@@ -388,3 +388,11 @@ export async function adminDeleteReward(reward: Reward): Promise<void> {
   }
   if (reward.imagePath) await removePicture(reward.imagePath).catch(() => undefined);
 }
+
+export interface PointsBank { created: number; held: number; bank: number; pool: number; total: number }
+/** Owner only: points created so far, points people hold, and what the Snacktic account holds. */
+export async function ownerPointsBank(): Promise<PointsBank> {
+  const { data, error } = await client().rpc('owner_points_bank');
+  if (error) throw new Error(error.message);
+  return data as PointsBank;
+}

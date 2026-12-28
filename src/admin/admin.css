@@ -292,3 +292,8 @@ html[data-theme='dark'] .admin-shell { --bg-page: #000000; --border: #2a2a2a; }
 .behaviour__track { height: 10px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; }
 .behaviour__track span { display: block; height: 100%; border-radius: 999px; background: var(--color-orange); }
 .behaviour__num { grid-column: 1 / -1; color: var(--text-secondary); font-size: 0.8rem; }
+.pa-bank { display: grid; gap: 8px; margin: 12px 0; }
+.pa-bank h2 { margin: 0; }
+.pa-bank__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.pa-bank__row strong { display: block; font-size: 1.5rem; font-family: var(--font-heading); }
+.pa-bank__row span { color: var(--text-secondary); font-size: .85rem; }

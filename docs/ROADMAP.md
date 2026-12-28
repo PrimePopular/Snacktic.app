@@ -988,3 +988,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - SQL 102: Phoenix Bloom and Christmas Window banners (switched off until set up in Admin > Banners).
 - SQL 103 (re-creates `feed_settle`): points on a post nobody claims go to the Snacktic pool, they do not vanish. Needed because 079 was run after 084.
 - Rule file: `docs/PLACEMENT.md`.
+
+## Update 168 (points bank, mascot)
+- SQL 104: `snacktic_bank`. Every spend (rewards, game retries and speed-ups, banners), reversal and negative admin adjustment lands in the Snacktic bank; refunds come back out. Old spending is counted once. Owner sees created / held / bank in Admin > Points analysis. Unclaimed post points still go to `snacktic_pool` and are added into the bank total.
+- Mascot (big sizes): eyes follow your finger or mouse; tap it and it smiles, winks, or shows hearts.
+- Tour: menu names fixed (Feed, not Billboards) and a new "Badges to collect" step with the late-night hint (9 to midnight).
+- Link previews on the new domain: set `VITE_SITE_URL` = `https://snacktic.com` in Cloudflare Pages > Settings > Environment variables, then redeploy.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
 export type Expression = 'idle' | 'happy' | 'wow' | 'sad' | 'think' | 'love' | 'wink' | 'angry' | 'sparkle';
@@ -38,6 +38,34 @@ export function MascotRig({ expression = 'idle', talking = false, look, lean = 0
   expression?: Expression; talking?: boolean; look?: { x: number; y: number } | null; lean?: number; size?: number; bob?: boolean;
 }) {
   const [talkIdx, setTalkIdx] = useState(0);
+  const root = useRef<HTMLSpanElement>(null);
+  // The eyes follow your finger or mouse (big mascots only, and only when the screen is not already steering them).
+  const [gaze, setGaze] = useState<{ x: number; y: number } | null>(null);
+  const [poke, setPoke] = useState<Expression | null>(null);
+  useEffect(() => {
+    if (look !== undefined || size < 90) return undefined;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        const r = root.current?.getBoundingClientRect();
+        if (!r || r.width === 0) return;
+        const dx = (e.clientX - (r.left + r.width / 2)) / 220;
+        const dy = (e.clientY - (r.top + r.height * 0.4)) / 220;
+        setGaze({ x: Math.max(-1, Math.min(1, dx)), y: Math.max(-1, Math.min(1, dy)) });
+      });
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => { window.removeEventListener('pointermove', move); if (raf) window.cancelAnimationFrame(raf); };
+  }, [look, size]);
+  // Tap the mascot: it answers with a happy face (hearts on a second tap in a row).
+  const pokes = useRef(0);
+  function tap() {
+    pokes.current += 1;
+    setPoke(pokes.current % 3 === 0 ? 'love' : pokes.current % 3 === 1 ? 'happy' : 'wink');
+    window.setTimeout(() => setPoke(null), 1100);
+  }
   useEffect(() => {
     if (!talking) return;
     const id = window.setInterval(() => setTalkIdx((i) => (i + 1) % TALK.length), 130);
@@ -57,17 +85,18 @@ export function MascotRig({ expression = 'idle', talking = false, look, lean = 0
     loop();
     return () => window.clearTimeout(t);
   }, [expression, talking]);
-  const face = FACE[flick ?? expression];
+  const face = FACE[poke ?? flick ?? expression];
   const eyes = EYES[face.eyes];
   const mouthKey = talking && (expression === 'idle' || expression === 'happy' || expression === 'think') ? TALK[talkIdx] : face.mouth;
   const mouth = MOUTHS[mouthKey];
-  const lx = Math.max(-1, Math.min(1, look?.x ?? 0)) * 9;
-  const ly = Math.max(-1, Math.min(1, look?.y ?? 0)) * 6;
+  const eye = look ?? gaze;
+  const lx = Math.max(-1, Math.min(1, eye?.x ?? 0)) * 9;
+  const ly = Math.max(-1, Math.min(1, eye?.y ?? 0)) * 6;
   const height = (size * H) / W;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const wrap: CSSProperties = { width: size, height, transform: `rotate(${lean}deg)` };
   return (
-    <span className={`rig${bob ? ' rig--bob' : ''}`} style={wrap} role="img" aria-label="The Snacktic mascot">
+    <span ref={root} className={`rig${bob ? ' rig--bob' : ''}`} style={wrap} role="img" aria-label="The Snacktic mascot" onPointerDown={tap}>
       <img className="rig__base" src="/mascot/rig/base.webp" alt="" draggable={false} />
       <span className="rig__cheek" style={{ left: pct(175.7, W), top: pct(363, H), width: '16%' }} aria-hidden="true" />
       <span className="rig__cheek" style={{ left: pct(476.2, W), top: pct(358.5, H), width: '16%' }} aria-hidden="true" />

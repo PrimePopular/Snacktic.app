@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { listPointSources, listStudentPoints, listStudentTrail, sourceLabel } from '../../features/points';
-import type { PointsEntry, PointsSort, SourceTotal, StudentPoints } from '../../features/points';
+import { listPointSources, ownerPointsBank, listStudentPoints, listStudentTrail, sourceLabel } from '../../features/points';
+import type { PointsBank, PointsEntry, PointsSort, SourceTotal, StudentPoints } from '../../features/points';
 import { Button, Card, EmptyState, Loading, Modal, SelectField, TextField } from '../../shared/components';
 import { downloadCsv } from '../csv';
 
@@ -37,6 +37,8 @@ export function PointsAnalysisPage({ embedded = false }: { embedded?: boolean })
   const [open, setOpen] = useState<StudentPoints | null>(null);
   const [trail, setTrail] = useState<PointsEntry[] | null>(null);
   const titleId = useId();
+  const [bank, setBank] = useState<PointsBank | null>(null);
+  useEffect(() => { ownerPointsBank().then(setBank, () => setBank(null)); }, []);
 
   const loadSources = useCallback(async () => {
     try {
@@ -93,6 +95,19 @@ export function PointsAnalysisPage({ embedded = false }: { embedded?: boolean })
         <p className="form-error" role="alert">
           {error}
         </p>
+      )}
+
+      {bank && (
+        <Card className="pa-bank">
+          <h2>Snacktic points bank</h2>
+          <p className="text-secondary text-small">Every point that leaves someone without going to another person lands here: rewards, banners, game retries, reversals, and post points nobody claimed. Refunds come back out.</p>
+          <div className="pa-bank__row">
+            <div><strong>{bank.created.toLocaleString()}</strong><span>points created so far</span></div>
+            <div><strong>{bank.held.toLocaleString()}</strong><span>in people's hands</span></div>
+            <div><strong>{bank.total.toLocaleString()}</strong><span>in the Snacktic bank</span></div>
+          </div>
+          <p className="text-secondary text-small">Bank: {bank.bank.toLocaleString()} from spending and reversals, {bank.pool.toLocaleString()} from unclaimed posts.</p>
+        </Card>
       )}
 
       <h2>Where points come from and go</h2>

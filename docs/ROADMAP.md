@@ -977,3 +977,14 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Page X floating icon redrawn (glowing star, turning ring, sparkle).
 - Flicker fixes for the billboard circle, avatars and the game gallery tiles (clip and layer fixes; if they still flicker on a phone, tell me which screen).
 - `check_migrations.sql` now checks 091 to 101.
+
+## Update 167 (vendor page redesign, banner picker, pinch zoom, search bar, two banners)
+- Vendor screen redesigned: tabs Overview (greeting, needs-attention, numbers), Vouchers, My ads, Home (read-only feed), Help (Request a feature goes to Feedback as a feature request; the agreement).
+- Edit profile: live banner preview (moving banners show their picture), banner picker is a row of picture tiles (colours, your banners, your own picture).
+- Picture cropper: pinch to zoom with two fingers (mouse wheel on a computer), no slider.
+- "Search people" bar now at the top of Profile (full-screen search).
+- Page X icon back to the original orb.
+- Snacktic team posts can carry up to 10 pictures (swipe album); students still 4.
+- SQL 102: Phoenix Bloom and Christmas Window banners (switched off until set up in Admin > Banners).
+- SQL 103 (re-creates `feed_settle`): points on a post nobody claims go to the Snacktic pool, they do not vanish. Needed because 079 was run after 084.
+- Rule file: `docs/PLACEMENT.md`.

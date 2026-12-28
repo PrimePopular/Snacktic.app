@@ -13,7 +13,9 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
 }) {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
+  // Students can add up to 4 pictures; the Snacktic team can add up to 10 for a swipeable album.
   const [asSnacktic, setAsSnacktic] = useState(false);
+  const maxPics = asSnacktic ? 10 : 4;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [height, setHeight] = useState<number | null>(null);
@@ -40,7 +42,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)));
 
   function add(e: ChangeEvent<HTMLInputElement>) {
-    setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 4));
+    setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, maxPics));
     e.target.value = '';
   }
   const empty = text.trim() === '' && files.length === 0;
@@ -102,7 +104,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
         </div>
       )}
       <div className="sp-sheet__tools">
-        <button type="button" className="sp-tool" aria-label="Add a picture" disabled={files.length >= 4} onClick={() => pick.current?.click()}>
+        <button type="button" className="sp-tool" aria-label="Add a picture" disabled={files.length >= maxPics} onClick={() => pick.current?.click()}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.800" /><path d="m21 16-5-5-9 9" /></svg>
         </button>
         <input ref={pick} type="file" accept="image/*" multiple hidden onChange={add} />

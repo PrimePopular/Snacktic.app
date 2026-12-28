@@ -110,7 +110,7 @@ async function shrink(file: File): Promise<Blob> {
 
 export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, replyTo: string | null = null): Promise<void> {
   const paths: string[] = [];
-  for (const f of files.slice(0, 4)) {
+  for (const f of files.slice(0, asSnacktic ? 10 : 4)) {
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
     const blob = await shrink(f);
     const path = `${userId}/${Date.now()}-${paths.length}.jpg`;

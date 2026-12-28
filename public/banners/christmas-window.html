@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas tree</title>
+<style>html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{image-rendering:pixelated;width:min(100%,1500px);aspect-ratio:3/1}</style></head><body><canvas id="c" width="750" height="250"></canvas><script>
+const GW0=750,GH0=250,Y0=178,OX=GW0/2-135|0,{sin,cos,PI,min,max,sqrt,hypot,abs,floor,round,exp,atan2,pow}=Math;
+let seed=12;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,uni=(a,b)=>a+R()*(b-a),clip=(v,a,b)=>max(a,min(b,v));
+const interp=(x,X,Y)=>{const n=X.length;if(x<=X[0])return Y[0];if(x>=X[n-1])return Y[n-1];let l=0,h=n-1;while(h-l>1){const m=l+h>>1;X[m]<=x?l=m:h=m}return Y[l]+(Y[h]-Y[l])*(x-X[l])/(X[h]-X[l])};
+const T_END=922/60,PACE=922/1070,BAR=T_END/8,BEAT=BAR/4,DROP=3*BAR,CX=135,FOOT=186,LOW=232,TOP=410,WIDE=70;
+const RED=0,COPPER=5,GOLD=10,PINE=15,IVORY=20,WARM=25,SNOW=30,BERRY=35;
+const PAL=['3a0c12 6e141b a81f24 d83a2e f5744a','2a1a10 5a3418 8c5524 b97a32 e0a552','4a2c0c 8a5a12 cf9422 f6c845 fff0a0','04120f 0a2a1f 134a2c 23703a 46a04c','5a5048 8c7f70 bfb29c e8ddc4 fffaea','3a1808 7c3810 c8701c f8aa38 ffe088','27365a 4b6390 7f9cc6 b8d2ee f4fbff','2e0618 650c2c 9c1438 d22a48 f86478'].join(' ').split(' ').map(h=>[1,3,5].map(i=>parseInt(h.substr(i-1,2),16)));
+const fir=y=>{const h=clip((TOP-y)/(TOP-LOW),0,1);return 3+WIDE*pow(h,.92)};
+const spiral=(u,turns=7.5)=>{const y=250+156*u,a=2*PI*turns*u,z=cos(a);return[fir(y)*sin(a),y-.23*fir(y)*z,z]};
+const sprout=(s,st,life=.95)=>st+life*(1-sqrt(1-s));
+// the running light
+const U=[],PX=[],PY=[],PZ=[],SY=[];for(let i=0;i<3000;i++){const u=i/2999,p=spiral(u);U.push(u);PX.push(p[0]);PY.push(p[1]);PZ.push(p[2]);SY.push(250+156*u)}
+const way=U.map(u=>interp(u*7.5,[0,1,2,3,4,5,6,7,7.5],[-.7,2,4,6,7.7,9,10,11,11.5])),T_UP=way.map((_,i)=>{let s=0;for(let j=-120;j<=120;j++){const k=i+j;s+=k<0?2*way[0]-way[-k]:k>2999?2*way[2999]-way[5998-k]:way[k]}return s/241*BEAT});
+const droop=y=>y+66*pow(fir(y)/(3+WIDE),.78)+8;
+const F0=19.8*BEAT,F1=27.7*BEAT,S=[...Array(400)].map((_,i)=>i/399),vv=S.map(s=>interp(s,[0,.1,.5,1],[.25,1,1,.1]));
+const hh=[0];for(let i=1;i<400;i++)hh.push(hh[i-1]+(vv[i]+vv[i-1])/2);
+const TIPS=hh.map(h=>droop(TOP-4)-(droop(TOP-4)-FOOT-30)*h/hh[399]),WHEN=S.map(s=>F0+(F1-F0)*s),NEG=TIPS.map(v=>-v);
+const T_DOWN=SY.map(y=>interp(-droop(y),NEG,WHEN)),CURL=F1-T_DOWN[0],LAND=-3.7*BEAT;
+const reach=y=>interp(y,SY,T_UP),leave=y=>interp(-y,SY.map(v=>-v).reverse(),[...T_DOWN].reverse());
+const up=[FOOT+30,FOOT+44],tu=[LAND+.02,LAND+.32];for(let i=0;i<400;i++){const y=LOW-2+(TOP-4-LOW+2)*i/399;up.push(droop(y));tu.push(reach(y)-.22)}
+const tip=h=>interp(h,up,tu),sink=h=>interp(-h,NEG,WHEN)+.06;
+// paint(): every cell notes when it is born and when it goes
+const log=[],idx={},kind={};let A=-99,B=99,grow=false;const span=(a,b)=>{A=a;B=b},rough={};
+function dot(x,y,i,k){x=floor(x);y=floor(y);if(x<11||x>=259||y<0||y>=480)return;const key=y*270+x;idx[key]=i;kind[key]=k;let a=A,b=B;
+ if(grow){const h=y+66*pow(max(abs(x-CX)+(rough[key]??=uni(-3,3)),0)/(3+WIDE),.78);a=max(a,tip(h));b=min(b,sink(h))}log.push([x,y,i,k,a,b])}
+const K=(x,y)=>kind[y*270+x]||0,I=(x,y)=>idx[y*270+x]??-1;
+for(let y=FOOT+36;y<FOOT+41;y++)for(let x=-17;x<18;x++)if(abs(x)<=17.5*sqrt(1-((y-FOOT-36)/5)**2))dot(CX+x,y,y<FOOT+39?GOLD+(R()<.16):RED+(R()<.3),5);
+for(let y=0;y<37;y++){const r=14.5+4.5*pow(y/36,.8)+(y>31?2:0);for(let x=-22;x<23;x++){if(abs(x+.5)>r)continue;const u=(x+.5)/r,t=1.35+1.5*u-(u>0?u**4:0)+(y>31?.8:0)-(y<3||y==31?.8:0);let i=BERRY+clip(round(t),0,3);
+ if(y==24||y==25||y==9||y==10)i=GOLD+clip(round(t+.3),0,4);else if(y>=11&&y<=23&&(x+40+abs(y-17))%8==0)i=GOLD+clip(round(t),0,3);dot(CX+x,FOOT+y,i,y==36?6:5)}}
+for(let y=FOOT+37;y<TOP+2;y++){const r=4.5*(1-(y-FOOT)/(TOP+14-FOOT));for(let x=-4;x<5;x++)if(abs(x)<=r){span(tip(y-7)+(y>LOW+14?.16:0),sink(y-5));dot(CX+x,y,PINE+(x>0?3:2),1)}}
+grow=true;
+for(let i=0;i<12;i++){const f=i/11,y0=LOW+15+(TOP-LOW-12)*pow(f,.93),w=fir(y0-13)*(i%2?1:.94),born=tip(y0-8),gone=sink(y0-14);
+ for(let yy=floor(y0-14-w*.16);yy<floor(y0+4);yy++)for(let x=floor(-w*.74);x<=w*.74;x++)if(abs(x)<fir(yy)*.72&&yy-y0>-14-w*.16*sqrt(max(1-(x/w)**2,0))&&I(CX+x,yy)<0){span(sprout(min(abs(x)/w*1.25,1),born+.38),gone+.3*(1-abs(x)/w));dot(CX+x,yy,PINE,1)}
+ const n=floor(7+w/5),fan=[...Array(n)].map((_,j)=>-1+2*j/(n-1)+uni(-.06,.06));if(!i)for(let j=0;j<11;j++)fan.push(-.36+.072*j);
+ for(const a of fan.sort((p,q)=>abs(q)-abs(p))){const front=sqrt(max(1-a*a,0)),L=w*uni(.9,1.07),ex=a*L,ey=-(9+.22*L*front+.1*L),steps=floor(hypot(ex,ey)*1.3)+3,side=.38*abs(a)+.12*a,late=uni(0,.12);
+  for(let j=0;j<steps;j++){const s=.12+.88*j/(steps-1);span(sprout(s,born+late),gone+late+.42*pow(1-s,.8));
+   const x=CX+ex*s,y=y0+ey*pow(s,1.5)+2.5*max(s-.8,0)*5*(1-front*.6);let dx=ex,dy=ey*1.5*sqrt(s);const d=hypot(dx,dy)+1e-6;dx/=d;dy/=d;const size=(6.8-3.6*s)*(.6+.45*w/WIDE);
+   for(const q of[-1,1]){const nx=dx*.72-q*dy*.7,ny=dy*.72+q*dx*.7-.18,b=.35+1.55*s+side+(ny>0?.65:-.35)+uni(-.6,.6),m=max(floor(size*uni(.7,1.15)),1);
+    for(let z=0;z<=m;z++)dot(x+nx*z,y+ny*z,PINE+clip(floor(b+(z==m?.55:0)-(z==0?.7:0)+.5),0,4),1)}}
+  if(R()<.62){const m=floor((3+floor(R()*4))*(.55+.5*w/WIDE));for(let q=-m;q<=m;q++){span(reach(y0+ey+.2*w*front)+.1+late+.04*abs(q),gone+late);const X=CX+ex*.93+q,Y=y0+ey*.93+2.2+(1-abs(q)/(m+1))*1.6;dot(X,Y,SNOW+(a>-.2?4:3),1);dot(X,Y-1,SNOW+2,1)}}}}
+for(let y=TOP-10;y<TOP+5;y++)for(const x of[-1,0,1])if(abs(x)<=(TOP+5-y)/7){span(tip(y)-.05,sink(y));dot(CX+x,y,PINE+2+(x>0),1)}
+grow=false;
+const bulbs=[];let last=-99,run=0;
+for(let n=1;n<3000;n++){run+=hypot(PX[n]-PX[n-1],PY[n]-PY[n-1]);if(PZ[n]<=-.12)continue;const X=floor(CX+PX[n]),Y=floor(PY[n]);if(I(X,Y)<0)continue;span(T_UP[n],T_DOWN[n]);dot(X,Y,COPPER+1,7);
+ if(run-last>=6.5+3.5*max(PZ[n],0)*min(fir(Y)/40,1)){last=run;bulbs.push([X,Y,n])}}
+// ornaments hang between the windings
+const taken=[];const ramps=[BERRY,GOLD,SNOW,BERRY,IVORY,GOLD,BERRY];
+[8,7,6,7,5,6,6,6,5,5,5,5,5,4,4,4,4,4,3,3,3,3,3,3].forEach((r,n)=>{for(let k=0;k<3000;k++){const y=uni(LOW+4,TOP-20),w=fir(y)*.86-r-1.5;if(w<=0)continue;const x=floor(CX+uni(-w,w)),Y=floor(y);
+ if(taken.some(([a,b,c])=>hypot(x-a,Y-b)<r+c+2))continue;taken.push([x,Y,r]);const born=reach(y)+uni(.05,.35),gone=leave(y)-.1;
+ for(let yy=-r-1;yy<r+2;yy++)for(let xx=-r-1;xx<r+2;xx++){const l=hypot(xx,yy)/(r+.35);if(l>1)continue;span(born+.2*l,gone+.16*(1.4-l));dot(x+xx,Y+yy,ramps[n%7]+clip(round(2+1.7*(xx*.55+yy*.75)/r-(l>.8?.5:0)),0,3),3)}
+ const o=max(r>>1,1);span(born+.2,gone);dot(x+o,Y+o,ramps[n%7]+4,3);for(const xx of[-1,0,1])dot(x+xx,Y+r+1,GOLD+2,3);break}});
+for(const[X,Y,n]of bulbs){span(T_UP[n],T_DOWN[n]);const c=[GOLD+2,BERRY+2,IVORY+4,GOLD+2,SNOW+3][bulbs.findIndex(b=>b[2]==n)%5];for(const[a,b]of[[0,0],[1,0],[0,-1],[1,-1]])dot(X+a,Y+b,c,2)}
+for(let y=-13;y<14;y++)for(let x=-13;x<14;x++){const an=atan2(x,y),l=hypot(x,y),m=2*PI/5,q=(((an+PI/5)%m)+m)%m-PI/5;
+ if(l*(cos(q)+1.02*abs(sin(q)))<=11.6*(1-.62*abs(q)/.63*.55)){span(5.12+.024*l,T_DOWN[2999]+.25-.016*l);dot(CX+x,TOP+8+y,GOLD+(q<0?1:3)+(l<3),4)}}
+span(-99,99);
+for(const[x,w,h,p,b]of[[88,24,17,RED,GOLD],[110,15,11,PINE,IVORY],[152,18,13,IVORY,BERRY],[168,22,19,SNOW,RED]])for(let v=0;v<h+2;v++)for(let a=0;a<w;a++){const t=1.2+1.5*a/(w-1)-(v==0?.9:0)+(v>=h?1:0),rib=abs(a-(w>>1))<=1;dot(x+a,FOOT+v,(rib?b:p)+clip(round(t),0,rib?4:3),5)}
+// scene
+const cv=document.getElementById('c'),g=cv.getContext('2d'),img=g.createImageData(GW0,GH0),px=new Uint32Array(img.data.buffer);
+const rgb=c=>(255<<24|min(255,c[2])<<16|min(255,c[1])<<8|min(255,c[0]))>>>0;
+const set=(x,y,c)=>{const X=floor(x)+OX,row=GH0-1-(floor(y)-Y0);if(X>=0&&X<GW0&&row>=0&&row<GH0)px[row*GW0+X]=c};
+const stars=[...Array(GW0*GH0/300|0)].map(()=>[uni(-OX,GW0-OX),uni(Y0,Y0+GH0),uni(0,9)]);
+function frame(t){
+ for(let r=0;r<GH0;r++){const y=Y0+GH0-1-r,k=clip((y-150)/330,0,1),band=floor(k*14+((r&1)?.5:0))/14;px.fill(rgb([34-26*band,30-22*band,72-42*band]),r*GW0,(r+1)*GW0)}
+ for(const[x,y,p]of stars)if(y>230&&sin(t*2+p)>-.3)set(x,y,rgb([190,200,240]));
+ // Eiffel tower
+ for(let y=150;y<372;y++){const h=(y-150)/222,half=2+46*pow(1-h,2.4);for(let x=-floor(half);x<=half;x++){const edge=abs(x)>half-2.5,deck=(y>206&&y<212)||(y>266&&y<270),lattice=(x+y)%7==0||(x-y+700)%7==0;
+  if(y<190&&abs(x)<half*.62*sqrt(max(0,1-((y-150)/40)**2)))continue;if(edge||deck||lattice)set(CX+x,y,rgb(deck?[196,132,62]:edge?[150,98,56]:[92,62,52]))}}
+ for(let x=-OX;x<GW0-OX;x++){const b=floor((x+600)/13),top=150+((b*37)%31);for(let y=Y0;y<top;y++)set(x,y,rgb(y<top-3&&(x*7+y*3)%23==0&&x%3&&y%4?[236,176,80]:[16,14,32]))}
+ // window sill
+ for(let x=-OX;x<GW0-OX;x++)for(let y=Y0;y<FOOT;y++)set(x,y,rgb(y>FOOT-4?[150,96,60]:y>FOOT-9?[96,58,40]:[48,28,26]));
+ // midnight firework
+ const f=t-DROP;if(f>0&&f<3)for(let i=0;i<260;i++){const a=i*2.39996,v=30+((i*37)%70),d=v*(1-exp(-2*f))/2*1.7;for(let j=0;j<3;j++){const q=d*(1-j*.07);if((i+floor(f*12))%5||f<1.6)set(CX+cos(a)*q,390+sin(a)*q-9*f*f,rgb([255,214-j*50,110-j*40]))}}
+ const beat=t/BEAT;
+ for(const[x,y,i,k,a,b]of log){if(t<a||t>=b)continue;let c=PAL[i];const fresh=t-a<.14;
+  if(k==2){const h=(y-LOW)/(TOP-LOW),s=t>16*BEAT?exp(-(((h-((beat/4)%1))/.16)**2)):0;c=c.map(v=>v*(1+.6*s+.15*sin(t*6+x)))}
+  if(fresh&&k!=5&&k!=6)c=[255,230,160];set(x,y,rgb(c))}
+ // the spark, and the glow of the empty pot
+ if(t>=T_UP[0]&&t<=T_UP[2999]||t>=T_DOWN[2999]&&t<=T_DOWN[0]){const n=t<=T_UP[2999]?interp(t,T_UP,U):interp(-t,T_DOWN.map(v=>-v),U),p=spiral(n),X=CX+p[0],Y=p[1];for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if(abs(a)+abs(b)<4)set(X+a,Y+b,rgb(abs(a)+abs(b)<2?[255,255,230]:[255,190,80]))}
+ if(t<tip(FOOT+40)+.4||t>sink(FOOT+44))for(let i=0;i<26;i++){const u=(t*.7+i*.137)%1;set(CX+sin(i*7+t)*12,FOOT+40+u*26,rgb([255,210-u*90,100]))}
+ for(let i=0;i<GW0/3;i++){const x=(i*53)%GW0-OX+sin(t+i)*3,y=Y0+((i*97-floor(t*GH0/T_END)*1)%GH0+GH0)%GH0;set(x,y,rgb([220,232,255]))}
+ g.putImageData(img,0,0)}
+let start=null;cv.onclick=()=>start=null;
+function loop(now){start??=now;let t=((now-start)/1000*PACE+936/60*PACE)%T_END;if(t>T_END+LAND)t-=T_END;frame(t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

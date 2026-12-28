@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../../core/router';
 import { isAdminRole, useAuth } from '../../features/authentication';
 import { EarnedBadges, SpecialBadges } from '../../features/badges';
-import { PeoplePanel, SearchPrivacy } from '../../features/connections';
+import { PeopleSearchBar, PeoplePanel, SearchPrivacy } from '../../features/connections';
 import { DailyReward } from '../../features/daily';
 import { openOnboarding } from '../../features/onboarding';
 import { SpreadSection } from '../../features/spread';
@@ -91,6 +91,8 @@ export function AccountProfile() {
     <div className="pf">
       <ProfileHeader look={look} onEdit={() => setPanel(panel === 'edit' ? null : 'edit')} onSend={() => setPanel(panel === 'send' ? null : 'send')} sendOpen={panel === 'send'} />
 
+      <PeopleSearchBar />
+
       {profile.suspended && (
         <p className="form-error" role="alert">
           Your account is suspended. You can't earn, send or spend points right now. Please contact the Snacktic team.
@@ -130,9 +132,6 @@ export function AccountProfile() {
               <li><Link to="/saved" className="pf-row pf-row--link"><Ico tone="b" d="M12 21s-7-4.500-9.500-9A5.500 5.500 0 0 1 12 6a5.500 5.500 0 0 1 9.500 6C19 16.500 12 21 12 21Z" /><span className="pf-row__t"><strong>Saved events</strong><small>With reminders</small></span></Link></li>
               <Fold icon={<Ico tone="c" d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h3v3h-3ZM20 14v6h-3" />} title="Connections" sub="People you have done things with">
                 <PeoplePanel mode="connections" />
-              </Fold>
-              <Fold icon={<Ico tone="b" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.300-4.300" />} title="Find people" sub="Search by nickname">
-                <PeoplePanel mode="search" />
               </Fold>
               <Soon tone="a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700Z" title="Customise your profile" sub="Themes, frames and effects from Rewards" />
               <li><button type="button" className="pf-row pf-row--link" onClick={openOnboarding}><Ico tone="c" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4l3 2" /><span className="pf-row__t"><strong>Take the tour</strong><small>A quick walk around Snacktic</small></span></button></li>

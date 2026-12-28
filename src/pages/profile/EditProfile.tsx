@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useAuth } from '../../features/authentication';
 import { validateUsername } from '../../features/authentication/validation';
 import { TextField } from '../../shared/components';
-import { bannerInfo, myBanners } from '../../features/banners';
+import { BannerArt, animSlug, bannerInfo, isAnimBanner, myBanners } from '../../features/banners';
 import { BANNERS, bannerCss, defaultBanner, isBannerPicture, saveLook, uploadBanner } from './profileLook';
 import type { MyLook } from './profileLook';
 
@@ -40,33 +40,40 @@ export function EditProfile({ look, onDone }: { look: MyLook; onDone: () => void
 
   return (
     <form className="pf-edit" onSubmit={(e) => void submit(e)} noValidate>
-      <div className="pf-preview" style={{ background: bannerCss(banner, me.username) }} aria-hidden="true">
-        <span className="pf-preview__dot">{(nickname || me.username).charAt(0).toUpperCase()}</span>
-        <strong>{nickname || me.username}</strong>
+      <div className="pf-prev" style={isAnimBanner(banner) ? undefined : { background: bannerCss(banner, me.username) }}>
+        {isAnimBanner(banner) && <BannerArt slug={animSlug(banner)} play={false} />}
+        <span className="pf-prev__who"><span className="pf-preview__dot">{(nickname || me.username).charAt(0).toUpperCase()}</span><strong>{nickname || me.username}</strong></span>
       </div>
       <TextField label="Nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} autoCapitalize="none" maxLength={20} hint="This is the name people see. Your email is never shown." />
       <TextField label="About you" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={140} hint={`${140 - bio.length} left`} />
       <fieldset className="pf-colors">
-        <legend>Banner colour</legend>
-        <div>
+        <legend>Banner</legend>
+        <div className="pf-tiles">
           {BANNERS.map((b) => (
-            <button key={b.key} type="button" className="pf-swatch" style={{ background: bannerCss(b.key, '') }} aria-pressed={banner === b.key} aria-label={b.name} onClick={() => setBanner(b.key)} />
+            <button key={b.key} type="button" className="pf-tile" aria-pressed={banner === b.key} aria-label={b.name} onClick={() => setBanner(b.key)}>
+              <span className="pf-tile__pic" style={{ background: bannerCss(b.key, '') }} />
+              <span className="pf-tile__name">{b.name}</span>
+            </button>
           ))}
-        </div>
-        {owned.length > 0 && (
-          <div className="pf-owned">
-            {owned.map((slug) => (
-              <button key={slug} type="button" className="pf-btn" aria-pressed={banner === `anim:${slug}`} onClick={() => setBanner(`anim:${slug}`)}>{bannerInfo(slug).name}</button>
-            ))}
-          </div>
-        )}
-        <div className="pf-upload">
-          <label className="pf-btn">
-            {upBusy ? 'Uploading…' : isBannerPicture(banner) ? 'Change your picture' : 'Use your own picture'}
+          {owned.map((slug) => (
+            <button key={slug} type="button" className="pf-tile" aria-pressed={banner === `anim:${slug}`} onClick={() => setBanner(`anim:${slug}`)}>
+              <span className="pf-tile__pic"><img src={`/banners/${slug}.jpg`} alt="" loading="lazy" /></span>
+              <span className="pf-tile__name">{bannerInfo(slug).name}</span>
+            </button>
+          ))}
+          {isBannerPicture(banner) && (
+            <button type="button" className="pf-tile" aria-pressed="true" aria-label="Your picture">
+              <span className="pf-tile__pic" style={{ background: bannerCss(banner, '') }} />
+              <span className="pf-tile__name">Your picture</span>
+            </button>
+          )}
+          <label className="pf-tile pf-tile--add">
+            <span className="pf-tile__pic">{upBusy ? '…' : '+'}</span>
+            <span className="pf-tile__name">{isBannerPicture(banner) ? 'Change picture' : 'Add a picture'}</span>
             <input type="file" accept="image/*" hidden disabled={upBusy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setUpBusy(true); setError(''); void uploadBanner(me.id, f).then((v) => { setBanner(v); setUpBusy(false); }, (err: unknown) => { setUpBusy(false); setError(err instanceof Error ? err.message : 'Could not upload.'); }); }} />
           </label>
-          {isBannerPicture(banner) && <span className="text-secondary">Picture ready. Tap Save to keep it.</span>}
         </div>
+        {owned.length === 0 && <p className="text-secondary text-small">Moving banners are sold in Rewards, under Digital.</p>}
       </fieldset>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="pf-edit__buttons">

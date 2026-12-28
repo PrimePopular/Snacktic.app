@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phoenix Bloom</title>
+<meta name="claude:search" content="An animation: an ember falls, a golden flower opens, the camera pulls out over a spiral field of blooms, and a phoenix rises from their light.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{width:min(100%,1500px);aspect-ratio:3/1}#m{position:fixed;bottom:8px;color:#fff;font:13px system-ui}#rec,#m{display:none!important}</style></head><body>
+<canvas id="c" width="1500" height="500" role="img" aria-label="A flower of fire that becomes a phoenix"></canvas><div id="m"></div><button id="rec" style="position:fixed;top:10px;right:10px;padding:8px 12px">Save as video</button>
+<script>
+onerror=e=>{document.getElementById('m').textContent='Could not start: '+e};
+const cv=document.getElementById('c'),gl=cv.getContext('webgl'),{sin,cos,PI,sqrt,min,max,exp}=Math,R=Math.random,TAU=2*PI,D=[],T_END=22;
+const put=(a,b,c,d,type,x=0,z=0)=>D.push(a,b,c,d,type,R(),x,z);
+// 0 hero flower: u, v, yaw, ring
+[10,9,8,7,5].forEach((n,k)=>{for(let i=0;i<n;i++){const y=(i+k*.5)/n*TAU;for(let j=0;j<1100;j++)put(sqrt(R()),R()*2-1,y,k,0);for(let j=0;j<420;j++)put(R(),j%2?1:-1,y,k,0);for(let j=0;j<180;j++)put(R()*.9,0,y,k,0)}});
+// 1 field: flowers on three spiral arms
+for(let i=0;i<620;i++){const r=3+34*sqrt(i/620),a=(i%3)*TAU/3+r*.2+(R()-.5)*.75,x=cos(a)*r,z=sin(a)*r,s=.45+R()*.5;
+ for(let j=0;j<190;j++)put(j<150?sqrt(R()):R(),j<150?R()*2-1:9,(j%7)/7*TAU+i,s,1,x,z)}
+// 2 phoenix: part (0,1 wings, 2 body, 3 head, 4 tail), along, across
+for(let i=0;i<70000;i++){const k=R(),part=k<.3?0:k<.6?1:k<.72?2:k<.77?3:4;put(R(),R(),part,0,2)}
+for(let i=0;i<9000;i++)put(sqrt(R()),R()*TAU,0,0,3); // water
+for(let i=0;i<1500;i++)put(R(),R(),R(),0,4);        // stars
+for(let i=0;i<2500;i++)put(R(),R(),R(),0,5);        // falling ember
+const VS=`
+attribute vec4 a,b;uniform float T,mir,px,asp;uniform vec3 E,F,U,V;varying vec3 col;
+const float TAU=6.2831853;
+float sm(float x){x=clamp(x,0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
+float sq(float x){return x*x;}
+float spring(float x){x=max(x,0.);return 1.-exp(-2.*x)*(cos(2.6*x)+.77*sin(2.6*x));}
+vec3 fire(float h){h=clamp(h,0.,1.);return h<.5?mix(vec3(.6,.03,.12),vec3(1.,.3,.05),h*2.):mix(vec3(1.,.3,.05),vec3(1.,.85,.45),h*2.-1.);}
+float wave(float r,float t0){float x=T-t0;return x<0.?0.:exp(-sq((r-x*9.-x*x*1.5)/.7))*exp(-x*.5);}
+uniform float Hy,dive;
+vec3 bird(float k,float u,float v,float s2,out vec3 c,out float al){
+ vec3 q;float beat=sin(T*2.7);
+ if(k<.66){float side=k<.33?-1.:1.,row=step(.68,s2),n=floor(v*24.),f=fract(v*24.)-.5,t=n/23.;
+  vec2 lead=vec2(.4+t*6.6,1.+2.3*sin(t*2.5));float an=mix(-1.5,.25,t*t)-row*.1,len=(2.1+3.4*t)*mix(1.,.42,row);
+  vec2 d=vec2(cos(an),sin(an)),nn=vec2(-d.y,d.x);float wd=.3*sin(3.14159*pow(u,.65))+.02;
+  vec2 xy=lead+d*len*u+nn*f*2.*wd;
+  float ang=mix(.55*sin(T*2.7-t*1.7)-.05,1.05,dive);
+  float m=smoothstep(0.,6.,xy.x);vec2 r=xy-vec2(.4,1.);float a2=ang*(.45+.75*m);
+  r=mat2(cos(a2),sin(a2),-sin(a2),cos(a2))*r;r.x*=1.-.45*dive;
+  q=vec3(side*(r.x+.4),r.y+1.,-.5*u*t*2.-row*-.15-dive*r.x*.4);
+  c=fire(1.05-u*.8-.12*t+row*.1);al=.16+.55*step(abs(f),.055)+.35*step(.93,u)+.12*row;}
+ else if(k<.77){float an=s2*TAU*9.,rr=sin(3.14159*pow(u,.8))*.8*sqrt(v);q=vec3(cos(an)*rr,mix(-2.4,2.,u),sin(an)*rr*.8);
+  c=fire(.55+.45*(1.-sqrt(v))+.2*step(.5,fract(u*9.+abs(cos(an))*1.5)));al=.22;}
+ else if(k<.83){float an=s2*TAU*11.,rr=sqrt(v)*.5;q=vec3(cos(an)*rr,2.75+sin(an)*rr+.35*u,.25);
+  if(u>.72){float w=(u-.72)/.28;q=vec3((v-.5)*.3*(1.-w),2.75-w*w*.7,.55+w*.95);}
+  if(u<.2){float n=floor(v*5.)-2.,w=u*5.;q=vec3(n*.45*w,3.1+w*(1.7-.2*abs(n))+.15*sin(T*5.+n),-w*.9);}
+  c=fire(.95);al=.3;
+  if(s2>.965){q=vec3((v>.5?.24:-.24)+(u-.5)*.09,2.9+(fract(v*9.)-.5)*.09,.8);c=vec3(1.);al=.9;}}
+ else{float n=floor(v*7.)-3.,f=fract(v*7.)-.5,L=9.5-abs(n)*.8,x=u;float eye=exp(-sq((x-.9)/.07));
+  q=vec3(n*(.35+x*x*1.5)+sin(x*6.-T*3.+n)*x*.8+f*(.18+.3*sin(3.14159*x)+1.2*eye),-2.2-x*L,-x*2.2+cos(x*5.-T*2.4+n)*x);
+  c=mix(fire(1.-x*.85),vec3(1.,.9,.5),eye*(1.-abs(f)*2.));al=.2+.4*step(abs(f),.06)+.3*eye;}
+ q.y+=-beat*.35;q*=.56;return vec3(-q.z,q.y,q.x);}
+void main(){
+ float type=b.x,seed=b.y,u=a.x,v=a.y,al=0.,size=1.;vec3 p,c;
+ float out1=1.-sm((T-20.)/1.2),hb=exp(-sq((T-6.6)/.18))+exp(-sq((T-8.)/.18));
+ if(type<.5){
+  float k=a.w,o=spring((T-1.1-k*.4)*.9);
+  float L=1.8-k*.27,A=mix(.5-k*.07,1.75-k*.33,o)-.07*hb+.02*sin(T*1.6+a.z*3.+k)*o,C=mix(1.3,.8,o),th=A-C*u;
+  float r=.1+L*(cos(th)-cos(A))/C,h=L*(sin(A)-sin(th))/C,w=(.34-.03*k)*pow(max(sin(3.14159*pow(u,.75)),0.),.8);
+  r-=.3*w*v*v*cos(th);h+=.3*w*v*v*sin(th);
+  p=vec3(cos(a.z)*r-sin(a.z)*v*w,h+.04*k,sin(a.z)*r+cos(a.z)*v*w);
+  p=mix(vec3(0),p,sm((T-1.-seed*.3)/.8));
+  c=fire(1.-u*.85+.1*k);al=(.12+.3*step(.99,abs(v))+.14*step(abs(v),.001))*step(1.,T);
+  c*=1.+hb+1.5*exp(-sq((u-(T-6.5)*.9)/.08));al*=1.-.6*sm((T-14.)/2.);al*=out1;
+ }else if(type<1.5){
+  vec2 at=b.zw;float d=length(at),t0=6.6+(sqrt(81.+6.*d)-9.)/3.,o=spring((T-t0-seed*.2)*.8);
+  float s=a.w,ang=a.z;
+  if(v<5.){float th=mix(.15,1.25,o)-.7*u,rr=u*sin(th+.35)*s*1.3,w=.22*s*sin(3.14159*u)*v;
+   p=vec3(cos(ang)*rr-sin(ang)*w,.15+u*cos(th)*s*1.1,sin(ang)*rr+cos(ang)*w);c=mix(fire(.95-u*.6),vec3(.75,.15,.8),sm((d-12.)/22.));al=.3;}
+  else{p=vec3(cos(ang*9.)*.1*u,u*.9*s,sin(ang*7.)*.1*u);c=vec3(1.,.8,.4);al=.35;size=1.4;}
+  p.xz+=at;p.x+=.05*sin(T*1.3+d)*p.y;
+  p.y*=sm(o);al*=step(t0,T)*(1.+2.5*exp(-max(T-t0,0.)*3.))*out1;
+  float g=sm((T-10.9-(1.-d/40.)*1.2-seed*.9)/2.6);
+  if(g>0.){vec3 bc;float ba;vec3 goal=vec3(0,Hy,0)+bird(fract(seed*17.31),fract(seed*91.7),fract(seed*53.3+a.x*7.),fract(seed*29.9+a.w),bc,ba);
+   float ca=sin(3.14159*g);p=mix(p,goal,g);float an=ca*2.6;p.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*p.xz;p.y+=ca*(2.+seed*5.);
+   c=mix(mix(c,fire(.75),ca),bc,sm((g-.7)*3.3));al=mix(al,ba*.45,sm((g-.7)*3.3));size=1.+ca*.5;}
+ }else if(type<2.5){
+  float born=sm((T-13.4-seed*1.1)/1.3);
+  p=vec3(0,Hy,0)+bird(fract(seed*17.31),a.x,a.y,fract(seed*29.9),c,al);
+  p+=(vec3(fract(seed*13.),fract(seed*29.),fract(seed*47.))-.5)*(1.-born)*5.;
+  al*=born*(1.+1.2*exp(-sq((T-15.4)/.35)));size=1.2+step(.985,seed)*2.;
+ }else if(type<3.5){
+  float r=u*40.;p=vec3(cos(v)*r,-.05,sin(v)*r);
+  float w=wave(r,.95)+wave(r,6.6)+wave(r,8.)*.7+wave(r,15.4)+wave(r,20.4)*1.4;
+  p.y+=w*.25;c=mix(vec3(.12,.18,.5),vec3(1.,.5,.15),clamp(w*2.,0.,1.));al=(.09+w*.9)*(1.-sm((r-30.)/10.));
+ }else if(type<4.5){
+  float an=u*TAU,el=v*v*1.4-.15;p=E+vec3(cos(an)*cos(el),sin(el),sin(an)*cos(el))*90.;c=vec3(.6,.7,1.);al=.25+.35*sin(T*3.+seed*40.)*sin(T+a.z*9.);size=a.z>.96?2.5:.8;
+  al*=sm(T/.5);
+ }else{
+  float lag=u*u*.5,f=clamp((T-lag)/1.,0.,1.);
+  p=vec3(1.6*(1.-f),9.*(1.-f*f),-1.*(1.-f))+(vec3(v,a.z,seed)-.5)*(.08+lag*.5);
+  c=fire(1.-u);al=.5*(1.-step(1.,T-lag));size=1.3;
+  if(T>1.&&T<2.4){float g=T-1.,an=a.z*TAU,sp=1.+v*4.;p=vec3(cos(an)*sp*g,(2.+seed*3.)*g-4.*g*g,sin(an)*sp*g);al=.7*(1.-g/1.4)*step(0.,p.y);c=fire(.9);}
+  if(T>20.4){float g=sm((T-20.4)/1.4);p=vec3(0,.3,0)+(vec3(v,a.z,seed)-.5)*(1.-g)*1.5+g*vec3(1.6,0.,-1.);al=.3*step(u,.4)*sm((T-20.4)*3.);c=fire(.9);}
+ }
+ if(type>.5&&type<2.5&&T>20.3){float g=T-20.3;vec3 r=normalize(vec3(p.x,.25+fract(seed*7.)*.8,p.z)+.001);
+  p+=r*(2.+seed*9.)*(1.-exp(-2.*g));p.y=max(.02,p.y-g*g*2.);al*=1.-sm(g/1.5);c=mix(c,fire(.9),sm(g*3.));}
+ if(mir>.5){p.y=-p.y-.1;al*=.22;}
+ vec3 d=p-E;float z=dot(d,F);
+ if(z<.3){gl_Position=vec4(2,2,2,1);gl_PointSize=0.;col=vec3(0);return;}
+ gl_Position=vec4(dot(d,U)*2.3/asp,dot(d,V)*2.3,0,z);
+ gl_PointSize=clamp(px*size*(1.6+14./z),1.,12.*px);
+ col=c*al*clamp(14./z+.55,.5,1.25);
+}`;
+const FS=`precision mediump float;varying vec3 col;void main(){vec2 d=gl_PointCoord-.5;float g=max(0.,1.-dot(d,d)*4.);gl_FragColor=vec4(col*g,1.);}`;
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW);
+[['a',0],['b',16]].forEach(([n,o])=>{const l=gl.getAttribLocation(pg,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o)});
+const L=n=>gl.getUniformLocation(pg,n),u={};for(const n of['T','mir','px','asp','E','F','U','V','Hy','dive'])u[n]=L(n);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+// smooth camera keys: time, azimuth, elevation, distance, target height
+const K=[[0,0,1.52,8,0],[3,.5,1.3,5.5,.3],[5.8,1.3,.13,5.6,.7],[7.6,2,.25,8,.8],[10,2.9,.75,30,0],[12,3.7,1.35,66,0],[14,4.4,.45,42,6],[15.6,4.71,.02,25,8],[17.6,5.1,-.08,20,8.5],[19.2,5.6,.2,28,8],[22,TAU,1.52,8,0]];
+function key(t,j){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const m=n=>{if(n<=0||n>=K.length-1)return 0;const a=(K[n][j]-K[n-1][j])/(K[n][0]-K[n-1][0]),b=(K[n+1][j]-K[n][j])/(K[n+1][0]-K[n][0]);return a*b<=0?0:2*a*b/(a+b)};
+ const h=K[i+1][0]-K[i][0],s=(t-K[i][0])/h,x=m(i)*h,y=m(i+1)*h,e=K[i+1][j]-K[i][j],r=x+y-2*e;return K[i][j]+s*(x+s*(e-x-r+s*r))}
+const norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+let start=null;cv.onclick=()=>start=null;
+const btn=document.getElementById('rec');
+btn.onclick=()=>{try{const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:12e6}),parts=[];
+ r.ondataavailable=e=>parts.push(e.data);r.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='phoenix-bloom-banner.'+(type.includes('mp4')?'mp4':'webm');a.click();btn.disabled=false;btn.textContent='Save as video'};
+ start=null;r.start();btn.disabled=true;btn.textContent='Recording 22 s…';setTimeout(()=>r.stop(),T_END*1000)}catch(e){document.getElementById('m').textContent='This browser cannot record it. Use screen recording instead.'}};
+function loop(now){start??=now;const t=(now-start)/1000%T_END,w=1500,h=500;
+ gl.viewport(0,0,w,h);
+ const ss=x=>{x=max(0,min(1,x));return x*x*(3-2*x)},Hy=t<15.4?10:t<17.9?10+7*ss((t-15.4)/2.5):t<18.2?17:17-15.5*Math.pow(max(0,min(1,(t-18.2)/2.1)),2);
+ const az=key(t,1),el=key(t,2),dist=key(t,3),fo=ss((t-14.4)/1.4)*(1-ss((t-20.5)/1.3)),ty=key(t,4)*(1-fo)+(Hy-1.2)*fo,dive=ss((t-18)/.7)*(1-ss((t-20)/.5)),shake=[1,15.4,20.4].reduce((s,q)=>s+(t>q?.12*exp(-(t-q)*7)*sin((t-q)*50):0),0);
+ const at=[0,ty+shake,0],E=[dist*cos(el)*sin(az),ty+dist*sin(el),dist*cos(el)*cos(az)],F=norm(at.map((v,i)=>v-E[i])),U=[cos(az),0,-sin(az)],V=cross(U,F);
+ const fl=exp(-(((t-20.4)/.2)**2))*.14+exp(-(((t-15.4)/.3)**2))*.12+exp(-(((t-1.05)/.15)**2))*.1,night=max(0,min(1,(t-9)/5))*(t<20?1:max(0,1-(t-20)/2));
+ gl.clearColor(.008+fl+.02*night,.006+fl*.55,.025+fl*.2+.03*night,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform1f(u.T,t);gl.uniform1f(u.px,h/700);gl.uniform1f(u.asp,w/h);gl.uniform3fv(u.E,E);gl.uniform3fv(u.F,F);gl.uniform3fv(u.U,U);gl.uniform3fv(u.V,V);
+ gl.uniform1f(u.Hy,Hy);gl.uniform1f(u.dive,dive);
+ gl.uniform1f(u.mir,1);gl.drawArrays(gl.POINTS,0,66300);
+ gl.uniform1f(u.mir,0);gl.drawArrays(gl.POINTS,0,D.length/8);
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

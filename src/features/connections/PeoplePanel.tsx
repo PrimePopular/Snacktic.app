@@ -29,7 +29,7 @@ function PersonOverlay({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 /** Your connections, and a search box to find anyone by nickname. */
-export function PeoplePanel({ mode }: { mode: 'connections' | 'search' }) {
+export function PeoplePanel({ mode, autoFocus = false }: { mode: 'connections' | 'search'; autoFocus?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [list, setList] = useState<PersonRow[] | null>(null);
   const [q, setQ] = useState('');
@@ -68,7 +68,7 @@ export function PeoplePanel({ mode }: { mode: 'connections' | 'search' }) {
         <>
           <label className="cn-search">
             <span className="visually-hidden">Search by nickname</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by nickname" autoCapitalize="none" autoComplete="off" maxLength={30} />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by nickname" autoFocus={autoFocus} autoCapitalize="none" autoComplete="off" maxLength={30} />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {q.trim().length > 0 && q.trim().length < 2 && <p className="text-secondary text-small">Type at least 2 letters.</p>}

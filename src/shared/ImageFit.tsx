@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { PointerEvent, WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import './imagefit.css';
 
@@ -14,6 +14,9 @@ export function ImageFit({ file, aspect, shape = 'rect', title, outWidth, onDone
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d: number; z: number } | null>(null);
+  const gap = () => { const [a, b] = [...pointers.current.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   const FW = Math.min(300, Math.max(200, window.innerWidth - 64));
   const FH = Math.round(FW / aspect);
 
@@ -49,12 +52,23 @@ export function ImageFit({ file, aspect, shape = 'rect', title, outWidth, onDone
 
   function down(e: PointerEvent<HTMLDivElement>) {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) { pinch.current = { d: gap() || 1, z: zoom }; drag.current = null; return; }
     drag.current = { px: e.clientX, py: e.clientY, ox: pos.x, oy: pos.y };
   }
   function move(e: PointerEvent<HTMLDivElement>) {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pointers.current.size >= 2) { changeZoom(Math.min(4, Math.max(1, (pinch.current.z * gap()) / pinch.current.d))); return; }
     const d = drag.current;
     if (d) setPos(clamp(d.ox + e.clientX - d.px, d.oy + e.clientY - d.py));
   }
+  function up(e: PointerEvent<HTMLDivElement>) {
+    pointers.current.delete(e.pointerId);
+    pinch.current = null;
+    const rest = [...pointers.current.values()][0];
+    drag.current = rest ? { px: rest.x, py: rest.y, ox: pos.x, oy: pos.y } : null;
+  }
+  function wheel(e: WheelEvent<HTMLDivElement>) { changeZoom(Math.min(4, Math.max(1, zoom - e.deltaY * 0.003))); }
 
   async function use() {
     if (!nat) return;
@@ -79,15 +93,16 @@ export function ImageFit({ file, aspect, shape = 'rect', title, outWidth, onDone
     <div className="ifit" role="dialog" aria-modal="true" aria-label={title}>
       <div className="ifit__card">
         <h2>{title}</h2>
-        <p className="ifit__hint">Drag the picture to place the important part inside the square. Use the slider to zoom.</p>
-        <div className={`ifit__frame${shape === 'circle' ? ' ifit__frame--circle' : ''}`} style={{ width: FW, height: FH }} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+        <p className="ifit__hint">Drag to move the picture. Pinch with two fingers to zoom.</p>
+        <div className={`ifit__frame${shape === 'circle' ? ' ifit__frame--circle' : ''}`} style={{ width: FW, height: FH }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
           {url && nat && <img src={url} alt="" draggable={false} style={{ width: nat.w * scale, height: nat.h * scale, transform: `translate(${pos.x}px, ${pos.y}px)` }} />}
           <span className="ifit__grid" aria-hidden="true" />
           {shape === 'circle' && <span className="ifit__ring" aria-hidden="true" />}
         </div>
-        <label className="ifit__zoom">Zoom
-          <input type="range" min="1" max="3" step="0.02" value={zoom} onChange={(e) => changeZoom(Number(e.target.value))} />
-        </label>
+        <div className="ifit__zoom" role="group" aria-label="Zoom">
+          <button type="button" className="ifit__step" aria-label="Zoom out" onClick={() => changeZoom(Math.max(1, zoom - 0.25))}>−</button>
+          <button type="button" className="ifit__step" aria-label="Zoom in" onClick={() => changeZoom(Math.min(4, zoom + 0.25))}>+</button>
+        </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="ifit__row">
           <button type="button" className="ifit__btn" onClick={onCancel} disabled={busy}>Cancel</button>

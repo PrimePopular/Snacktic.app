@@ -18,7 +18,7 @@ export function HomeFeed() {
   };
   return (
     <section className="sp-home" aria-label="From the Feed">
-      <PostList load={load} actions={actions} resurface={listResurface} extras={mix} every={3} empty={{ title: 'Nothing here yet', text: 'Posts from students show here.' }} />
+      <PostList load={load} actions={actions} track resurface={listResurface} extras={mix} every={3} empty={{ title: 'Nothing here yet', text: 'Posts from students show here.' }} />
     </section>
   );
 }

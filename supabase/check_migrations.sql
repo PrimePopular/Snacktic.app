@@ -90,4 +90,7 @@ select
   exists (select 1 from information_schema.columns where table_name = 'rewards' and column_name = 'voucher_percent') as "098 Voucher prices",
   exists (select 1 from information_schema.columns where table_name = 'vouchers' and column_name = 'delivered_at') as "099 Voucher delivery",
   exists (select 1 from pg_proc where proname = 'search_people') as "100 People search",
-  exists (select 1 from pg_proc where proname = 'set_search_hidden') as "101 Hide from search, Event Creator skip";
+  exists (select 1 from pg_proc where proname = 'set_search_hidden') as "101 Hide from search, Event Creator skip",
+  exists (select 1 from pg_proc where proname = 'feed_settle' and prosrc like '%snacktic_pool%') as "103 Feed settle restored",
+  to_regclass('public.snacktic_bank') is not null as "104 Points bank",
+  to_regclass('public.feed_signals') is not null as "105 Feed brain";

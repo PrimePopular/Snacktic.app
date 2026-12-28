@@ -128,7 +128,7 @@ export function SpreadSection({ start = 'feed', startPerson, onExit, extras = []
 
   let body: ReactNode = null;
   if (view.k === 'feed') {
-    body = <PostList key="feed" load={loadFeed} actions={actions} extras={[...extras, ...mix]} every={12} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
+    body = <PostList key="feed" load={loadFeed} actions={actions} track extras={[...extras, ...mix]} every={12} refreshKey={refresh} resurface={start === 'feed' ? listResurface : undefined} empty={{ title: 'Nothing here yet', text: 'Tap + to post the first one.' }} />;
   } else if (view.k === 'official') {
     body = (
       <>

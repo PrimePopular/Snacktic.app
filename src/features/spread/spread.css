@@ -290,3 +290,14 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 @keyframes sp-ring { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sp-act--on::after { animation: none; } }
 .sp-avatar { clip-path: circle(50%); isolation: isolate; }
+
+/* Grey placeholder posts while the first page loads (105). */
+.sp-skel { position: relative; display: grid; gap: 10px; padding: 16px 16px 16px 72px; border-radius: 20px; background: var(--bg-surface); border: var(--sp-w, 1px) solid var(--sp-ink, var(--border-default, transparent)); }
+.sp-skel__dot { position: absolute; left: 16px; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-sunken); }
+.sp-skel__line { display: block; height: 12px; border-radius: 6px; background: var(--bg-sunken); }
+.sp-skel__line--s { width: 30%; }
+.sp-skel__line--m { width: 70%; }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-skel__dot, .sp-skel__line { animation: sp-skel-pulse 1.4s ease-in-out infinite; }
+  @keyframes sp-skel-pulse { 50% { opacity: .55; } }
+}

@@ -112,3 +112,9 @@ Other places that show usernames and might need `not hidden`: billboard likes/co
 - Pictures through Cloudflare (cache or R2) so they stop using the Supabase data allowance.
 - Run feed_settle on a schedule on the server.
 - Re-run the k6 tests (docs/LOAD_TEST.md) and the HAR captures after each speed update; compare with docs/CAPACITY_ANALYSIS.md.
+
+## Schools and Places (owner, 28 Dec)
+- People pick their school in the second half of the profile (with interests; campus picker last).
+- Places that belong to one campus show only to people who picked that school. With no school picked, campus places are hidden and Places shows general Enugu places only, with a prompt: "Pick your school for places near you" (and verify location).
+- Data: a `schools` table, `profiles.school_id`, `places.school_id` (empty = general Enugu). Admin picks a school when adding a place.
+- Same school filter can later apply to events, news and the feed.

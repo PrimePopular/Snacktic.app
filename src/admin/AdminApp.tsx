@@ -33,6 +33,7 @@ import { TreasureAdminPage } from './pages/TreasureAdminPage';
 import { FpStoreAdminPage } from './pages/FpStoreAdminPage';
 import { PageXAdminPage } from './pages/PageXAdminPage';
 import { BannersAdminPage } from './pages/BannersAdminPage';
+import { FeedBrainPage } from './pages/FeedBrainPage';
 import { InviteAdminPage } from './pages/InviteAdminPage';
 import { RewardsAdminPage } from './pages/RewardsAdminPage';
 import { ShareLinkPage } from './pages/ShareLinkPage';
@@ -104,6 +105,7 @@ const sections: Section[] = [
   { id: 'badges', label: 'Special badges', group: 'People', ownerOnly: true, hint: 'Badges that carry abilities: give, take back, and see what holders do.' },
   { id: 'behaviour', label: 'How people use it', group: 'People', ownerOnly: true, hint: 'Group totals from daily usage summaries: busiest sections, games, notifications. No names.' },
   { id: 'vendors', label: 'Vendors', group: 'People', ownerOnly: true, hint: 'Make a vendor account and link their ads. Vendors see only their own ad numbers.' },
+  { id: 'feedbrain', label: 'Feed brain', group: 'People', ownerOnly: true, hint: 'How the Feed learns: what students read and hide, the dials, and the topic word lists.' },
   { id: 'spread', label: 'Spread', group: 'People', ownerOnly: true, hint: 'Student posts: real and shown views, the slow view boost, and when view counts appear.' },
   { id: 'feedback', label: 'Feedback', group: 'People', hint: 'What students sent in: bugs, ideas and questions.' },
   { id: 'invites', label: 'Invite link', group: 'People', ownerOnly: true, hint: 'Points for students who bring friends with their link.' },
@@ -208,6 +210,7 @@ function Dashboard({ role }: { role: Role }) {
       {tab === 'fpstore' && <FpStoreAdminPage owner={owner} />}
       {tab === 'pagex' && owner && <PageXAdminPage />}
       {tab === 'banners' && owner && <BannersAdminPage />}
+      {tab === 'feedbrain' && owner && <FeedBrainPage />}
       {tab === 'invites' && owner && <InviteAdminPage />}
       {tab === 'points' && owner && <PointsAdminPage />}
       {tab === 'analysis' && owner && <AnalysisPage />}

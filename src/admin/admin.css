@@ -297,3 +297,23 @@ html[data-theme='dark'] .admin-shell { --bg-page: #000000; --border: #2a2a2a; }
 .pa-bank__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
 .pa-bank__row strong { display: block; font-size: 1.5rem; font-family: var(--font-heading); }
 .pa-bank__row span { color: var(--text-secondary); font-size: .85rem; }
+
+/* Feed brain page (105) */
+.fb { display: grid; gap: 12px; }
+.fb h2 { margin: 0 0 4px; }
+.fb-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 12px 0; }
+.fb-tiles div { display: grid; gap: 2px; }
+.fb-tiles strong { font-size: 1.6rem; }
+.fb-tiles span { font-size: .8rem; color: var(--text-secondary); }
+.fb-rows { display: grid; gap: 10px; margin-top: 8px; }
+.fb-row { display: grid; gap: 4px; }
+.fb-bar { display: block; height: 8px; border-radius: 4px; background: var(--bg-sunken); overflow: hidden; }
+.fb-bar i { display: block; height: 100%; background: var(--color-orange); }
+.fb-bar--b i { background: var(--text-secondary); }
+.fb-hidden { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.fb-dial { display: grid; gap: 6px; margin: 12px 0; }
+.fb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.fb-words { margin-top: 8px; }
+.fb-words summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.fb-chip { min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--border-default, #8884); background: var(--bg-sunken); color: var(--text-primary); font: inherit; cursor: pointer; }

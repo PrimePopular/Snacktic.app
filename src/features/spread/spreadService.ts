@@ -72,9 +72,9 @@ export async function listSpread(before?: string, official = false): Promise<Spr
   }
   return mapRows(rows);
 }
-/** A few older, well-viewed posts, picked at random, to fill the screen while the next page loads. */
+/** A few older posts picked for this person (trending, people they know, what similar students liked, one new topic), mixed into the Feed. */
 export async function listResurface(): Promise<SpreadPost[]> {
-  try { return mapRows(await call<Row[] | null>('feed_resurface', { p_limit: 4 })); } catch { return []; }
+  try { return mapRows(await call<Row[] | null>('feed_resurface', { p_limit: 6 })); } catch { return []; }
 }
 /** A post with the posts above it and the responses under it, in reading order. */
 export async function getThread(id: string): Promise<SpreadPost[]> { return mapRows(await call<Row[] | null>('feed_thread', { p_post: id })); }
@@ -180,3 +180,33 @@ export async function ownerSnackticPosters(): Promise<PosterRow[]> {
 export const ownerSetSnackticPoster = (id: string, on: boolean) => call<void>('owner_set_snacktic_poster', { p_user: id, p_on: on });
 export const ownerSetSnackticProfile = (bio: string, banner: string) => call<void>('owner_set_snacktic_profile', { p_bio: bio, p_banner: banner });
 export const ownerSnackticPool = () => call<number>('owner_snacktic_pool');
+
+/** What the person does with posts. The Feed learns from it. See supabase/105_feed_brain.sql. */
+export type FeedSignalKind = 'read' | 'open' | 'skip' | 'hide';
+export interface FeedSignal { post: string; kind: FeedSignalKind }
+export async function sendFeedSignals(events: FeedSignal[]): Promise<void> {
+  if (!supabase || events.length === 0) return;
+  try { await call('feed_signal', { p_events: events.slice(0, 40) }); } catch { /* learning is best effort */ }
+}
+/** "Not interested": this post never comes back and the Feed shows less like it. */
+export async function hideFeedPost(id: string): Promise<void> { await call('feed_signal', { p_events: [{ post: id, kind: 'hide' }] }); }
+
+export interface FeedWeight { key: string; value: number; note: string; def: number }
+export interface FeedBrainReport {
+  signals: Partial<Record<FeedSignalKind, number>>;
+  people: { total: number; learning: number; picked: number };
+  posts30: number; untagged30: number;
+  topics: { topic: string; words: number; posts: number; interest: number }[];
+  hidden: { id: string; text: string; hides: number }[];
+}
+export async function ownerFeedWeights(): Promise<FeedWeight[]> {
+  const rows = await call<{ key: string; value: number; note: string; def: number }[] | null>('owner_feed_weights');
+  return (rows ?? []).map((r) => ({ key: r.key, value: Number(r.value), note: r.note, def: Number(r.def) }));
+}
+export const ownerSetFeedWeight = (key: string, value: number) => call<void>('owner_set_feed_weight', { p_key: key, p_value: value });
+export const ownerResetFeedWeights = () => call<void>('owner_reset_feed_weights');
+export const ownerFeedBrain = () => call<FeedBrainReport>('owner_feed_brain');
+export async function ownerTopicWords(): Promise<{ topic: string; words: string[] }[]> { return (await call<{ topic: string; words: string[] }[] | null>('owner_topic_words')) ?? []; }
+export const ownerAddTopicWords = (topic: string, words: string) => call<number>('owner_add_topic_words', { p_topic: topic, p_words: words });
+export const ownerRemoveTopicWord = (word: string) => call<void>('owner_remove_topic_word', { p_word: word });
+export const ownerRetagPosts = () => call<number>('owner_retag_posts');

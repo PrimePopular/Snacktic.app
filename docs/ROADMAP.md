@@ -994,3 +994,12 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Mascot (big sizes): eyes follow your finger or mouse; tap it and it smiles, winks, or shows hearts.
 - Tour: menu names fixed (Feed, not Billboards) and a new "Badges to collect" step with the late-night hint (9 to midnight).
 - Link previews on the new domain: set `VITE_SITE_URL` = `https://snacktic.com` in Cloudflare Pages > Settings > Environment variables, then redeploy.
+
+## Update 169 (Feed brain, SQL 105)
+- The Feed learns from what people do: reading a post 4 seconds or more, opening it, scrolling past it fast, and a new "Not interested in this" option in the post's three-dot menu (hidden posts never return). One skip never counts; three skips of a topic you do not otherwise like lowers it for a week.
+- New students: trending in each topic, plus posts from the people who invited them, people they invited, and their connections. Fades as their own taste builds.
+- The mix of older posts has four sources: trending, people you know, what students with a similar taste liked, one rarely-seen topic.
+- Page order is re-checked so one author or one topic does not run on. Posts many people hide lose rank. New posts with few views get a small lift.
+- Admin > Feed brain (owner): this week's numbers, topics supply vs interest, most hidden posts, all dials, topic word editor + "Tag posts again".
+- Loading posts shows grey placeholder cards.
+- Not built yet (needs more students first): A/B tests, learned (machine-trained) ranking, embeddings. Plan: collect signals now, then train a small model when there are thousands of reads per day.

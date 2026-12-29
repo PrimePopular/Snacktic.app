@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth, isOwnerRole } from '../../features/authentication';
+import { GiftCodes } from '../components/GiftCodes';
 import { adminDeleteRedemption, adminDeleteReward, adminGetRewardFile, adminListRedemptions, adminListRewards, adminSaveReward, adminSetRedemptionStatus, listRewardCategories, productTypeLabels } from '../../features/points';
 import type { AdminRedemption, ProductType, Reward, RewardCategory } from '../../features/points';
 import { pictureUrl } from '../../services/pictures';
@@ -119,9 +120,11 @@ export function RewardsAdminPage() {
     const cost = Number(form.cost);
     if (!form.name.trim()) return setFormError('Enter a name.');
     if (!Number.isInteger(cost) || cost < 1) return setFormError('The cost must be a whole number of points, at least 1.');
-    const stock = form.stock.trim() === '' ? null : Number(form.stock);
+    const giftNow = form.kind === 'digital' && form.productType === 'gift_card';
+    const stock = giftNow ? (editing && editing !== 'new' ? editing.stock ?? 0 : 0) : form.stock.trim() === '' ? null : Number(form.stock);
     if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return setFormError('How many are in stock must be a whole number, or empty for unlimited.');
-    if (form.kind === 'digital' && form.active && !/^https?:\/\//i.test(form.fileUrl.trim())) return setFormError('A digital item needs a link to the file, starting with https://');
+    const gift = form.kind === 'digital' && form.productType === 'gift_card';
+    if (form.kind === 'digital' && !gift && form.active && !/^https?:\/\//i.test(form.fileUrl.trim())) return setFormError('A digital item needs a link to the file, starting with https://');
     let bonusCost: number | null = null;
     let bonusLimit = 1;
     let bonusEndsAt: string | null = null;
@@ -164,7 +167,7 @@ export function RewardsAdminPage() {
     setFormError(null);
     const id = editing && editing !== 'new' ? editing.id : null;
     const ok = await run(async () => {
-      await adminSaveReward(id, { ...(form.pageX || original?.pageX ? { pageX: form.pageX } : {}), name: form.name, description: form.description, costPoints: cost, active: form.active, imagePath: picture.imagePath, stock, kind: form.kind, fileUrl: form.kind === 'digital' ? form.fileUrl.trim() : '', bonus: { isBonus: form.isBonus, bonusCost, bonusEndsAt, bonusLimitPerUser: bonusLimit }, ...(storeUsed || storeHad ? { store } : {}) });
+      await adminSaveReward(id, { ...(form.pageX || original?.pageX ? { pageX: form.pageX } : {}), name: form.name, description: form.description, costPoints: cost, active: form.active, imagePath: picture.imagePath, stock, kind: form.kind, fileUrl: form.kind === 'digital' ? (gift ? 'https://snacktic.com/gift-card' : form.fileUrl.trim()) : '', bonus: { isBonus: form.isBonus, bonusCost, bonusEndsAt, bonusLimitPerUser: bonusLimit }, ...(storeUsed || storeHad ? { store } : {}) });
       await picture.commit();
     }, id ? 'Reward updated.' : 'Reward added.');
     if (ok) setEditing(null);
@@ -194,10 +197,10 @@ export function RewardsAdminPage() {
             <option value="physical">A physical item (handed over in school)</option>
             <option value="digital">A digital item such as an ebook (delivered at once)</option>
           </SelectField>
-          {form.kind === 'digital' && (
+          {form.kind === 'digital' && form.productType !== 'gift_card' && (
             <TextField label="Link to the file" type="url" inputMode="url" autoCapitalize="none" value={form.fileUrl} onChange={(e) => setForm({ ...form, fileUrl: e.target.value })} hint="Paste a link to the PDF, for example from Google Drive (sharing: anyone with the link). Students only get it after buying." />
           )}
-          <TextField label="How many are in stock" type="number" inputMode="numeric" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} hint="Leave empty for unlimited. When it reaches 0 the item shows as sold out. Cancelling an order puts one back." />
+          {!(form.kind === 'digital' && form.productType === 'gift_card') && <TextField label="How many are in stock" type="number" inputMode="numeric" min={0} value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} hint="Leave empty for unlimited. When it reaches 0 the item shows as sold out. Cancelling an order puts one back." />}
           <CheckboxField checked={form.pageX} onChange={(e) => setForm({ ...form, pageX: e.target.checked })}>
             Available for Page X (half price, rounded down)
           </CheckboxField>
@@ -213,6 +216,7 @@ export function RewardsAdminPage() {
             </>
           )}
           {form.kind === 'digital' && (
+            <>
             <SelectField label="What kind of digital product" value={form.productType === 'item' ? 'ebook' : form.productType} onChange={(e) => setForm({ ...form, productType: e.target.value as ProductType })}>
               {(Object.keys(productTypeLabels) as ProductType[]).filter((k) => k !== 'item').map((k) => (
                 <option key={k} value={k}>
@@ -220,6 +224,8 @@ export function RewardsAdminPage() {
                 </option>
               ))}
             </SelectField>
+            {form.productType === 'gift_card' && <GiftCodes rewardId={editing && editing !== 'new' ? editing.id : null} />}
+            </>
           )}
           {categories.length > 0 && (
             <SelectField label="Category" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>

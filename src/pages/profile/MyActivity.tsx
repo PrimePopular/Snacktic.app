@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { listGalleryGames } from '../../features/gallery';
 import type { GalleryGame } from '../../features/gallery';
-import { kindLabels, listHistory, listMyDigitalPurchases, listMyRedemptions } from '../../features/points';
+import { CodeBox } from '../rewards/CodeBox';
+import { isLinkUrl, kindLabels, listHistory, listMyDigitalPurchases, listMyRedemptions } from '../../features/points';
 import type { DigitalPurchase, PointsTransaction, Redemption } from '../../features/points';
 import { Button, Card } from '../../shared/components';
 
@@ -128,7 +129,7 @@ export function MyActivity({ bare = false }: { bare?: boolean }) {
                   <p className="activity-row__title">{b.title}</p>
                   <p className="text-xs text-secondary">{dateFormat.format(new Date(b.createdAt))}</p>
                 </div>
-                <Button onClick={() => window.open(b.url, '_blank', 'noopener')}>Open</Button>
+                {isLinkUrl(b.url) ? <Button onClick={() => window.open(b.url, '_blank', 'noopener')}>Open</Button> : <CodeBox code={b.url} />}
               </li>
             ))}
           </ul>

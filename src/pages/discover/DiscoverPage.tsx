@@ -9,6 +9,7 @@ import type { Announcement } from '../../features/announcements';
 import { EventCard, listCategories, listUpcomingEvents } from '../../features/events';
 import type { EventCategory, EventItem } from '../../features/events';
 import { listLivePlaces, PlaceCard } from '../../features/places';
+import { SchoolPrompt } from '../../features/schools';
 import type { Place } from '../../features/places';
 import { AdCard, useRotatedAds, weaveAds } from '../../features/ads';
 import { isSaved, recordInterest } from '../../features/recommendations';
@@ -369,6 +370,7 @@ export default function DiscoverPage() {
 
       {section === 'places' && (
         <>
+          <SchoolPrompt onSaved={() => void loadPlaces()} />
           {places.kind === 'loading' && <SkeletonCards label="Loading places" />}
           {places.kind === 'error' && (
             <EmptyState title="We couldn't load places" action={<Button onClick={() => void loadPlaces()}>Try again</Button>}>

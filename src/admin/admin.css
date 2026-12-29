@@ -317,3 +317,7 @@ html[data-theme='dark'] .admin-shell { --bg-page: #000000; --border: #2a2a2a; }
 .fb-words summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
 .fb-chip { min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--border-default, #8884); background: var(--bg-sunken); color: var(--text-primary); font: inherit; cursor: pointer; }
+
+.adm-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.adm-check input { width: 22px; height: 22px; }
+.adm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }

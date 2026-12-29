@@ -12,6 +12,8 @@ export interface Place {
   longitude: number | null;
   published: boolean;
   createdAt: string;
+  /** The school this place belongs to. null = general Enugu, shown to everyone. */
+  schoolId: string | null;
 }
 
 export interface PlaceInput {
@@ -25,4 +27,5 @@ export interface PlaceInput {
   latitude: number | null;
   longitude: number | null;
   published: boolean;
+  schoolId?: string | null;
 }

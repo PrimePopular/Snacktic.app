@@ -1009,3 +1009,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Vendors: new Events tab (see upcoming events and post their own, checked by the team first); Help tab has "What do you want to see?" (turn Home and Events on or off, kept on their phone); My ads has "Want your ad somewhere else?" request.
 - Events: a small pin button on every event card opens directions in Google Maps.
 - Tour: last step shows "I'm a vendor. Message the team" when Admin > Community links has a link named "Vendors" (a wa.me link). The message is pre-written.
+
+## Update 171 (random event points, schools, gift card codes) - SQL 106 and 107
+- Admin event form: "Pick the points for me, at random" (on for new events, range 1 to 10 by default, changeable). Untick it to type a number.
+- Schools (106): Profile > Settings > "Your school" (only you see it). Places have a School setting in Admin > Places (owner also edits the list of schools there). Students see their school's places plus General Enugu places; no school or guests see general places only, and Discover > Places asks signed-in students to pick a school.
+- Gift cards (107): reward type "Gift card" has a code pool. Owner pastes codes (one per line); every buyer gets one unique code shown as text with a Copy button (also in Profile > Activity). Stock follows the unused codes; empty pool = sold out. Works for every way of buying.
+- Not done: nickname vs display name, notification/newsletter settings, connections web, Detective admin tool (rest of group E); coupon pools.

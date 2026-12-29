@@ -17,6 +17,7 @@ import { InviteCard } from '../../features/invites';
 import { MyActivity } from './MyActivity';
 import { ProfileGames } from './ProfileGames';
 import { YourFeed } from './YourFeed';
+import { SchoolPicker } from '../../features/schools';
 import { ProfileHeader } from './ProfileHeader';
 import { EditProfile } from './EditProfile';
 import { useMyLook } from './profileLook';
@@ -145,7 +146,9 @@ export function AccountProfile() {
         {tab === 'settings' && (
           <>
             <ul className="pf-list" aria-label="Settings">
-              <Soon tone="b" d="M3 10l9-6 9 6v2H3ZM5 12v7M9 12v7M15 12v7M19 12v7M3 20h18" title="Your campus" sub="See more from your school first" />
+              <Fold icon={<Ico tone="b" d="M3 10l9-6 9 6v2H3ZM5 12v7M9 12v7M15 12v7M19 12v7M3 20h18" />} title="Your school" sub="See the places near your campus first">
+                <SchoolPicker />
+              </Fold>
               <Fold icon={<Ico tone="c" d="M4 6h16M7 12h10M10 18h4" />} title="Your feed" sub="Choose what Home and the Feed show you">
                 <YourFeed />
               </Fold>

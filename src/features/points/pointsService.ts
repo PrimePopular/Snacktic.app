@@ -396,3 +396,21 @@ export async function ownerPointsBank(): Promise<PointsBank> {
   if (error) throw new Error(error.message);
   return data as PointsBank;
 }
+
+/** Gift cards: a pool of codes, one per buyer (supabase/107_gift_codes.sql). */
+export const isLinkUrl = (u: string): boolean => /^https?:\/\//i.test(u);
+export async function ownerAddGiftCodes(rewardId: string, codes: string): Promise<{ added: number; left: number }> {
+  const { data, error } = await client().rpc('owner_add_gift_codes', { p_reward: rewardId, p_codes: codes });
+  if (error) throw failure(error.message);
+  return data as { added: number; left: number };
+}
+export async function ownerGiftCodeCounts(rewardId: string): Promise<{ left: number; sold: number }> {
+  const { data, error } = await client().rpc('owner_gift_code_counts', { p_reward: rewardId });
+  if (error) throw failure(error.message);
+  return data as { left: number; sold: number };
+}
+export async function ownerClearGiftCodes(rewardId: string): Promise<number> {
+  const { data, error } = await client().rpc('owner_clear_gift_codes', { p_reward: rewardId });
+  if (error) throw failure(error.message);
+  return Number(data ?? 0);
+}

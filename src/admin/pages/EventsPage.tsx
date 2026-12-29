@@ -33,6 +33,10 @@ interface FormState {
   contactPhone: string;
   contactLink: string;
   points: string;
+  /** Pick the points at random between randMin and randMax when saving. On for new events. */
+  randomPts: boolean;
+  randMin: string;
+  randMax: string;
   published: boolean;
 }
 
@@ -47,6 +51,9 @@ const emptyForm: FormState = {
   contactPhone: '',
   contactLink: '',
   points: '0',
+  randomPts: true,
+  randMin: '1',
+  randMax: '10',
   published: true,
 };
 
@@ -108,6 +115,9 @@ export function EventsPage() {
         contactPhone: target.contactPhone,
         contactLink: target.contactLink,
         points: String(target.points),
+        randomPts: false,
+        randMin: '1',
+        randMax: '10',
         published: target.published,
       });
       picture.reset(target.imagePath);
@@ -155,11 +165,16 @@ export function EventsPage() {
     if (form.starts && form.ends && new Date(form.ends) <= new Date(form.starts)) next.ends = 'The end must be after the start.';
     if (form.contactLink.trim() && !safeLink(form.contactLink)) next.contactLink = 'Enter a full link that starts with https://';
     const pts = Number(form.points || '0');
-    if (!Number.isInteger(pts) || pts < 0 || pts > 50) next.points = 'Use a whole number from 0 to 50.';
+    const lo = Number(form.randMin || '0');
+    const hi = Number(form.randMax || '0');
+    if (form.randomPts) {
+      if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi > 50 || lo > hi) next.points = 'Use whole numbers from 0 to 50, with the first not above the second.';
+    } else if (!Number.isInteger(pts) || pts < 0 || pts > 50) next.points = 'Use a whole number from 0 to 50.';
     if (!/^[0-9+()\-\s]{0,25}$/.test(form.contactPhone)) next.contactPhone = 'Use numbers only (spaces, + and brackets are fine).';
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
+    const chosen = form.randomPts ? Math.floor(Number(form.randMin) + Math.random() * (Number(form.randMax) - Number(form.randMin) + 1)) : Number(form.points || '0');
     const input = {
       name,
       description: form.description,
@@ -172,7 +187,7 @@ export function EventsPage() {
       contactPhone: form.contactPhone,
       contactLink: form.contactLink,
       // Only sent when the event has points, or had them before, so saving works before supabase/036 is run.
-      ...(Number(form.points || '0') > 0 || (editing !== 'new' && editing && editing.points > 0) ? { points: Number(form.points || '0') } : {}),
+      ...(chosen > 0 || (editing !== 'new' && editing && editing.points > 0) ? { points: chosen } : {}),
       published: form.published,
     };
 
@@ -199,10 +214,18 @@ export function EventsPage() {
           <TextField label="Where" value={form.locationText} onChange={(e) => setForm({ ...form, locationText: e.target.value })} error={errors.locationText} hint="For example: Student corner kiosk." />
           <CategoryPicker label="Category" categories={categories} value={form.categoryId} onChange={(v) => setForm({ ...form, categoryId: v })} onAdd={addCategory} />
 
-          <details className="form-more" open={Boolean(form.contactName || form.contactLink || form.contactPhone || Number(form.points) > 0)}>
+          <details className="form-more" open={Boolean(form.randomPts || form.contactName || form.contactLink || form.contactPhone || Number(form.points) > 0)}>
             <summary>Points and contact (optional)</summary>
             <div className="form-more__body">
+              <label className="adm-check"><input type="checkbox" checked={form.randomPts} onChange={(e) => setForm({ ...form, randomPts: e.target.checked })} /> Pick the points for me, at random</label>
+              {form.randomPts ? (
+                <div className="adm-pair">
+                  <TextField label="At least" type="number" inputMode="numeric" min={0} max={50} value={form.randMin} onChange={(e) => setForm({ ...form, randMin: e.target.value })} />
+                  <TextField label="At most" type="number" inputMode="numeric" min={0} max={50} value={form.randMax} onChange={(e) => setForm({ ...form, randMax: e.target.value })} error={errors.points} hint="Each event gets a random whole number in this range when you save it. A signed-in student earns it once, after keeping the event open for a few seconds." />
+                </div>
+              ) : (
               <TextField label="Crumb Points for looking at this event" type="number" inputMode="numeric" min={0} max={50} value={form.points} onChange={(e) => setForm({ ...form, points: e.target.value })} error={errors.points} hint="0 means none. A signed-in student earns these once, after keeping the event open for a few seconds (you set the seconds in Points and limits). The amount is not shown to students in advance." />
+              )}
               <fieldset className="form-group">
                 <legend>Who to contact</legend>
                 <p className="field__hint">Students see these as buttons they can tap for more information.</p>

@@ -13,7 +13,8 @@ import type { DeliveryLocation } from '../../features/delivery';
 import { buyVendorVoucher } from '../../features/vendors';
 import type { Voucher } from '../../features/vendors';
 import { MyVouchers, VoucherSheet } from './VoucherSheet';
-import { buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategories, listRewards, redeemReward } from '../../features/points';
+import { CodeBox } from './CodeBox';
+import { isLinkUrl, buyDigitalReward, getBalance, listMyDigitalPurchases, listRewardCategories, listRewards, redeemReward } from '../../features/points';
 import type { Reward, RewardCategory } from '../../features/points';
 import { FpBadge, useLiveFindFriend } from '../../features/find-a-friend';
 import { playCoin } from '../../services/sound';
@@ -429,7 +430,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
           <div className="buy-sheet">
             <h2 id={openedTitleId}>It's yours!</h2>
             <p>{opened.title}</p>
-            <Button onClick={() => window.open(opened.url, '_blank', 'noopener')}>Open it</Button>
+            {isLinkUrl(opened.url) ? <Button onClick={() => window.open(opened.url, '_blank', 'noopener')}>Open it</Button> : <CodeBox code={opened.url} />}
             <p className="text-secondary text-small">You can open it again any time from Profile, under Activity.</p>
             <Button variant="secondary" onClick={() => setOpened(null)}>
               Close

@@ -4,8 +4,11 @@ import { createCategory, listCategories } from '../../features/events';
 import type { EventCategory } from '../../features/events';
 import { createPlace, deletePlace, listAllPlaces, setPlacePublished, updatePlace } from '../../features/places';
 import type { Place } from '../../features/places';
+import { listSchools, SchoolsAdmin } from '../../features/schools';
+import type { School } from '../../features/schools';
+import { useAuth } from '../../features/authentication';
 import { pictureUrl } from '../../services/pictures';
-import { Button, Card, CheckboxField, EmptyState, Loading, TextAreaField, TextField } from '../../shared/components';
+import { Button, Card, CheckboxField, EmptyState, Loading, SelectField, TextAreaField, TextField } from '../../shared/components';
 import { safeLink } from '../../shared/url';
 import { CategoryPicker } from '../components/CategoryPicker';
 import { PictureField } from '../components/PictureField';
@@ -21,6 +24,7 @@ interface FormState {
   description: string;
   categoryId: string;
   address: string;
+  schoolId: string;
   link: string;
   phone: string;
   latitude: string;
@@ -28,7 +32,7 @@ interface FormState {
   published: boolean;
 }
 
-const emptyForm: FormState = { name: '', description: '', categoryId: '', address: '', link: '', phone: '', latitude: '', longitude: '', published: true };
+const emptyForm: FormState = { name: '', description: '', categoryId: '', address: '', schoolId: '', link: '', phone: '', latitude: '', longitude: '', published: true };
 type Errors = { name?: string; link?: string; phone?: string; position?: string };
 
 /** Places to try: food spots, hangouts, trips. Owner and helper admins. */
@@ -38,6 +42,9 @@ export function PlacesPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [schools, setSchools] = useState<School[]>([]);
+  const isOwner = useAuth().profile?.role === 'owner';
+  useEffect(() => { void listSchools().then(setSchools); }, [editing]);
   const [message, setMessage] = useState<string | null>(null);
   const picture = usePictureEditor();
 
@@ -68,6 +75,7 @@ export function PlacesPage() {
         description: target.description,
         categoryId: target.categoryId === null ? '' : String(target.categoryId),
         address: target.address,
+        schoolId: target.schoolId ?? '',
         link: target.link,
         phone: target.phone,
         latitude: target.latitude === null ? '' : String(target.latitude),
@@ -135,6 +143,7 @@ export function PlacesPage() {
       description: form.description,
       categoryId: form.categoryId === '' ? null : Number(form.categoryId),
       address: form.address,
+      schoolId: form.schoolId === '' ? null : form.schoolId,
       imagePath: picture.imagePath,
       link: form.link,
       phone: form.phone,
@@ -159,6 +168,10 @@ export function PlacesPage() {
           <TextField label="Place name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} maxLength={120} />
           <TextAreaField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} hint="Optional. Why should students go?" />
           <CategoryPicker label="Category" categories={categories} value={form.categoryId} onChange={(v) => setForm({ ...form, categoryId: v })} onAdd={addCategory} />
+          <SelectField label="School" value={form.schoolId} onChange={(e) => setForm({ ...form, schoolId: e.target.value })} hint="Only students of this school see the place. Choose General Enugu to show it to everyone.">
+            <option value="">General Enugu (everyone)</option>
+            {schools.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </SelectField>
           <TextField label="Where" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} hint="Optional. An address or a description of how to find it." />
           <fieldset className="form-group">
             <legend>Links and contact (optional)</legend>
@@ -212,6 +225,7 @@ export function PlacesPage() {
         </div>
         <Button onClick={() => openForm('new')}>New place</Button>
       </div>
+      {isOwner && <SchoolsAdmin />}
 
       {message && (
         <p className="form-notice" role="status">

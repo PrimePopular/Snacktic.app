@@ -5,9 +5,10 @@
 import { supabase } from '../../services/database';
 import { cached } from '../../services/offlineCache';
 import { removePicture } from '../../services/pictures';
+import { getMySchoolId } from '../schools/schoolsService';
 import type { Place, PlaceInput } from './places.types';
 
-const COLUMNS = 'id, name, description, category_id, address, image_path, link, phone, latitude, longitude, published, created_at';
+const COLUMNS = 'id, name, description, category_id, address, image_path, link, phone, latitude, longitude, published, created_at, school_id';
 
 interface Row {
   id: string;
@@ -22,6 +23,7 @@ interface Row {
   longitude: number | null;
   published: boolean;
   created_at: string;
+  school_id?: string | null;
 }
 
 function client() {
@@ -42,6 +44,7 @@ const fromRow = (r: Row): Place => ({
   longitude: r.longitude,
   published: r.published,
   createdAt: r.created_at,
+  schoolId: r.school_id ?? null,
 });
 
 const toRow = (i: PlaceInput) => ({
@@ -55,6 +58,7 @@ const toRow = (i: PlaceInput) => ({
   latitude: i.latitude,
   longitude: i.longitude,
   published: i.published,
+  school_id: i.schoolId ?? null,
 });
 
 /** Admin view: everything, including hidden places. */
@@ -75,7 +79,9 @@ export async function listLivePlaces(): Promise<Place[]> {
     if (error) throw new Error(error.message);
     return (data ?? []) as Row[];
   });
-  return rows.map(fromRow);
+  // Places of the student's own school, plus general Enugu places (no school). No school picked, or a guest: general places only.
+  const school = await getMySchoolId();
+  return rows.map(fromRow).filter((p) => p.schoolId === null || p.schoolId === school);
 }
 
 export async function createPlace(input: PlaceInput): Promise<void> {

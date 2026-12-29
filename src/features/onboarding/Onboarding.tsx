@@ -4,6 +4,7 @@ import { claimTourSteps, markDone, syncTourOwner } from './tourPoints';
 import { GoogleButton, useAuth, useSignupBonus } from '../authentication';
 import { navigate, useRoutePath } from '../../core/router';
 import { supabase } from '../../services/database';
+import { listCommunityLinks } from '../community';
 import { playTap } from '../../services/sound';
 import { InstallStep } from './InstallStep';
 import { MascotRig } from '../../shared/components/MascotRig';
@@ -135,8 +136,20 @@ export function Onboarding({ ready }: { ready: boolean }) {
   const [box, setBox] = useState<Box | null>(null);
   const [held, setHeld] = useState(true);
   const [nudge, setNudge] = useState(0);
+  const [vendorLink, setVendorLink] = useState<string | null>(null);
   const [cheer, setCheer] = useState(0);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  // A community link named "Vendors" (a WhatsApp chat link) adds an "I'm a vendor" button on the last step. The owner sets it in Admin > Community links.
+  useEffect(() => {
+    let alive = true;
+    listCommunityLinks().then((l) => {
+      const v = l.find((x) => /vendor/i.test(x.name));
+      if (!alive || !v) return;
+      const msg = encodeURIComponent("Hello Snacktic team, I'm a vendor and I'd like to advertise my business on Snacktic. My business name is: ");
+      setVendorLink(/wa\.me|whatsapp\.com/i.test(v.url) && !v.url.includes('text=') ? `${v.url}${v.url.includes('?') ? '&' : '?'}text=${msg}` : v.url);
+    }, () => undefined);
+    return () => { alive = false; };
+  }, []);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const [lostTap, setLostTap] = useState(false);
   const [bubbleH, setBubbleH] = useState(300);
@@ -448,6 +461,11 @@ export function Onboarding({ ready }: { ready: boolean }) {
                 <button type="button" className="link-button" disabled={held} onClick={close}>
                   Maybe later
                 </button>
+              )}
+              {vendorLink && (
+                <a className="link-button" href={vendorLink} target="_blank" rel="noopener noreferrer">
+                  I’m a vendor. Message the team
+                </a>
               )}
             </>
           ) : step.tap ? (

@@ -46,3 +46,6 @@
 .vd-post__pics img { height: 180px; width: auto; border-radius: 12px; }
 .vd-help { display: grid; gap: 10px; }
 .vd-help textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-surface); color: inherit; font: inherit; }
+
+.vd-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.vd-check input { width: 22px; height: 22px; }

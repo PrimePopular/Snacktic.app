@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../features/authentication';
 import { acceptVendorTerms, checkVoucher, getMyVendor, getVendorAdDaily, getVendorAds, getDeliverySummary, markDelivered, redeemVoucher, requestEndReward, getVendorRewards } from '../features/vendors';
 import type { CheckedVoucher, DeliverySummary, MyVendor, VendorAd, VendorDay, VendorReward } from '../features/vendors';
+import { listUpcomingEvents } from '../features/events';
+import type { EventItem } from '../features/events';
+import MyEventsPage from '../pages/events/MyEventsPage';
 import { imageUrl, listSpread } from '../features/spread';
 import type { SpreadPost } from '../features/spread';
 import { submitFeedback } from '../features/support/supportService';
-import { Button, Card, EmptyState, Loading, TextField } from '../shared/components';
+import { Button, Card, EmptyState, Loading, SelectField, TextField } from '../shared/components';
 import './vendor.css';
 
 const RANGES = [{ days: 7, label: '7 days' }, { days: 30, label: '30 days' }, { days: 90, label: '90 days' }];
@@ -44,15 +47,21 @@ function VoucherDesk({ onChanged }: { onChanged: () => void }) {
     setBusy(true);
     try { await redeemVoucher(found.code); setFound(await checkVoucher(found.code)); setMessage('Marked as used.'); onChanged(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not mark it used.'); } finally { setBusy(false); }
   }
+  const [handed, setHanded] = useState(false);
+  /** One step for the vendor: "I have handed over the item" marks the voucher used and delivered. The student is then asked to confirm. */
   async function deliver() {
     if (!found) return;
     setBusy(true);
-    try { await markDelivered(found.code); setFound(await checkVoucher(found.code)); setMessage('Marked as delivered.'); onChanged(); } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not mark it delivered.'); } finally { setBusy(false); }
+    try {
+      if (found.status === 'valid') await redeemVoucher(found.code);
+      await markDelivered(found.code);
+      setFound(await checkVoucher(found.code)); setHanded(false); setMessage('Saved. The student will be asked to confirm they got it.'); onChanged();
+    } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not save that.'); } finally { setBusy(false); }
   }
   return (
     <Card className="vendor__desk">
       <h2>Check a voucher</h2>
-      <p className="text-secondary text-small">A student shows you a code like SNK-ABC234. Look it up, then mark it used. When you have handed over the item, mark it delivered. The student is then asked to confirm.</p>
+      <p className="text-secondary text-small">A student shows you a code like SNK-ABC234. Look it up. When you have handed over the item, tick the box and save. The student is then asked to confirm.</p>
       <TextField label="Voucher code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" />
       <Button disabled={busy || code.trim().length < 4} onClick={() => void look()}>Check</Button>
       {message && <p role="status" className="text-secondary">{message}</p>}
@@ -61,8 +70,13 @@ function VoucherDesk({ onChanged }: { onChanged: () => void }) {
           <strong>{found.status === 'valid' ? 'Valid voucher' : found.status === 'used' ? 'Used, not delivered yet' : found.status === 'delivered' ? 'Delivered' : 'Expired'}</strong>
           <span>{found.title}</span>
           <span className="text-secondary text-small">For {found.username}</span>
-          {found.status === 'valid' && <Button disabled={busy} onClick={() => void use()}>Mark as used</Button>}
-          {found.status === 'used' && <Button disabled={busy} onClick={() => void deliver()}>Mark as delivered</Button>}
+          {(found.status === 'valid' || found.status === 'used') && (
+            <>
+              <label className="vd-check"><input type="checkbox" checked={handed} onChange={(e) => setHanded(e.target.checked)} /> Yes, I have delivered this item</label>
+              <Button disabled={busy || !handed} onClick={() => void deliver()}>Save delivery</Button>
+              {found.status === 'valid' && <button type="button" className="link-button" disabled={busy} onClick={() => void use()}>Only mark the code as used (not handed over yet)</button>}
+            </>
+          )}
           {found.status === 'delivered' && <span className="text-secondary text-small">Delivered. The student will confirm that they got it.</span>}
         </div>
       )}
@@ -143,8 +157,14 @@ function AdCard({ ad, days }: { ad: VendorAd; days: number }) {
   );
 }
 
-type Tab = 'overview' | 'vouchers' | 'ads' | 'home' | 'help';
-const TABS: [Tab, string][] = [['overview', 'Overview'], ['vouchers', 'Vouchers'], ['ads', 'My ads'], ['home', 'Home'], ['help', 'Help']];
+type Tab = 'overview' | 'vouchers' | 'ads' | 'home' | 'events' | 'help';
+const TABS: [Tab, string][] = [['overview', 'Overview'], ['vouchers', 'Vouchers'], ['ads', 'My ads'], ['home', 'Home'], ['events', 'Events'], ['help', 'Help']];
+/** The optional sections a vendor can switch on or off for themselves (kept on this phone). */
+type Shown = { home: boolean; events: boolean };
+const SHOWN_KEY = 'snacktic.vendor.shown';
+function loadShown(): Shown {
+  try { const v = JSON.parse(localStorage.getItem(SHOWN_KEY) ?? '{}') as Partial<Shown>; return { home: v.home !== false, events: v.events !== false }; } catch { return { home: true, events: true }; }
+}
 const ago = (iso: string): string => { const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
 
 function Stat({ value, label, tone = '' }: { value: string; label: string; tone?: string }) {
@@ -186,7 +206,7 @@ function Overview({ vendor, ads, rewards, summary, go }: { vendor: MyVendor; ads
       )}
       <Card className="vd-tip">
         <h2>Get more sales</h2>
-        <p className="text-secondary">Students buy a voucher with points, then come to you for the discount. Say yes quickly when a code is shown, and hand the item over the same day. Students who get their item fast confirm it fast.</p>
+        <p className="text-secondary">Students buy a voucher with points, then come to you for the discount. The sooner you hand the item over and tick the delivery box, the sooner the student confirms, and the more students trust your offer.</p>
       </Card>
     </>
   );
@@ -210,7 +230,7 @@ function VendorHome() {
   if (posts.length === 0) return <EmptyState title="Nothing here yet">Posts from students show here.</EmptyState>;
   return (
     <>
-      <p className="text-secondary text-small">What students are talking about on Snacktic. You can read here. Posting and points are in the student app.</p>
+      <p className="text-secondary text-small">What students are talking about on Snacktic.</p>
       <ul className="vd-feed">
         {posts.map((p) => (
           <li key={p.id} className="vd-post">
@@ -225,7 +245,61 @@ function VendorHome() {
   );
 }
 
-function Help({ vendor }: { vendor: MyVendor }) {
+const whenFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+function VendorEvents() {
+  const [events, setEvents] = useState<EventItem[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  useEffect(() => { listUpcomingEvents().then(setEvents, () => setEvents([])); }, []);
+  if (adding) return <><Button variant="secondary" onClick={() => setAdding(false)}>Back to events</Button><MyEventsPage /></>;
+  return (
+    <>
+      <Card>
+        <h2>Have an event?</h2>
+        <p className="text-secondary">Post it here. The Snacktic team checks it, then students see it on Discover.</p>
+        <Button onClick={() => setAdding(true)}>Post an event</Button>
+      </Card>
+      {events === null && <Loading label="Loading events" />}
+      {events && events.length === 0 && <EmptyState title="No events yet">Upcoming events show here.</EmptyState>}
+      <ul className="vd-feed">
+        {events?.map((e) => (
+          <li key={e.id} className="vd-post">
+            <strong>{e.name}</strong>
+            <span className="text-secondary text-small">{whenFmt.format(new Date(e.startsAt))}{e.locationText ? ` · ${e.locationText}` : ''}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+const PLACES = ['Home feed', 'Discover', 'Games', 'Events', 'Rewards store'];
+function AdRequest({ vendor }: { vendor: MyVendor }) {
+  const [where, setWhere] = useState(PLACES[0]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  async function send() {
+    setBusy(true); setNote(null);
+    try {
+      await submitFeedback({ category: 'feature', title: `Ad request: ${where}`.slice(0, 150), description: `From vendor "${vendor.business}".\nWhere: ${where}\n\n${text.trim()}`, expected: '', actual: '', contact: vendor.business, screenshotPath: null });
+      setNote({ ok: true, text: 'Sent. The Snacktic team will reply.' }); setText('');
+    } catch (e) { setNote({ ok: false, text: e instanceof Error ? e.message : 'Could not send that.' }); }
+    setBusy(false);
+  }
+  return (
+    <Card className="vd-help">
+      <h2>Want your ad somewhere else?</h2>
+      <p className="text-secondary">Tell us where you would like your ad to show, and what it is for.</p>
+      <SelectField label="Where" value={where} onChange={(e) => setWhere(e.target.value)}>{PLACES.map((p) => <option key={p}>{p}</option>)}</SelectField>
+      <label className="field"><span className="field__label">What should the ad say?</span><textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} /></label>
+      <Button disabled={busy || text.trim().length < 10} onClick={() => void send()}>{busy ? 'Sending…' : 'Send request'}</Button>
+      {note && <p role={note.ok ? 'status' : 'alert'} className={note.ok ? 'text-secondary' : 'form-error'}>{note.text}</p>}
+    </Card>
+  );
+}
+
+function Help({ vendor, shown, onShown }: { vendor: MyVendor; shown: Shown; onShown: (s: Shown) => void }) {
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -240,6 +314,12 @@ function Help({ vendor }: { vendor: MyVendor }) {
   }
   return (
     <>
+      <Card className="vd-help">
+        <h2>What do you want to see?</h2>
+        <p className="text-secondary">Overview, Vouchers and My ads are always here. Switch the others on or off.</p>
+        <label className="vd-check"><input type="checkbox" checked={shown.home} onChange={(e) => onShown({ ...shown, home: e.target.checked })} /> Home (what students are posting)</label>
+        <label className="vd-check"><input type="checkbox" checked={shown.events} onChange={(e) => onShown({ ...shown, events: e.target.checked })} /> Events (see and post events)</label>
+      </Card>
       <Card className="vd-help">
         <h2>Ask for a feature</h2>
         <p className="text-secondary">Something you wish this page could do? Tell us. We read every request.</p>
@@ -259,6 +339,9 @@ export function VendorApp() {
   const [vendor, setVendor] = useState<MyVendor | null | undefined>(undefined);
   const [days, setDays] = useState(30);
   const [tab, setTab] = useState<Tab>('overview');
+  const [shown, setShownState] = useState<Shown>(loadShown);
+  const setShown = (v: Shown) => { setShownState(v); try { localStorage.setItem(SHOWN_KEY, JSON.stringify(v)); } catch { /* not saved */ } if ((tab === 'home' && !v.home) || (tab === 'events' && !v.events)) setTab('overview'); };
+  const tabs = TABS.filter(([k]) => (k !== 'home' || shown.home) && (k !== 'events' || shown.events));
   const [ads, setAds] = useState<VendorAd[] | null>(null);
   const [rewards, setRewards] = useState<VendorReward[]>([]);
   const [summary, setSummary] = useState<DeliverySummary[]>([]);
@@ -282,7 +365,7 @@ export function VendorApp() {
       </header>
       {vendor?.termsAccepted && (
         <nav className="vd-tabs" role="tablist" aria-label="Vendor sections">
-          {TABS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="vd-tab" onClick={() => setTab(k)}>{label}</button>)}
+          {tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="vd-tab" onClick={() => setTab(k)}>{label}</button>)}
         </nav>
       )}
       <main className="vendor__main">
@@ -304,10 +387,12 @@ export function VendorApp() {
             {ads === null && <Loading label="Reading your numbers" />}
             {ads && ads.length === 0 && <EmptyState title="No ads yet">Your ad will appear here once Snacktic links it to your account.</EmptyState>}
             {ads?.map((a) => <AdCard key={a.id} ad={a} days={days} />)}
+            <AdRequest vendor={vendor} />
           </>
         )}
         {vendor?.termsAccepted && tab === 'home' && <VendorHome />}
-        {vendor?.termsAccepted && tab === 'help' && <Help vendor={vendor} />}
+        {vendor?.termsAccepted && tab === 'events' && <VendorEvents />}
+        {vendor?.termsAccepted && tab === 'help' && <Help vendor={vendor} shown={shown} onShown={setShown} />}
       </main>
     </div>
   );

@@ -1003,3 +1003,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Admin > Feed brain (owner): this week's numbers, topics supply vs interest, most hidden posts, all dials, topic word editor + "Tag posts again".
 - Loading posts shows grey placeholder cards.
 - Not built yet (needs more students first): A/B tests, learned (machine-trained) ranking, embeddings. Plan: collect signals now, then train a small model when there are thousands of reads per day.
+
+## Update 170 (vendor screen, event directions, tour vendor button)
+- Vendors: Voucher check now has one box "Yes, I have delivered this item" + Save delivery (marks used and delivered in one go; the student is asked to confirm). Tip wording fixed.
+- Vendors: new Events tab (see upcoming events and post their own, checked by the team first); Help tab has "What do you want to see?" (turn Home and Events on or off, kept on their phone); My ads has "Want your ad somewhere else?" request.
+- Events: a small pin button on every event card opens directions in Google Maps.
+- Tour: last step shows "I'm a vendor. Message the team" when Admin > Community links has a link named "Vendors" (a wa.me link). The message is pre-written.

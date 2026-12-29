@@ -167,6 +167,11 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
         <div className="ev-tile__row">
           <button type="button" className={`ev-go${info.mine ? ' ev-go--on' : ''}`} aria-pressed={info.mine} disabled={busy} onClick={() => void toggleGoing()}>{info.mine ? "Going ✓" : "I'm going"}</button>
           <button type="button" className="ev-round" aria-pressed={actions.saved} aria-label={actions.saved ? `Remove ${event.name} from saved` : `Save ${event.name}`} onClick={toggleSave}><HeartIcon filled={actions.saved} /></button>
+          {mapUrl && (
+            <a className="ev-round" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${event.name}`}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11Z" /><circle cx="12" cy="10" r="2.500" /></svg>
+            </a>
+          )}
           <button type="button" className="ev-round" aria-label={`Share ${event.name}`} onClick={() => void shareCard()}><ShareIcon /></button>
         </div>
       </article>

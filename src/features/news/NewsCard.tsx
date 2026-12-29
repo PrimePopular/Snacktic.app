@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { HeartIcon, ShareIcon } from '../feed';
-import { shareContent } from '../feed/share';
+import { shareCard } from '../share';
 import { isSaved, recordTopic, rememberSavedNews, toggleSaved } from '../recommendations';
 import { navigate } from '../../core/router';
 import { heartPop } from '../feed/heartPop';
@@ -50,7 +50,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
   }
 
   async function share() {
-    const result = await shareContent(item.title, link ?? item.title);
+    const result = await shareCard({ kind: 'News', title: item.title, lines: [item.sourceName || sourceLabels[item.source]].filter(Boolean), imageUrl: item.imageUrl }, `${item.title}${link ? `\n${link}` : ''}`, link ?? undefined);
     if (result === 'copied') setNote('Link copied');
     if (result === 'failed') setNote("Couldn't share");
     window.setTimeout(() => setNote(''), 2500);

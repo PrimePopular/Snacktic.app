@@ -47,3 +47,5 @@ Allow: /
 Allow: /llms.txt
 Disallow: /games/
 Disallow: /admin
+
+Sitemap: https://snacktic.com/sitemap.xml

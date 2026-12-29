@@ -2,10 +2,7 @@
 
 Read this first. It tells you what to build, where to put it, and what Snacktic does for you so you do not have to.
 
-## 1. The one big rule: you build the fun, Snacktic does the 
-
-
-.
+## 1. The one big rule: you build the fun, Snacktic does the rest
 
 Snacktic already handles all of this. **Do not build any of it into your game:**
 

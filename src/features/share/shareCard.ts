@@ -7,7 +7,7 @@ import { shareContent } from '../feed/share';
 import { showShareCardPreview } from './shareCardStore';
 
 export interface CardSpec {
-  kind: 'Event' | 'Place' | 'Shop' | 'Post' | 'Reward' | 'Game';
+  kind: 'Event' | 'Place' | 'Shop' | 'Post' | 'Reward' | 'Game' | 'News';
   title: string;
   /** Short lines under the title, such as a date, an address or a price. */
   lines?: string[];
@@ -20,7 +20,7 @@ const W = 1080;
 const H = 1350;
 const PAD = 80;
 const COLORS: Record<CardSpec['kind'], [string, string]> = {
-  Event: ['#ff8a3d', '#a24fd8'], Place: ['#1f8f6b', '#2b4fd8'], Shop: ['#e2543b', '#8a2be2'], Post: ['#3a2459', '#1b1530'], Reward: ['#f5a524', '#d8389a'], Game: ['#2b4fd8', '#7a2bd8'],
+  Event: ['#ff8a3d', '#a24fd8'], Place: ['#1f8f6b', '#2b4fd8'], Shop: ['#e2543b', '#8a2be2'], Post: ['#3a2459', '#1b1530'], Reward: ['#f5a524', '#d8389a'], Game: ['#2b4fd8', '#7a2bd8'], News: ['#0f6b8f', '#1b2f6b'],
 };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: number): string[] {

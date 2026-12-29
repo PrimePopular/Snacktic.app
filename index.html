@@ -16,6 +16,25 @@
     <meta name="twitter:title" content="Snacktic · Good snacks, good moments." />
     <meta name="twitter:description" content="Events, games, rewards and campus life, in one app." />
     <meta name="twitter:image" content="__SITE_URL__/images/share.png" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "name": "Snacktic", "url": "__SITE_URL__/", "inLanguage": "en-NG" },
+          {
+            "@type": "WebApplication",
+            "name": "Snacktic",
+            "url": "__SITE_URL__/",
+            "applicationCategory": "SocialNetworkingApplication",
+            "operatingSystem": "Any (installable web app)",
+            "description": "Snacktic is a free app for students in Enugu, Nigeria. Find campus events, places and shops, play games, earn points, win rewards and connect with other students.",
+            "areaServed": { "@type": "City", "name": "Enugu" },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NGN" }
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#35231F" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -36,6 +55,11 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body>
+    <noscript>
+      <h1>Snacktic</h1>
+      <p>Snacktic is a free app for students in Enugu, Nigeria, and anyone who wants to connect with them. Find campus events and things to do, discover places and shops near you, play games, earn points and win rewards, share posts and meet other students.</p>
+      <p>Turn on JavaScript to open Snacktic.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>

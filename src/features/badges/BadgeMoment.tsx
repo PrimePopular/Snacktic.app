@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BADGE_EVENT, EARNED_INFO, earnNightCrawler, myEarnedBadges, setDarkUnlocked } from './earnedService';
+import { BADGE_EVENT, EARNED_INFO, earnChecks, earnNightCrawler, myEarnedBadges, recordUsage, setDarkUnlocked } from './earnedService';
 import type { EarnedSlug } from './earnedService';
 import { useAuth } from '../authentication';
 
@@ -19,7 +19,18 @@ export function BadgeMoment() {
     const check = () => { if (new Date().getHours() >= 21) void earnNightCrawler(); };
     check();
     const t = window.setInterval(check, 10 * 60_000);
-    return () => window.clearInterval(t);
+    // Time spent here, counted only while the screen is open and visible, sent in small steps.
+    let pending = 0;
+    let last = Date.now();
+    const tick = window.setInterval(() => {
+      const now = Date.now();
+      if (document.visibilityState === 'visible' && now - last < 20_000) pending += (now - last) / 1000;
+      last = now;
+    }, 5000);
+    const flush = window.setInterval(() => { if (pending >= 30) { const s = Math.min(90, pending); pending -= s; void recordUsage(s); } }, 30_000);
+    const first = window.setTimeout(() => void earnChecks(), 4000);
+    const checks = window.setInterval(() => void earnChecks(), 15 * 60_000);
+    return () => { window.clearInterval(t); window.clearInterval(tick); window.clearInterval(flush); window.clearInterval(checks); window.clearTimeout(first); };
   }, [status, profile]);
   if (!slug) return null;
   const info = EARNED_INFO[slug];

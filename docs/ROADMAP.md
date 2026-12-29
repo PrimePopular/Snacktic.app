@@ -1029,3 +1029,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 
 ## Update 174 (add to calendar)
 - Event details > When and where: Add to Google Calendar, and an .ics file for any other calendar (1 hour reminder). Also fixes the Feed brain admin tab type that broke the 173 build.
+
+## Update 175 (badges F, search, news cards)
+- SQL 108: badges Hundred (100 days in a row, 5 minutes each day; the team sees the winners to give a thank-you item), Squad (4 invited friends), Squad 100, Squad 1000, Gamer (30 games). Badge text never says how to earn.
+- Checks run a few seconds after the app opens and every 15 minutes. Time in the app is counted only while the screen is visible.
+- News stories now share as a picture card.
+- Search: sitemap, structured data, canonical link and a plain summary shown only when JavaScript is off. No hidden text for bots.

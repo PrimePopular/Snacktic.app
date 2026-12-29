@@ -1,7 +1,7 @@
 /** Badges people earn by doing things. Night Crawler also unlocks dark mode. */
 import { supabase } from '../../services/database';
 
-export type EarnedSlug = 'night-crawler' | 'amebo' | 'event-creator' | 'detective';
+export type EarnedSlug = 'night-crawler' | 'amebo' | 'event-creator' | 'detective' | 'streak-100' | 'squad' | 'squad-100' | 'squad-1000' | 'gamer';
 export interface EarnedBadge { slug: EarnedSlug; earnedAt: string; hidden: boolean }
 
 export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; color: string; about: string; how: string; moment: string }> = {
@@ -9,6 +9,11 @@ export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; colo
   amebo: { name: 'Amebo', emoji: '🤫', color: '#c0507a', about: 'For people who read everything.', how: 'Read every post of an Anonymous night.', moment: 'You read everything. Nothing gets past you. Shhh.' },
   detective: { name: 'Detective', emoji: '🕵️', color: '#2f6f8f', about: 'For people who leave no corner unchecked. Detectives can see every badge there is.', how: 'Open every page of Snacktic, secret ones too (admin pages do not count). Staying a couple of seconds on each. A new page makes everyone lose it until they find it.', moment: 'You found every corner of Snacktic. Now you can see every badge there is.' },
   'event-creator': { name: 'Event Creator', emoji: '🎟️', color: '#d08a1e', about: 'For people who keep the campus busy with events.', how: 'Get 100 events approved, then the team says yes.', moment: 'A hundred events and counting. You make things happen on campus.' },
+  'streak-100': { name: 'Hundred', emoji: '🔥', color: '#d9480f', about: 'A rare one.', how: '', moment: 'A rare one, and it is yours. The team will be in touch with a little thank you.' },
+  squad: { name: 'Squad', emoji: '🫂', color: '#2b8a6e', about: 'Not everyone has this one.', how: '', moment: 'Welcome to the Squad.' },
+  'squad-100': { name: 'Squad 100', emoji: '🏟️', color: '#1c7ed6', about: 'Very few people have this.', how: '', moment: 'A crowd follows you.' },
+  'squad-1000': { name: 'Squad 1000', emoji: '🌍', color: '#7048e8', about: 'Hardly anyone has this.', how: '', moment: 'A whole community follows you.' },
+  gamer: { name: 'Gamer', emoji: '🎮', color: '#e8590c', about: 'Good game.', how: '', moment: 'You know your way around a game.' },
 };
 
 const DARK_KEY = 'snacktic.darkUnlocked';
@@ -72,3 +77,14 @@ export const detectiveStatus = (): Promise<DetectiveStatus | null> => rpc<Detect
 export async function detectiveVisit(slug: string): Promise<boolean> { const got = await rpc<boolean>('detective_visit', { p_slug: slug }); if (got) announce('detective'); return !!got; }
 export interface ListedBadge { kind: 'special'; ref: string; name: string; emoji: string; color: string; have: boolean }
 export const detectiveBadgeList = async (): Promise<ListedBadge[]> => (await rpc<ListedBadge[]>('detective_badge_list')) ?? [];
+
+/** Checks every badge that is earned by doing things. Shows the full-screen moment for each new one. */
+export async function earnChecks(): Promise<EarnedSlug[]> {
+  const got = (await rpc<EarnedSlug[]>('earn_checks')) ?? [];
+  got.forEach((g, i) => window.setTimeout(() => announce(g), i * 400));
+  return got;
+}
+/** Adds a few seconds of use to today. Only whole, small steps are accepted. */
+export async function recordUsage(seconds: number): Promise<void> { await rpc('record_usage', { p_seconds: Math.round(seconds) }); }
+export interface StreakWinner { userId: string; username: string; at: string }
+export const streakWinners = async (): Promise<StreakWinner[]> => (await rpc<StreakWinner[]>('team_streak_winners')) ?? [];

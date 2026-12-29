@@ -64,3 +64,5 @@
 .ann-strip__main span { font-weight: 800; text-decoration: underline; }
 .ann-strip__body { margin: 0; white-space: pre-line; }
 .ann-strip__ok { justify-self: start; border: 0; border-radius: 999px; padding: 8px 18px; background: #fff; color: #e8433b; font-weight: 800; cursor: pointer; }
+
+.evv__cal { display: grid; gap: 8px; margin: 12px 0; }

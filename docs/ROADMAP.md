@@ -1026,3 +1026,6 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Overview leads with "Student at your door?" (type the code, check it), then four flat numbers with a detail line each, the best ad, one tip.
 - My ads: segmented 7/30/90 days, flat ad rows, quieter "Want your ad somewhere else?" form.
 - Explore: Home and Events in one place, following the choices in Help.
+
+## Update 174 (add to calendar)
+- Event details > When and where: Add to Google Calendar, and an .ics file for any other calendar (1 hour reminder). Also fixes the Feed brain admin tab type that broke the 173 build.

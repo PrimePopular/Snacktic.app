@@ -6,6 +6,7 @@ import type { DetailLink } from '../feed';
 import type { EventItem } from './events.types';
 import { goingLine } from './goingService';
 import type { GoingInfo } from './goingService';
+import { downloadIcs, googleCalendarUrl } from './calendar';
 import './events.css';
 
 /** "Starts in 2d 4h", "Starts in 3h 20m", "Happening now" or "Ended". Checked again every 30 seconds. */
@@ -102,6 +103,10 @@ export function EventView({ event, imageUrl, categoryName, when, info, saved, st
             <>
               <p className="evv__text"><strong>When.</strong> {when}</p>
               {event.locationText && <p className="evv__text"><strong>Where.</strong> {event.locationText}</p>}
+              <div className="evv__cal" role="group" aria-label="Add to my calendar">
+                <a className="btn btn--primary" href={googleCalendarUrl(event, `https://snacktic.com`)} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+                <button type="button" className="btn btn--secondary" onClick={() => downloadIcs(event, 'https://snacktic.com')}>Other calendar (.ics)</button>
+              </div>
               {mapUrl && <a className="btn btn--secondary" href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>}
             </>
           )}

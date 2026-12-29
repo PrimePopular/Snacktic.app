@@ -1020,3 +1020,9 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - One shared card maker (features/share/shareCard.ts): 1080 x 1350 picture with the kind (Event, Place, Shop, Post, Reward, Game), the picture, title, details and the Snacktic logo and name on every card.
 - Used by: events, places, shops, feed posts, rewards (new Share button in the reward details), game scores. Phones that can send a picture share it directly. Computers and browsers that cannot show a preview with Download picture and Copy link (before, they silently shared text only).
 - Gift card codes show as text with Copy in the reward details too (not a broken Open button).
+
+## Update 173 (vendor page rebuilt, Calm mode)
+- Bottom bar: Overview, Vouchers, My ads, Explore, Help. Vouchers shows a badge for items waiting or with problems.
+- Overview leads with "Student at your door?" (type the code, check it), then four flat numbers with a detail line each, the best ad, one tip.
+- My ads: segmented 7/30/90 days, flat ad rows, quieter "Want your ad somewhere else?" form.
+- Explore: Home and Events in one place, following the choices in Help.

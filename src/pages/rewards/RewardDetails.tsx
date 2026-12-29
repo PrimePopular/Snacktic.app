@@ -3,8 +3,9 @@ import { naira, voucherDeal } from '../../features/bonus/voucher';
 import { endsText, isDiscountLive, isOfferLive, priceOf } from '../../features/bonus';
 import { trackOpen } from '../../features/badges/badgeService';
 import { CardArt } from '../../features/feed';
-import { productTypeLabels, useRewardView } from '../../features/points';
+import { isLinkUrl, productTypeLabels, useRewardView } from '../../features/points';
 import type { Reward } from '../../features/points';
+import { shareCard } from '../../features/share/shareCard';
 import { pictureUrl } from '../../services/pictures';
 import { Button, Modal } from '../../shared/components';
 import { GoalBar, goalFraction, rewardAction } from './RewardCard';
@@ -80,7 +81,7 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
       {goal !== null && <GoalBar fraction={goal} />}
       <div className="buy-sheet__actions">
         {ownedUrl ? (
-          <Button onClick={() => window.open(ownedUrl, '_blank', 'noopener')}>Open</Button>
+          isLinkUrl(ownedUrl) ? <Button onClick={() => window.open(ownedUrl, '_blank', 'noopener')}>Open</Button> : <p className="text-small">You have this. Your code is in Profile, under Activity.</p>
         ) : (
           <Button
             disabled={disabled || Boolean(suspended)}
@@ -92,6 +93,9 @@ function Body({ reward, titleId, balance, ownedUrl, suspended, eligible, claimed
             {label}
           </Button>
         )}
+        <Button variant="secondary" onClick={() => void shareCard({ kind: 'Reward', title: reward.name, imageUrl: reward.imagePath ? pictureUrl(reward.imagePath) : null, lines: [`${price.toLocaleString()} points`, 'Win it on Snacktic'] }, `${reward.name} for ${price.toLocaleString()} points on Snacktic.`)}>
+          Share
+        </Button>
         <Button variant="secondary" onClick={onClose}>
           Close
         </Button>

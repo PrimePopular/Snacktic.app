@@ -7,6 +7,7 @@ import { InviteClaimer } from '../features/invites';
 import { SignupStrip } from '../features/authentication';
 import { AnnouncementStrip } from '../features/announcements';
 import { ToastHost } from '../shared/toast';
+import { ShareCardHost } from '../features/share';
 import { BadgeMoment, PageTracker } from '../features/badges';
 import { BadgeOffer } from '../features/badges';
 import { BehaviourTracker } from '../features/behaviour';
@@ -204,6 +205,7 @@ export default function App() {
         <SignupStrip />
         <AnnouncementStrip />
         <ToastHost />
+        <ShareCardHost />
         <BadgeMoment />
       <PageTracker />
         <Suspense fallback={<Loading label="Loading" />}>

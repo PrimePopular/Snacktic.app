@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { POINTS_CHANGED_EVENT } from '../points';
 import { useAuth } from '../authentication';
-import { shareContent } from '../feed/share';
+import { shareCard } from '../share/shareCard';
 import { toast } from '../../shared/toast';
 import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
@@ -211,7 +211,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             >
               <Heart filled={post.myGiven > 0} />{post.generated > 0 ? nice(post.generated) : ''}
             </button>
-          <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareContent(`${post.username} on Snacktic`, post.body ? `${post.body.slice(0, 200)}${post.body.length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
+          <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareCard({ kind: 'Post', title: post.body ? `${post.body.slice(0, 160)}${post.body.length > 160 ? '…' : ''}` : `A post by ${post.username}`, imageUrl: post.images[0] ? imageUrl(post.images[0]) : null, lines: [post.official ? 'Snacktic' : post.username] }, post.body ? `${post.body.slice(0, 200)}${post.body.length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
           </button>
           {post.views !== null ? (

@@ -1015,3 +1015,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Schools (106): Profile > Settings > "Your school" (only you see it). Places have a School setting in Admin > Places (owner also edits the list of schools there). Students see their school's places plus General Enugu places; no school or guests see general places only, and Discover > Places asks signed-in students to pick a school.
 - Gift cards (107): reward type "Gift card" has a code pool. Owner pastes codes (one per line); every buyer gets one unique code shown as text with a Copy button (also in Profile > Activity). Stock follows the unused codes; empty pool = sold out. Works for every way of buying.
 - Not done: nickname vs display name, notification/newsletter settings, connections web, Detective admin tool (rest of group E); coupon pools.
+
+## Update 172 (picture cards for every share)
+- One shared card maker (features/share/shareCard.ts): 1080 x 1350 picture with the kind (Event, Place, Shop, Post, Reward, Game), the picture, title, details and the Snacktic logo and name on every card.
+- Used by: events, places, shops, feed posts, rewards (new Share button in the reward details), game scores. Phones that can send a picture share it directly. Computers and browsers that cannot show a preview with Download picture and Copy link (before, they silently shared text only).
+- Gift card codes show as text with Copy in the reward details too (not a broken Open button).

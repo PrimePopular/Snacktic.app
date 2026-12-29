@@ -29,6 +29,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
     categoryId: place.categoryId,
     title: place.name,
     shareText: `${place.name}${place.address ? ` · ${place.address}` : ''}`,
+    card: { kind: 'Place', imageUrl, lines: [place.address] },
   });
 
   const link = safeLink(place.link);

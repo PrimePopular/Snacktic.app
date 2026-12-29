@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from '../../core/router';
-import { shareContent } from '../../features/feed/share';
+import { shareCard } from '../../features/share/shareCard';
 import { findGame } from '../../games/registry';
 import { supabase } from '../../services/database';
 import { EmptyState, Loading } from '../../shared/components';
@@ -37,7 +37,7 @@ export function ProfileGames({ userId }: { userId: string }) {
   }, [userId]);
 
   async function share(r: Summary) {
-    const res = await shareContent(`${r.title} on Snacktic`, `I scored ${r.best} in ${r.title} on Snacktic. Can you beat me?`);
+    const res = await shareCard({ kind: 'Game', title: r.title, lines: [`My best: ${r.best}`, 'Can you beat me?'] }, `I scored ${r.best} in ${r.title} on Snacktic. Can you beat me?`);
     setNote(res === 'copied' ? 'Copied. Paste it to a friend.' : res === 'failed' ? "Couldn't share" : 'Shared');
     window.setTimeout(() => setNote(''), 2500);
   }

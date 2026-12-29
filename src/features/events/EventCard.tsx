@@ -107,7 +107,9 @@ export function EventCard({ event, category, big = false }: EventCardProps) {
     id: event.id,
     categoryId: event.categoryId,
     title: event.name,
-    shareText: `${event.name} · ${when}${event.locationText ? ` · ${event.locationText}` : ''}`,
+    shareText: `${event.name} · ${when}${event.locationText ? ` · ${event.locationText}` : ''}. Come with me!`,
+    card: { kind: 'Event', imageUrl, lines: [when, event.locationText] },
+    link: eventShareLink(event.id, profile?.id),
   });
 
   const link = safeLink(event.contactLink);

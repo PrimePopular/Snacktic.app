@@ -22,6 +22,7 @@ export function ShopCard({ shop, distance }: ShopCardProps) {
     categoryId: null,
     title: shop.name,
     shareText: `${shop.name}${shop.address ? ` · ${shop.address}` : ''}`,
+    card: { kind: 'Shop', imageUrl, lines: [shop.address, shop.openingHours] },
   });
 
   const mapUrl = googleMapsUrl({ latitude: shop.latitude, longitude: shop.longitude, address: shop.address || shop.name });

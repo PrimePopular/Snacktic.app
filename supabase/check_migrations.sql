@@ -96,4 +96,5 @@ select
   to_regclass('public.feed_signals') is not null as "105 Feed brain",
   to_regclass('public.schools') is not null as "106 Schools",
   to_regclass('public.gift_codes') is not null as "107 Gift card codes",
-  to_regclass('public.daily_usage') is not null as "108 More badges";
+  to_regclass('public.daily_usage') is not null as "108 More badges",
+  exists (select 1 from pg_proc where proname = 'give_badge') as "109 Give badge";

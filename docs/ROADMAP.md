@@ -1035,3 +1035,8 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Checks run a few seconds after the app opens and every 15 minutes. Time in the app is counted only while the screen is visible.
 - News stories now share as a picture card.
 - Search: sitemap, structured data, canonical link and a plain summary shown only when JavaScript is off. No hidden text for bots.
+
+## Update 176 (share cards like the feed, calendar on the card, give a badge)
+- Share cards now look like the feed: app theme (light or dark, pure black), the person, the full words, the picture in its own shape (wide stays wide, tall stays tall, never cropped), the post being answered underneath, and a Snacktic tag. Same layout for events, places, shops, rewards, games and news.
+- Event cards: a calendar button next to Going, Save, Directions and Share.
+- SQL 109: give an earned badge to a friend by username; you lose it. Event Creator cannot be given.

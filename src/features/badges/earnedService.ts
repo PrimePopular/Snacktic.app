@@ -88,3 +88,9 @@ export async function earnChecks(): Promise<EarnedSlug[]> {
 export async function recordUsage(seconds: number): Promise<void> { await rpc('record_usage', { p_seconds: Math.round(seconds) }); }
 export interface StreakWinner { userId: string; username: string; at: string }
 export const streakWinners = async (): Promise<StreakWinner[]> => (await rpc<StreakWinner[]>('team_streak_winners')) ?? [];
+export async function giveBadge(recipient: string, slug: EarnedSlug): Promise<string> {
+  if (!supabase) throw new Error('Not connected.');
+  const { data, error } = await supabase.rpc('give_badge', { p_recipient: recipient, p_slug: slug });
+  if (error) throw new Error(error.message);
+  return String(data);
+}

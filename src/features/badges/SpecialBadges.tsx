@@ -4,9 +4,10 @@ import { Link } from '../../core/router';
 import { listMyBadges, Medal } from '../gallery';
 import type { Badge } from '../gallery';
 import { Button, Modal, TextField } from '../../shared/components';
+import { toast } from '../../shared/toast';
 import { shareBadge } from './badgeShareCard';
 import { DetectiveList } from './DetectiveList';
-import { EARNED_INFO, myBadgeHides, myEarnedBadges, setBadgeHidden } from './earnedService';
+import { EARNED_INFO, giveBadge, myBadgeHides, myEarnedBadges, setBadgeHidden } from './earnedService';
 import type { EarnedBadge, EarnedSlug, PublicBadge } from './earnedService';
 import {
   announceBadgesChanged, BADGES_CHANGED, cancelBadgeTransfer, claimSpecialBadge, getMySpecialBadges, respondBadgeTransfer, transferSpecialBadge,
@@ -25,6 +26,8 @@ export function SpecialBadges() {
   const [galleryOpen, setGalleryOpen] = useState<Badge | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [passing, setPassing] = useState(false);
+  const [giveTo, setGiveTo] = useState<string | null>(null);
+  const [giving, setGiving] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
   const [earned, setEarned] = useState<EarnedBadge[]>([]);
   const [earnedOpen, setEarnedOpen] = useState<EarnedSlug | null>(null);
@@ -207,7 +210,23 @@ export function SpecialBadges() {
             <p className="text-small text-secondary">Earned {new Date(earned.find((b) => b.slug === earnedOpen)?.earnedAt ?? Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
             <Button onClick={() => void shareBadge(EARNED_INFO[earnedOpen].name, EARNED_INFO[earnedOpen].emoji, EARNED_INFO[earnedOpen].color)}>Share badge</Button>
             {hideBtn('earned', earnedOpen)}
-            <Button variant="secondary" onClick={() => setEarnedOpen(null)}>Close</Button>
+            {earnedOpen !== 'event-creator' && (giveTo === null ? (
+              <Button variant="secondary" onClick={() => setGiveTo('')}>Give this badge to a friend</Button>
+            ) : (
+              <form className="badge-give" onSubmit={(e) => {
+                e.preventDefault();
+                const slug = earnedOpen;
+                setGiving(true);
+                giveBadge(giveTo, slug).then((name) => { toast(`${EARNED_INFO[slug].name} is now ${name}'s`, 'ok'); setGiveTo(null); setEarnedOpen(null); return myEarnedBadges().then(setEarned); })
+                  .catch((err) => toast(err instanceof Error ? err.message : 'Could not give it.', 'bad')).finally(() => setGiving(false));
+              }}>
+                <TextField label="Friend's username" value={giveTo} onChange={(e) => setGiveTo(e.target.value)} autoComplete="off" />
+                <p className="text-small text-secondary">It leaves your profile and goes to theirs. You cannot get it back unless they give it to you.</p>
+                <Button type="submit" disabled={giving || giveTo.trim().length < 2}>{giving ? 'Giving…' : 'Give it away'}</Button>
+                <Button variant="secondary" type="button" onClick={() => setGiveTo(null)}>Cancel</Button>
+              </form>
+            ))}
+            <Button variant="secondary" onClick={() => { setGiveTo(null); setEarnedOpen(null); }}>Close</Button>
           </div>
         )}
       </Modal>

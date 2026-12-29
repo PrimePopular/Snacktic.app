@@ -53,3 +53,6 @@
 .detlist li { display: grid; gap: 4px; justify-items: center; opacity: .55; filter: saturate(.5); }
 .detlist li.detlist__have { opacity: 1; filter: none; }
 .badge-share { margin-top: 4px; }
+
+.badge-give { display: grid; gap: 10px; width: 100%; }
+.badge-give p { margin: 0; }

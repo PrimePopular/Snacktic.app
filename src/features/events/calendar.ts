@@ -35,3 +35,9 @@ export function downloadIcs(ev: EventItem, link: string): void {
   document.body.appendChild(a); a.click(); a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+/** One tap: Apple devices get the calendar file, everyone else gets Google Calendar. */
+export function addToCalendar(ev: EventItem, link: string): void {
+  const apple = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+  if (apple) downloadIcs(ev, link); else window.open(googleCalendarUrl(ev, link), '_blank', 'noopener');
+}

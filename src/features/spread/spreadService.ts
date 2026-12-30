@@ -82,11 +82,11 @@ export type UserKind = 'posts' | 'reposts' | 'saved';
 export async function listUserPosts(userId: string, kind: UserKind, before?: string): Promise<SpreadPost[]> {
   return mapRows(await call<Row[] | null>('feed_user_posts', { p_user: userId, p_kind: kind, p_before: before ?? null, p_limit: SPREAD_PAGE }));
 }
-export interface PublicProfile { userId: string; username: string; bio: string; banner: string | null; avatarUrl: string | null; posts: number; reposts: number }
+export interface PublicProfile { userId: string; username: string; bio: string; banner: string | null; avatarUrl: string | null; posts: number; reposts: number; style: unknown }
 export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
-  const rows = await call<{ user_id: string; username: string; bio: string; banner: string | null; avatar_url: string | null; posts: number; reposts: number }[] | null>('feed_profile', { p_user: userId });
+  const rows = await call<{ user_id: string; username: string; bio: string; banner: string | null; avatar_url: string | null; posts: number; reposts: number; style?: unknown }[] | null>('feed_profile', { p_user: userId });
   const r = rows?.[0];
-  return r ? { userId: r.user_id, username: r.username, bio: r.bio, banner: r.banner, avatarUrl: r.avatar_url, posts: r.posts, reposts: r.reposts } : null;
+  return r ? { userId: r.user_id, username: r.username, bio: r.bio, banner: r.banner, avatarUrl: r.avatar_url, posts: r.posts, reposts: r.reposts, style: r.style ?? {} } : null;
 }
 export const toggleRepost = (id: string) => call<boolean>('feed_toggle_repost', { p_post: id });
 export const toggleSave = (id: string) => call<boolean>('feed_toggle_save', { p_post: id });

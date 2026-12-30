@@ -1063,3 +1063,6 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 
 ## Update 180 (build fix, Activity tab)
 Planner badge entry had no colour and broke the build; fixed. Analysis has a new Activity tab (SQL 112): who came in, who is around, who went quiet, where every point came from, every game played. Nicknames only.
+
+## Update 181 (style your page, SQL 113)
+Profile style: accent colour, name font, layout, card look, status line, pinned badge, page entrance. Stored in profiles.style (whitelisted by set_my_style). Style button in the header and a row in About. Others see it on a person's page. All free for now; selling styles for points is a later step.

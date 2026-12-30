@@ -11,12 +11,16 @@ import { BannerStrip } from '../../features/banners';
 import { uploadAvatar } from './profileLook';
 import { ImageFit, PhotoViewer } from '../../shared/ImageFit';
 import type { MyLook } from './profileLook';
+import { PinnedBadge, styleClasses, styleVars } from './profileStyle';
+import type { ProfileStyle } from './profileStyle';
+import { publicBadgesOf } from '../../features/badges';
+import type { PublicBadge } from '../../features/badges';
 
 /**
  * The top of the profile. One big picture, your name under it, a line about you, three small numbers and two buttons.
  * Everything about you sits around the picture; the page below is only what you do with it.
  */
-export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook; onEdit: () => void; onSend: () => void; sendOpen: boolean }) {
+export function ProfileHeader({ look, style, onEdit, onSend, onStyle, sendOpen, styleOpen }: { look: MyLook; style: ProfileStyle; onEdit: () => void; onSend: () => void; onStyle: () => void; sendOpen: boolean; styleOpen: boolean }) {
   const { profile } = useAuth();
   const [balance, setBalance] = useState<number | null>(null);
   const [badgeCount, setBadgeCount] = useState<number | null>(null);
@@ -25,6 +29,7 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
   const [fitting, setFitting] = useState<File | null>(null);
   const [viewing, setViewing] = useState(false);
   const [error, setError] = useState('');
+  const [badges, setBadges] = useState<PublicBadge[]>([]);
   const counted = useCountUp(balance);
   const file = useRef<HTMLInputElement>(null);
 
@@ -37,6 +42,8 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
     void getMyInvite().then((i) => active && i.enabled && setJoined(i.joined)).catch(() => undefined);
     return () => { active = false; window.removeEventListener(POINTS_CHANGED_EVENT, load); };
   }, []);
+
+  useEffect(() => { if (profile) void publicBadgesOf(profile.id).then(setBadges).catch(() => undefined); }, [profile]);
 
   if (!profile) return null;
 
@@ -57,9 +64,9 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
 
   const initial = profile.username.charAt(0).toUpperCase();
   return (
-    <header className="pf-head">
+    <header className={styleClasses(style, 'pf-head')} style={styleVars(style)}>
       <BannerStrip className="pf-banner" banner={look.banner} name={profile.username} />
-      <div className="pf-who">
+      <div className={`pf-who${style.align === 'left' ? ' pf-who--left' : ''}`}>
         <div className="pf-photo">
           <button type="button" className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`} aria-label="View profile picture" disabled={!look.avatarUrl} onClick={() => setViewing(true)}>
             {look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : <span aria-hidden="true">{initial}</span>}
@@ -69,8 +76,9 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
           </button>
           <input ref={file} type="file" accept="image/*" hidden onChange={pick} />
         </div>
-        <h1>{profile.username}</h1>
+        <h1 className="pf-name">{profile.username}<PinnedBadge pin={style.pin} badges={badges} size={30} /></h1>
         {isAdminRole(profile.role) && <span className="pf-tag">{roleLabel(profile.role)}</span>}
+        {style.status && <p className="pf-status">{style.status}</p>}
         <p className={look.bio ? 'pf-bio' : 'pf-bio pf-bio--empty'}>
           {look.bio || <button type="button" className="link-button" onClick={onEdit}>Add a short line about you</button>}
         </p>
@@ -86,6 +94,7 @@ export function ProfileHeader({ look, onEdit, onSend, sendOpen }: { look: MyLook
 
         <div className="pf-actions">
           <button type="button" className="pf-btn pf-btn--main" onClick={onEdit}>Edit profile</button>
+          <button type="button" className="pf-btn" aria-expanded={styleOpen} onClick={onStyle}>Style</button>
           <button type="button" className="pf-btn" aria-expanded={sendOpen} onClick={onSend}>Send points</button>
         </div>
       </div>

@@ -22,6 +22,8 @@ import { ProfileHeader } from './ProfileHeader';
 import { EditProfile } from './EditProfile';
 import { useMyLook } from './profileLook';
 import { SendPoints } from './SendPoints';
+import { StylePanel } from './StylePanel';
+import { useMyStyle } from './profileStyle';
 import { SoundToggle } from './SoundToggle';
 import { ThemePicker } from './ThemeChoice';
 import { TapAmount } from './TapAmount';
@@ -51,30 +53,18 @@ function Fold({ icon, title, sub, children }: { icon: ReactNode; title: string; 
   );
 }
 
-/** A place held for something that is planned but not built. Honest label, no pretending. */
-function Soon({ tone, d, title, sub }: { tone: 'a' | 'b' | 'c' | 'd'; d: string; title: string; sub: string }) {
-  return (
-    <li>
-      <div className="pf-row pf-row--soon">
-        <Ico tone={tone} d={d} />
-        <span className="pf-row__t"><strong>{title}</strong><small>{sub}</small></span>
-        <span className="pf-soon">Soon</span>
-      </div>
-    </li>
-  );
-}
-
 
 /** What a signed-in student sees: the pass, today's reward, quick places, badges, friends, then settings grouped by what they are for. */
 export function AccountProfile() {
   const auth = useAuth();
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [panel, setPanel] = useState<'send' | 'edit' | null>(null);
+  const [panel, setPanel] = useState<'send' | 'edit' | 'style' | null>(null);
   const [tab, setTab] = useState<'overview' | 'posts' | 'games' | 'badges' | 'settings'>('overview');
   usePageVisit(profileSlug(tab));
   const profile = auth.profile;
   const look = useMyLook(profile?.id);
+  const style = useMyStyle(profile?.id);
 
   if (!profile) return null;
 
@@ -90,7 +80,7 @@ export function AccountProfile() {
 
   return (
     <div className="pf">
-      <ProfileHeader look={look} onEdit={() => setPanel(panel === 'edit' ? null : 'edit')} onSend={() => setPanel(panel === 'send' ? null : 'send')} sendOpen={panel === 'send'} />
+      <ProfileHeader look={look} style={style} onEdit={() => setPanel(panel === 'edit' ? null : 'edit')} onSend={() => setPanel(panel === 'send' ? null : 'send')} onStyle={() => setPanel(panel === 'style' ? null : 'style')} sendOpen={panel === 'send'} styleOpen={panel === 'style'} />
 
       <PeopleSearchBar />
 
@@ -101,12 +91,12 @@ export function AccountProfile() {
       )}
 
       {panel && (
-        <section className="pf-sheet" aria-label={panel === 'send' ? 'Send points' : 'Edit profile'}>
+        <section className="pf-sheet" aria-label={panel === 'send' ? 'Send points' : panel === 'style' ? 'Style your page' : 'Edit profile'}>
           <div className="pf-sheet__head">
-            <h2>{panel === 'send' ? 'Send points to a friend' : 'Edit profile'}</h2>
+            <h2>{panel === 'send' ? 'Send points to a friend' : panel === 'style' ? 'Style your page' : 'Edit profile'}</h2>
             <button type="button" className="pf-x" onClick={() => setPanel(null)} aria-label="Close">×</button>
           </div>
-          {panel === 'send' ? <SendPoints /> : <EditProfile look={look} onDone={() => setPanel(null)} />}
+          {panel === 'send' ? <SendPoints /> : panel === 'style' ? <StylePanel look={look} current={style} onDone={() => setPanel(null)} /> : <EditProfile look={look} onDone={() => setPanel(null)} />}
         </section>
       )}
 
@@ -134,7 +124,7 @@ export function AccountProfile() {
               <Fold icon={<Ico tone="c" d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h3v3h-3ZM20 14v6h-3" />} title="Connections" sub="People you have done things with">
                 <PeoplePanel mode="connections" />
               </Fold>
-              <Soon tone="a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700Z" title="Customise your profile" sub="Themes, frames and effects from Rewards" />
+              <li><button type="button" className="pf-row pf-row--link" onClick={() => { setPanel('style'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Ico tone="a" d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700Z" /><span className="pf-row__t"><strong>Style your page</strong><small>Colour, font, status, a badge by your name</small></span></button></li>
               <li><button type="button" className="pf-row pf-row--link" onClick={openOnboarding}><Ico tone="c" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4l3 2" /><span className="pf-row__t"><strong>Take the tour</strong><small>A quick walk around Snacktic</small></span></button></li>
               <li><Link to="/rewards" className="pf-row pf-row--link"><Ico tone="d" d="M20 12v9H4v-9M2 7h20v5H2ZM12 21V7M12 7H7.500a2.500 2.500 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7Z" /><span className="pf-row__t"><strong>Rewards</strong><small>Spend your points</small></span></Link></li>
             </ul>

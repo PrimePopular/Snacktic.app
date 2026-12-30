@@ -336,3 +336,20 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 .sp-hint { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .sp-preview { display: grid; gap: 4px; margin: 6px 0; }
 .sp-sheet { overscroll-behavior: contain; }
+
+/* ---------- Polls (update 182) ---------- */
+.sp-poll { display: grid; gap: 8px; margin-top: 10px; }
+.sp-poll--wait { min-height: 96px; border-radius: 14px; background: var(--bg-sunken); }
+.sp-poll__opt { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.sp-poll__opt:active { background: var(--bg-sunken); }
+.sp-poll__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border); overflow: hidden; background: var(--bg-surface); }
+.sp-poll__fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--color-orange) 35%, transparent); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+.sp-poll__bar.is-mine { border-color: var(--color-orange); }
+.sp-poll__t, .sp-poll__bar b { position: relative; font-weight: 700; overflow-wrap: anywhere; }
+.sp-poll__n { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.sp-pollform { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--bg-sunken); }
+.sp-pollform__row { display: flex; gap: 8px; }
+.sp-pollform input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; }
+.sp-pollform__row button { width: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font-size: 1.3rem; cursor: pointer; }
+.sp-pollform__add { min-height: 44px; border-radius: 12px; border: 1.5px dashed var(--border); background: transparent; color: var(--text-primary); font: inherit; font-weight: 700; cursor: pointer; }
+html[data-theme='dark'] .sp-poll__bar, html[data-theme='dark'] .sp-poll__opt { background: transparent; }

@@ -1066,3 +1066,6 @@ Planner badge entry had no colour and broke the build; fixed. Analysis has a new
 
 ## Update 181 (style your page, SQL 113)
 Profile style: accent colour, name font, layout, card look, status line, pinned badge, page entrance. Stored in profiles.style (whitelisted by set_my_style). Style button in the header and a row in About. Others see it on a person's page. All free for now; selling styles for points is a later step.
+
+## Update 182 (polls, SQL 114)
+Polls for students and Snacktic: 2 to 4 options at the end of the post text after a [[poll]] line. One final vote each, results appear after voting (or for the author), nobody sees who voted what. Poll button in the composer toolbar.

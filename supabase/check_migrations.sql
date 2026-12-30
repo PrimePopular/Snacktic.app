@@ -101,4 +101,5 @@ select
   to_regclass('public.scheduled_posts') is not null as "110 Schedule and drip",
   to_regclass('public.place_hits') is not null as "111 Admin tools, Planner, places",
   exists (select 1 from pg_proc where proname = 'admin_people_activity') as "112 Activity view",
-  exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'style') as "113 Profile style";
+  exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'style') as "113 Profile style",
+  to_regclass('public.feed_poll_votes') is not null as "114 Polls";

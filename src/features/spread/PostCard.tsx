@@ -5,7 +5,8 @@ import { shareCard } from '../share/shareCard';
 import { toast } from '../../shared/toast';
 import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, teamDeletePost, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
-import { firstYoutube, parsePost, plainText, RichBody } from './richText';
+import { firstYoutube, parsePost, plainText, RichBody, splitPoll } from './richText';
+import { PollBox } from './PollBox';
 import { youtubeThumb } from '../../shared/video';
 
 /** "5m", "3h", "2d", or a date for older posts. */
@@ -55,7 +56,8 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   const guest = status !== 'signed-in';
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(post.body);
+  const poll = splitPoll(post.body);
+  const [text, setText] = useState(poll.main);
   const [error, setError] = useState('');
   const [tip, setTip] = useState('');
   const ytUrl = firstYoutube(parsePost(post.body).text);
@@ -168,15 +170,16 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
         )}
         {editing ? (
           <div className="sp-edit">
-            <textarea value={text} maxLength={500} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Edit your post" />
+            <textarea value={text} maxLength={500 - poll.block.length} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Edit your post" />
             <div className="sp-edit__row">
-              <button type="button" className="sp-btn sp-btn--main" onClick={() => void run(() => editSpreadPost(post.id, text))}>Save</button>
-              <button type="button" className="sp-btn" onClick={() => { setEditing(false); setText(post.body); }}>Cancel</button>
+              <button type="button" className="sp-btn sp-btn--main" onClick={() => void run(() => editSpreadPost(post.id, text + poll.block))}>Save</button>
+              <button type="button" className="sp-btn" onClick={() => { setEditing(false); setText(poll.main); }}>Cancel</button>
             </div>
           </div>
         ) : (
           post.body && <RichBody body={post.body} hasPictures={post.images.length > 0} />
         )}
+        {!editing && poll.options.length >= 2 && <PollBox postId={post.id} options={poll.options} canVote={!post.mine} guest={guest} />}
         {yt && yt.thumb && post.images.length === 0 && (
           <a className="sp-yt" href={yt.url} target="_blank" rel="noopener noreferrer" aria-label="Watch the video on YouTube">
             <img src={yt.thumb} alt="" loading="lazy" decoding="async" />

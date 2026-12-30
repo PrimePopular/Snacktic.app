@@ -23,9 +23,22 @@ export const COLORS = ['#ff8a3d', '#1c9d62', '#2b6fd8', '#e8456b', '#7a3fd8'];
 
 const HEAD = /^\{\{([a-z0-9=,]*)\}\}\n?/;
 
-export interface Parsed { align: Align; frame: Frame | null; text: string }
+export interface Parsed { align: Align; frame: Frame | null; text: string; poll: string[] }
 
-export function parsePost(body: string): Parsed {
+const POLL_MARK = '\n[[poll]]\n';
+/** Splits the poll off the end of a post. `block` is the exact text to put back after an edit. */
+export function splitPoll(body: string): { main: string; options: string[]; block: string } {
+  const i = body.indexOf(POLL_MARK);
+  if (i < 0) return { main: body, options: [], block: '' };
+  const options = body.slice(i + POLL_MARK.length).split('\n').map((l) => l.trim()).filter(Boolean);
+  if (options.length < 2) return { main: body, options: [], block: '' };
+  return { main: body.slice(0, i), options: options.slice(0, 4), block: body.slice(i) };
+}
+export const pollBlock = (options: string[]): string => `${POLL_MARK}${options.map((o) => o.trim()).join('\n')}`;
+
+export function parsePost(full: string): Parsed {
+  const sp = splitPoll(full);
+  const body = sp.main;
   const m = body.match(HEAD);
   let align: Align = 'l';
   let frame: Frame | null = null;
@@ -36,7 +49,7 @@ export function parsePost(body: string): Parsed {
       if (k === 'f') frame = FRAMES.find((f) => f.id === v) ?? null;
     }
   }
-  return { align, frame, text: m ? body.slice(m[0].length) : body };
+  return { align, frame, text: m ? body.slice(m[0].length) : body, poll: sp.options };
 }
 
 export function headerFor(align: Align, frame: string | null): string {

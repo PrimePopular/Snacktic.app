@@ -232,3 +232,14 @@ export async function ownerTopicWords(): Promise<{ topic: string; words: string[
 export const ownerAddTopicWords = (topic: string, words: string) => call<number>('owner_add_topic_words', { p_topic: topic, p_words: words });
 export const ownerRemoveTopicWord = (word: string) => call<void>('owner_remove_topic_word', { p_word: word });
 export const ownerRetagPosts = () => call<number>('owner_retag_posts');
+
+/** Poll counts, one number per option. Empty until you have voted (or if you wrote the post). */
+export interface PollResult { counts: number[]; mine: number | null }
+export async function pollResults(postId: string, options: number): Promise<PollResult | null> {
+  const rows = await call<{ choice: number; votes: number; mine: boolean }[] | null>('poll_results', { p_post: postId });
+  if (!rows || rows.length === 0) return null;
+  const counts = Array.from({ length: options }, (_, i) => Number(rows.find((r) => r.choice === i)?.votes ?? 0));
+  const mine = rows.find((r) => r.mine);
+  return { counts, mine: mine ? mine.choice : null };
+}
+export const pollVote = (postId: string, choice: number) => call<void>('poll_vote', { p_post: postId, p_choice: choice });

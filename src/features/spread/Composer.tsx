@@ -6,7 +6,7 @@ import { canSchedule, cancelScheduled, createSpreadPost, myScheduled, schedulePo
 import type { ScheduledPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import type { SpreadPost } from './spreadService';
-import { COLORS, FRAMES, headerFor, RichBody } from './richText';
+import { COLORS, FRAMES, headerFor, plainText, pollBlock, RichBody } from './richText';
 import type { Align } from './richText';
 
 const MAX = 500;
@@ -23,6 +23,8 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   const [files, setFiles] = useState<File[]>([]);
   // Students can add up to 4 pictures; the Snacktic team can add up to 10 for a swipeable album.
   const [asSnacktic, setAsSnacktic] = useState(false);
+  const [pollOn, setPollOn] = useState(false);
+  const [opts, setOpts] = useState(['', '']);
   const maxPics = asSnacktic ? 10 : 4;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -67,20 +69,23 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
     setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, maxPics));
     e.target.value = '';
   }
+  const pollOpts = pollOn && !replyTo ? opts.map((o) => o.trim()).filter(Boolean) : [];
+  const pollText = pollOpts.length >= 2 ? pollBlock(pollOpts) : '';
   const empty = text.trim() === '' && files.length === 0;
   const head = headerFor(align, files.length === 0 && !replyTo ? frame : null);
-  const built = head + text;
-  const limit = MAX - head.length;
+  const built = head + text + pollText;
+  const limit = MAX - head.length - pollText.length;
   function wrapSel(open: string, close: string) {
     const [a, b] = sel;
     if (a === b) { toast('Select some words first, then tap this.', 'bad'); return; }
     const next = `${text.slice(0, a)}${open}${text.slice(a, b)}${close}${text.slice(b)}`;
-    if (head.length + next.length > MAX) { toast('That is over the limit.', 'bad'); return; }
+    if (head.length + next.length + pollText.length > MAX) { toast('That is over the limit.', 'bad'); return; }
     setText(next);
     window.setTimeout(() => { box.current?.focus(); box.current?.setSelectionRange(b + open.length + close.length, b + open.length + close.length); }, 0);
   }
   async function post() {
     if (busy || empty) return;
+    if (pollOn && !replyTo && pollOpts.length < 2) { setError('A poll needs at least 2 options.'); return; }
     setBusy(true);
     setError('');
     try {
@@ -89,7 +94,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
         if (Number.isNaN(at.getTime())) throw new Error('Pick a date and time first.');
         await schedulePost(userId, built, files, asSnacktic, at);
         toast(`Scheduled for ${whenText(at.toISOString())}`, 'ok');
-        setText(''); setFiles([]); setBusy(false);
+        setText(''); setFiles([]); setPollOn(false); setOpts(['', '']); setBusy(false);
         setWaiting(await myScheduled());
         return;
       }
@@ -141,6 +146,19 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
             <div className="sp-preview"><span className="sp-hint">How it will look</span><RichBody body={built} hasPictures={files.length > 0} /></div>
           )}
           <p className="sp-hint">Pictures: {files.length} of {maxPics}. Want to share a video? Paste a YouTube link in your post.{files.length === 1 ? ' With one picture you can also use the align buttons to place it left, centre or right.' : ''}</p>
+          {pollOn && !replyTo && (
+            <div className="sp-pollform" role="group" aria-label="Poll options">
+              <strong>Poll options</strong>
+              {opts.map((o, i) => (
+                <div key={i} className="sp-pollform__row">
+                  <input value={o} maxLength={40} placeholder={`Option ${i + 1}`} aria-label={`Option ${i + 1}`} onChange={(e) => setOpts(opts.map((x, j) => (j === i ? e.target.value.replace(/\n/g, ' ') : x)))} />
+                  {opts.length > 2 && <button type="button" aria-label={`Remove option ${i + 1}`} onClick={() => setOpts(opts.filter((_, j) => j !== i))}>×</button>}
+                </div>
+              ))}
+              {opts.length < 4 && <button type="button" className="sp-pollform__add" onClick={() => setOpts([...opts, ''])}>+ Add an option</button>}
+              <p className="sp-hint">People vote once and cannot change it. Nobody sees who voted for what.</p>
+            </div>
+          )}
           {files.length > 0 && (
             <ul className="sp-thumbs sp-thumbs--big"><li className="sp-shape-note">Any shape works. Your picture shows in its own shape.</li>
               {files.map((f, i) => (
@@ -154,7 +172,7 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
           {replyTo && (
             <div className="sp-quote" role="note" aria-label="The post you are answering">
               <div className="sp-quote__who">Responding to <strong>{replyTo.official ? 'Snacktic' : replyTo.username}</strong></div>
-              {replyTo.body && <p>{replyTo.body}</p>}
+              {replyTo.body && <p>{plainText(replyTo.body)}</p>}
             </div>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
@@ -197,6 +215,11 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.800" /><path d="m21 16-5-5-9 9" /></svg>
         </button>
         <input ref={pick} type="file" accept="image/*" multiple hidden onChange={add} />
+        {!replyTo && (
+          <button type="button" className="sp-tool" aria-label="Add a poll" aria-pressed={pollOn} onClick={() => setPollOn(!pollOn)}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>
+          </button>
+        )}
         {canSched && !replyTo && (
           <button type="button" className="sp-tool" aria-label="Schedule for later" aria-pressed={schedOn} onClick={() => setSchedOn(!schedOn)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>

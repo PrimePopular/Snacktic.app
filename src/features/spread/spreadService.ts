@@ -159,6 +159,11 @@ export async function ownerSpreadOverview(): Promise<OwnerSpreadPost[]> {
 }
 export const ownerDeleteBillboardPosts = () => call<number>('owner_delete_billboard_posts');
 export const ownerSpreadBoost = (id: string, total: number, days: number) => call<void>('owner_feed_boost', { p_id: id, p_total: total, p_days: days });
+export const teamDeletePost = (id: string) => call<number>('team_delete_post', { p_id: id });
+export interface BoostingRow { postId: string; by: string; body: string; arrived: number; remaining: number; goal: number; lastAt: string }
+export async function ownerBoosting(): Promise<BoostingRow[]> { return (await call<BoostingRow[] | null>('owner_boosting')) ?? []; }
+export async function ownerBadgeRules(): Promise<Record<string, number>> { return (await call<Record<string, number> | null>('owner_badge_rules')) ?? {}; }
+export const ownerSetBadgeRule = (slug: string, threshold: number) => call<void>('owner_set_badge_rule', { p_slug: slug, p_threshold: threshold });
 export const ownerSpreadViewsFrom = (n: number) => call<void>('owner_set_feed_views_from', { p_n: n });
 
 /** Points: a contribution is a transfer from you to the post. */

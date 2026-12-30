@@ -98,4 +98,5 @@ select
   to_regclass('public.gift_codes') is not null as "107 Gift card codes",
   to_regclass('public.daily_usage') is not null as "108 More badges",
   exists (select 1 from pg_proc where proname = 'give_badge') as "109 Give badge",
-  to_regclass('public.scheduled_posts') is not null as "110 Schedule and drip";
+  to_regclass('public.scheduled_posts') is not null as "110 Schedule and drip",
+  to_regclass('public.place_hits') is not null as "111 Admin tools, Planner, places";

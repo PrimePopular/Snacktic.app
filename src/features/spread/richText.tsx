@@ -1,0 +1,87 @@
+import { Fragment } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+
+/**
+ * Posts stay plain text in the database. Style lives inside the text:
+ *   {{a=c,f=f2}} on the first line = alignment (l, c, r) and a colour frame
+ *   **bold**     = bold
+ *   [[2:words]]  = colour number 2
+ * Older posts have none of this and look exactly as before.
+ */
+export type Align = 'l' | 'c' | 'r';
+export interface Frame { id: string; name: string; bg: string; fg: string }
+
+export const FRAMES: Frame[] = [
+  { id: 'f1', name: 'Sunset', bg: 'linear-gradient(135deg, #ff8a3d, #e8456b)', fg: '#ffffff' },
+  { id: 'f2', name: 'Ocean', bg: 'linear-gradient(135deg, #1d5fd8, #1ec0b0)', fg: '#ffffff' },
+  { id: 'f3', name: 'Forest', bg: 'linear-gradient(135deg, #0f6b4a, #8bd43a)', fg: '#ffffff' },
+  { id: 'f4', name: 'Night', bg: 'linear-gradient(135deg, #12121a, #4a2f9a)', fg: '#ffffff' },
+  { id: 'f5', name: 'Rose', bg: 'linear-gradient(135deg, #ffd9e2, #ffb3c7)', fg: '#5a1230' },
+  { id: 'f6', name: 'Paper', bg: '#fbf3e6', fg: '#35231f' },
+];
+export const COLORS = ['#ff8a3d', '#1c9d62', '#2b6fd8', '#e8456b', '#7a3fd8'];
+
+const HEAD = /^\{\{([a-z0-9=,]*)\}\}\n?/;
+
+export interface Parsed { align: Align; frame: Frame | null; text: string }
+
+export function parsePost(body: string): Parsed {
+  const m = body.match(HEAD);
+  let align: Align = 'l';
+  let frame: Frame | null = null;
+  if (m) {
+    for (const part of m[1].split(',')) {
+      const [k, v] = part.split('=');
+      if (k === 'a' && (v === 'c' || v === 'r' || v === 'l')) align = v;
+      if (k === 'f') frame = FRAMES.find((f) => f.id === v) ?? null;
+    }
+  }
+  return { align, frame, text: m ? body.slice(m[0].length) : body };
+}
+
+export function headerFor(align: Align, frame: string | null): string {
+  const parts = [align !== 'l' ? `a=${align}` : '', frame ? `f=${frame}` : ''].filter(Boolean);
+  return parts.length ? `{{${parts.join(',')}}}\n` : '';
+}
+
+/** The words with every bit of style taken out, for places that show plain text. */
+export function plainText(body: string): string {
+  return parsePost(body).text.replace(/\[\[[1-5]:([\s\S]*?)\]\]/g, '$1').replace(/\*\*([\s\S]*?)\*\*/g, '$1');
+}
+
+/** Same short form as the server sees, so the word count stays honest. */
+export function hasStyle(body: string): boolean {
+  return HEAD.test(body) || /\*\*[\s\S]+?\*\*|\[\[[1-5]:/.test(body);
+}
+
+const TOKEN = /(\*\*[^*]+?\*\*|\[\[[1-5]:[\s\S]+?\]\])/g;
+export function renderInline(text: string): ReactNode {
+  return text.split(TOKEN).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i}>{renderInline(part.slice(2, -2))}</strong>;
+    const c = part.match(/^\[\[([1-5]):([\s\S]+)\]\]$/);
+    if (c) return <span key={i} style={{ color: COLORS[Number(c[1]) - 1], fontWeight: 600 }}>{renderInline(c[2])}</span>;
+    return <Fragment key={i}>{part}</Fragment>;
+  });
+}
+
+const ALIGN: Record<Align, CSSProperties['textAlign']> = { l: 'left', c: 'center', r: 'right' };
+
+/** A post's words: styled, aligned, and on a colour frame when it has one and no picture. */
+export function RichBody({ body, hasPictures }: { body: string; hasPictures: boolean }) {
+  const p = parsePost(body);
+  if (!p.text) return null;
+  if (p.frame && !hasPictures) {
+    return (
+      <div className="sp-frame" style={{ background: p.frame.bg, color: p.frame.fg, textAlign: ALIGN[p.align === 'l' ? 'c' : p.align] }}>
+        <p>{renderInline(p.text)}</p>
+      </div>
+    );
+  }
+  return <p className="sp-post__body" style={{ textAlign: ALIGN[p.align] }}>{renderInline(p.text)}</p>;
+}
+
+/** The first YouTube address in a post, if any. */
+export function firstYoutube(text: string): string | null {
+  const m = text.match(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)[\w-]{11}[^\s]*/);
+  return m ? m[0] : null;
+}

@@ -6,6 +6,8 @@ import { canSchedule, cancelScheduled, createSpreadPost, myScheduled, schedulePo
 import type { ScheduledPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import type { SpreadPost } from './spreadService';
+import { COLORS, FRAMES, headerFor, RichBody } from './richText';
+import type { Align } from './richText';
 
 const MAX = 500;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -25,6 +27,10 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [height, setHeight] = useState<number | null>(null);
+  const [top, setTop] = useState(0);
+  const [align, setAlign] = useState<Align>('l');
+  const [frame, setFrame] = useState<string | null>(null);
+  const [sel, setSel] = useState<[number, number]>([0, 0]);
   const [canSched, setCanSched] = useState(false);
   const [schedOn, setSchedOn] = useState(false);
   const [when, setWhen] = useState(() => inputValue(atNine(1)));
@@ -41,10 +47,11 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return undefined;
-    const fit = () => setHeight(vv.height);
+    const fit = () => { setHeight(vv.height); setTop(vv.offsetTop); };
     fit();
     vv.addEventListener('resize', fit);
-    return () => vv.removeEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, []);
   useEffect(() => {
     box.current?.focus();
@@ -61,6 +68,17 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
     e.target.value = '';
   }
   const empty = text.trim() === '' && files.length === 0;
+  const head = headerFor(align, files.length === 0 && !replyTo ? frame : null);
+  const built = head + text;
+  const limit = MAX - head.length;
+  function wrapSel(open: string, close: string) {
+    const [a, b] = sel;
+    if (a === b) { toast('Select some words first, then tap this.', 'bad'); return; }
+    const next = `${text.slice(0, a)}${open}${text.slice(a, b)}${close}${text.slice(b)}`;
+    if (head.length + next.length > MAX) { toast('That is over the limit.', 'bad'); return; }
+    setText(next);
+    window.setTimeout(() => { box.current?.focus(); box.current?.setSelectionRange(b + open.length + close.length, b + open.length + close.length); }, 0);
+  }
   async function post() {
     if (busy || empty) return;
     setBusy(true);
@@ -69,24 +87,24 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
       if (schedOn) {
         const at = new Date(when);
         if (Number.isNaN(at.getTime())) throw new Error('Pick a date and time first.');
-        await schedulePost(userId, text, files, asSnacktic, at);
+        await schedulePost(userId, built, files, asSnacktic, at);
         toast(`Scheduled for ${whenText(at.toISOString())}`, 'ok');
         setText(''); setFiles([]); setBusy(false);
         setWaiting(await myScheduled());
         return;
       }
-      await createSpreadPost(userId, text, files, asSnacktic, replyTo ? replyTo.id : null);
+      await createSpreadPost(userId, built, files, asSnacktic, replyTo ? replyTo.id : null);
       onPosted();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not post.');
       setBusy(false);
     }
   }
-  const used = text.length / MAX;
+  const used = built.length / MAX;
   const ring = 2 * Math.PI * 10;
 
   return createPortal(
-    <div className="sp-sheet" role="dialog" aria-modal="true" aria-label="New post" style={height ? { height } : undefined}>
+    <div className="sp-sheet" role="dialog" aria-modal="true" aria-label="New post" style={height ? { height, top, bottom: 'auto' } : undefined}>
       <div className="sp-sheet__top">
         <button type="button" className="sp-sheet__x" aria-label="Close" onClick={() => { if (empty || window.confirm('Throw this post away?')) onClose(); }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
@@ -100,7 +118,29 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
         )}
         <div className="sp-sheet__col">
           <div className="sp-sheet__name"><strong>{asSnacktic ? 'Snacktic' : name}</strong></div>
-          <textarea ref={box} value={text} maxLength={MAX} placeholder={replyTo ? 'Share your thoughts…' : asSnacktic ? 'Post as Snacktic' : "What's new?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
+          <textarea ref={box} value={text} maxLength={limit} style={{ textAlign: align === 'c' ? 'center' : align === 'r' ? 'right' : 'left' }} onSelect={(e) => setSel([e.currentTarget.selectionStart, e.currentTarget.selectionEnd])} placeholder={replyTo ? 'Share your thoughts…' : asSnacktic ? 'Post as Snacktic' : "What's new?"} aria-label="Write a post" onChange={(e) => setText(e.target.value)} />
+          <div className="sp-fmt" role="group" aria-label="Style your text">
+            <button type="button" aria-label="Bold" onClick={() => wrapSel('**', '**')}><b>B</b></button>
+            {COLORS.map((c, i) => <button key={c} type="button" className="sp-dot" aria-label={`Colour ${i + 1}`} onClick={() => wrapSel(`[[${i + 1}:`, ']]')}><i style={{ background: c }} /></button>)}
+            <span className="sp-fmt__sep" aria-hidden="true" />
+            {(['l', 'c', 'r'] as const).map((a) => (
+              <button key={a} type="button" aria-label={a === 'l' ? 'Align left' : a === 'c' ? 'Align centre' : 'Align right'} aria-pressed={align === a} onClick={() => setAlign(a)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  {a === 'l' && <path d="M4 6h16M4 12h10M4 18h14" />}{a === 'c' && <path d="M4 6h16M7 12h10M5 18h14" />}{a === 'r' && <path d="M4 6h16M10 12h10M6 18h14" />}
+                </svg>
+              </button>
+            ))}
+          </div>
+          {files.length === 0 && !replyTo && (
+            <div className="sp-frames" role="group" aria-label="Colour background for a text post">
+              <button type="button" aria-pressed={frame === null} style={{ background: 'var(--bg-sunken)', color: 'var(--text-primary)' }} onClick={() => setFrame(null)}>No colour</button>
+              {FRAMES.map((f) => <button key={f.id} type="button" aria-pressed={frame === f.id} style={{ background: f.bg, color: f.fg }} onClick={() => setFrame(f.id)}>{f.name}</button>)}
+            </div>
+          )}
+          {(frame || built.includes('**') || built.includes('[[') || align !== 'l') && (
+            <div className="sp-preview"><span className="sp-hint">How it will look</span><RichBody body={built} hasPictures={files.length > 0} /></div>
+          )}
+          <p className="sp-hint">Pictures: {files.length} of {maxPics}. Want to share a video? Paste a YouTube link in your post.{files.length === 1 ? ' With one picture you can also use the align buttons to place it left, centre or right.' : ''}</p>
           {files.length > 0 && (
             <ul className="sp-thumbs sp-thumbs--big"><li className="sp-shape-note">Any shape works. Your picture shows in its own shape.</li>
               {files.map((f, i) => (
@@ -162,9 +202,9 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
           </button>
         )}
-        <span className="sp-sheet__meter" aria-label={`${MAX - text.length} characters left`}>
-          {MAX - text.length <= 60 && <b className={MAX - text.length <= 10 ? 'is-low' : ''}>{MAX - text.length}</b>}
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--border)" strokeWidth="2.500" /><circle cx="13" cy="13" r="10" fill="none" stroke={MAX - text.length <= 10 ? 'var(--color-rose)' : 'var(--color-orange)'} strokeWidth="2.500" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - used)} transform="rotate(-90 13 13)" /></svg>
+        <span className="sp-sheet__meter" aria-label={`${MAX - built.length} characters left`}>
+          {MAX - built.length <= 60 && <b className={MAX - built.length <= 10 ? 'is-low' : ''}>{MAX - built.length}</b>}
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--border)" strokeWidth="2.500" /><circle cx="13" cy="13" r="10" fill="none" stroke={MAX - built.length <= 10 ? 'var(--color-rose)' : 'var(--color-orange)'} strokeWidth="2.500" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - used)} transform="rotate(-90 13 13)" /></svg>
         </span>
         <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? (schedOn ? 'Scheduling…' : 'Posting…') : schedOn ? 'Schedule' : 'Post'}</button>
       </div>

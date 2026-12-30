@@ -18,6 +18,20 @@ export async function resetAndReload(): Promise<void> {
 
 interface State {
   failed: boolean;
+  detail: string;
+}
+
+const STALE = /dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Failed to fetch/i;
+/** After an update, a phone can hold old files that no longer match the new ones. Fix it once, by itself, instead of showing a crash. */
+export function recoverOnceFromStaleFiles(message: string): boolean {
+  if (!STALE.test(message)) return false;
+  try {
+    const last = Number(sessionStorage.getItem('snacktic.autofix') ?? '0');
+    if (Date.now() - last < 10 * 60_000) return false;
+    sessionStorage.setItem('snacktic.autofix', String(Date.now()));
+  } catch { /* still try */ }
+  void resetAndReload();
+  return true;
 }
 
 /**
@@ -25,14 +39,15 @@ interface State {
  * Styled inline on purpose: it must work even if the app's own styles are the problem.
  */
 export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
-  state: State = { failed: false };
+  state: State = { failed: false, detail: '' };
 
-  static getDerivedStateFromError(): State {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): State {
+    return { failed: true, detail: error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 300) : String(error).slice(0, 300) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('[app] a screen crashed', error, info.componentStack);
+    recoverOnceFromStaleFiles(error.message);
   }
 
   render() {
@@ -46,6 +61,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <button type="button" onClick={() => void resetAndReload()} style={{ border: 0, borderRadius: 999, background: '#35231f', color: '#fff8ef', padding: '14px 28px', font: 'inherit', fontWeight: 700 }}>
             Reload
           </button>
+          {this.state.detail && (
+            <details style={{ marginTop: 18, fontSize: 12, opacity: 0.75 }}>
+              <summary>Details for the team</summary>
+              <p style={{ wordBreak: 'break-word', margin: '8px 0 0' }}>{this.state.detail}</p>
+            </details>
+          )}
         </div>
       </div>
     );

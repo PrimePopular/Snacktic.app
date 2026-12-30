@@ -66,15 +66,6 @@ function themeColors() {
 
 /** Snacktic printed into the picture itself, so cropping the footer off does not remove it. */
 function stamp(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, x: number, y: number, w: number, h: number): void {
-  ctx.save();
-  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  // A faint mark across the middle.
-  ctx.globalAlpha = 0.16; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.22);
-  ctx.font = `800 ${Math.max(44, Math.min(w / 6, 150))}px "Space Grotesk", system-ui, sans-serif`;
-  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 6;
-  ctx.fillText('Snacktic', 0, 0);
-  ctx.restore();
   // A clear mark in the corner.
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const s = Math.max(30, Math.min(w / 14, 52));

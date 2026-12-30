@@ -81,7 +81,10 @@ export async function listLivePlaces(): Promise<Place[]> {
   });
   // Places of the student's own school, plus general Enugu places (no school). No school picked, or a guest: general places only.
   const school = await getMySchoolId();
-  return rows.map(fromRow).filter((p) => p.schoolId === null || p.schoolId === school);
+  const ranks = await placeRanks();
+  // Most used first (opened, called, directions); places nobody has used yet stay newest first.
+  return rows.map(fromRow).filter((p) => p.schoolId === null || p.schoolId === school)
+    .map((p, i) => ({ p, i, r: ranks.get(p.id) ?? 0 })).sort((a, b) => b.r - a.r || a.i - b.i).map((x) => x.p);
 }
 
 export async function createPlace(input: PlaceInput): Promise<void> {
@@ -103,4 +106,20 @@ export async function deletePlace(place: Place): Promise<void> {
   const { error } = await client().from('places').delete().eq('id', place.id);
   if (error) throw new Error(error.message);
   if (place.imagePath) await removePicture(place.imagePath);
+}
+
+let rankCache: { at: number; map: Map<string, number> } | null = null;
+async function placeRanks(): Promise<Map<string, number>> {
+  if (rankCache && Date.now() - rankCache.at < 10 * 60_000) return rankCache.map;
+  const map = new Map<string, number>();
+  try {
+    const { data } = await client().rpc('place_ranks');
+    for (const r of (data ?? []) as { place_id: string; score: number }[]) map.set(r.place_id, r.score);
+  } catch { /* no ranking yet: newest first */ }
+  rankCache = { at: Date.now(), map };
+  return map;
+}
+/** Tells the server a student used this place, so the most-used places come first for everyone. */
+export function placeHit(id: string): void {
+  void Promise.resolve(client().rpc('place_hit', { p_place: id })).then(() => undefined, () => undefined);
 }

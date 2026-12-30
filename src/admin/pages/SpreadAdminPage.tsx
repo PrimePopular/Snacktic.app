@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { deleteSpreadPost, getSnackticProfile, ownerDeleteBillboardPosts, ownerSchedulers, ownerSetScheduler, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
-import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
+import { getSnackticProfile, ownerBadgeRules, ownerBoosting, ownerSetBadgeRule, teamDeletePost, ownerDeleteBillboardPosts, ownerSchedulers, ownerSetScheduler, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
+import type { BoostingRow, OwnerSpreadPost, PosterRow } from '../../features/spread';
 import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
 import { toast } from '../../shared/toast';
@@ -22,6 +22,10 @@ export function SpreadAdminPage() {
   const [banner, setBanner] = useState('sunrise');
   const [schedulers, setSchedulers] = useState<{ username: string }[]>([]);
   const [schedName, setSchedName] = useState('');
+  const [boosting, setBoosting] = useState<BoostingRow[]>([]);
+  const [planner, setPlanner] = useState('3');
+  const [query, setQuery] = useState('');
+  const [saved, setSaved] = useState<Record<string, string>>({});
   const [total, setTotal] = useState<Record<string, string>>({});
   const [days, setDays] = useState<Record<string, string>>({});
 
@@ -46,6 +50,16 @@ export function SpreadAdminPage() {
   useEffect(() => { void loadPosters(); }, [loadPosters]);
   const loadSchedulers = useCallback(async () => { try { setSchedulers(await ownerSchedulers()); } catch { setSchedulers([]); } }, []);
   useEffect(() => { void loadSchedulers(); }, [loadSchedulers]);
+
+  const loadBoosting = useCallback(async () => {
+    try { setBoosting(await ownerBoosting()); } catch { setBoosting([]); }
+    try { const r = await ownerBadgeRules(); if (r.planner) setPlanner(String(r.planner)); } catch { /* keep the shown value */ }
+  }, []);
+  useEffect(() => { void loadBoosting(); }, [loadBoosting]);
+  const leftText = (iso: string) => {
+    const mins = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
+    return mins < 90 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
+  };
 
   async function run(fn: () => Promise<void>, ok: string) {
     setMessage('');
@@ -88,6 +102,24 @@ export function SpreadAdminPage() {
         <Button onClick={() => void run(() => ownerSetSnackticProfile(bio, banner), 'Profile saved.')}>Save profile</Button>
       </Card>
       <Card>
+        <h2>Boosting now</h2>
+        <p className="text-secondary">Posts where admin points are still arriving. The numbers are points; each point is one like.</p>
+        {boosting.length === 0 && <p className="text-secondary">Nothing is being boosted right now.</p>}
+        {boosting.map((b) => (
+          <div key={`${b.postId}${b.by}`} className="sp-poster" style={{ display: 'grid', gap: 4 }}>
+            <strong>{b.body || '(picture only)'}</strong>
+            <span className="text-secondary">Given by {b.by}: {b.arrived} of {b.goal} arrived · {b.remaining} to go · done in about {leftText(b.lastAt)}</span>
+            <progress max={b.goal} value={b.arrived} aria-label="Boost progress" />
+          </div>
+        ))}
+      </Card>
+      <Card>
+        <h2>Planner badge</h2>
+        <p className="text-secondary">Students who like this many different posts earn the Planner badge, and the clock button appears when they write a post. Nobody sees how it is earned. Use 3 while you test, then raise it (100 or 1000). People who already have it keep it.</p>
+        <TextField label="Posts to like" type="number" value={planner} onChange={(e) => setPlanner(e.target.value)} />
+        <Button disabled={!(Number(planner) >= 1)} onClick={() => void run(async () => { await ownerSetBadgeRule('planner', Number(planner)); await loadBoosting(); }, `Saved. The Planner badge now needs ${planner} liked posts.`)}>Save</Button>
+      </Card>
+      <Card>
         <h2>Who can schedule posts</h2>
         <p className="text-secondary">These accounts get a clock button in the post window. They can line up many posts, each for its own day and time, and see or cancel what is waiting. You can always schedule. Scheduled posts go out when the first student opens the Feed after the time.</p>
         {schedulers.length === 0 && <p className="text-secondary">Nobody yet.</p>}
@@ -105,8 +137,11 @@ export function SpreadAdminPage() {
         <p className="text-secondary">The old Billboard posts were copied into the Feed. This removes all of them at once and gives back any points students gave them. It cannot be undone. Posts you delete one by one below.</p>
         <Button variant="secondary" onClick={() => { if (window.confirm('Remove every old Billboard post from the Feed?')) void run(async () => { const n = await ownerDeleteBillboardPosts(); setMessage(`Removed ${n} old posts.`); }, 'Done.'); }}>Remove all old Billboard posts</Button>
       </Card>
+      <Card>
+        <TextField label="Find a post (paste the post ID, or type a name or some words)" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+      </Card>
       {posts.length === 0 && <p className="text-secondary">No posts yet.</p>}
-      {posts.map((p) => (
+      {posts.filter((p) => { const q = query.trim().toLowerCase(); return !q || p.id.toLowerCase().includes(q) || p.username.toLowerCase().includes(q) || (p.body ?? '').toLowerCase().includes(q); }).map((p) => (
         <Card key={p.id}>
           <p><strong>{p.username}</strong> {p.deleted && <em>(deleted)</em>}</p>
           <p className="text-secondary">{p.body || '(picture only)'}</p>
@@ -115,8 +150,10 @@ export function SpreadAdminPage() {
             <TextField label="Extra views" type="number" value={total[p.id] ?? ''} onChange={(e) => setTotal({ ...total, [p.id]: e.target.value })} />
             <TextField label="Over days" type="number" value={days[p.id] ?? '3'} onChange={(e) => setDays({ ...days, [p.id]: e.target.value })} />
           </div>
-          {!p.deleted && <Button variant="secondary" onClick={() => { if (window.confirm('Delete this post?')) void run(() => deleteSpreadPost(p.id), 'Post deleted.'); }}>Delete post</Button>}
-          <Button onClick={() => void run(() => ownerSpreadBoost(p.id, Number(total[p.id]) || 0, Number(days[p.id]) || 3), 'Boost set. 0 removes it.')}>Set boost</Button>
+          {!p.deleted && <Button variant="secondary" onClick={() => { if (window.confirm('Delete this post?')) void run(() => teamDeletePost(p.id).then(() => undefined), 'Post deleted. Its points went to the Snacktic account.'); }}>Delete post</Button>}
+          <Button onClick={() => void run(async () => { const t = Number(total[p.id]) || 0; const d = Number(days[p.id]) || 3; await ownerSpreadBoost(p.id, t, d); setSaved((m) => ({ ...m, [p.id]: t > 0 ? `Saved: +${t} views over ${d} days.` : 'Boost removed.' })); }, 'Boost set. 0 removes it.')}>Set boost</Button>
+          {saved[p.id] && <p role="status"><strong>{saved[p.id]}</strong></p>}
+          <p className="text-secondary" style={{ fontSize: 12 }}>Post ID: {p.id}</p>
         </Card>
       ))}
     </div>

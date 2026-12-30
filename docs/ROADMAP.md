@@ -1048,3 +1048,12 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Feed: older posts count a bit more (fresh dial 1.0 to 0.5, luck 0.7 to 1.0, only if still at the starting value).
 - Share cards: Snacktic is printed into the picture itself (a faint mark across the middle and a clear one in the corner).
 - Laptop banners: removed the 1500px cap inside the animated banners so they fill the strip.
+
+## Update 178 (richer posts, admin tools, Planner badge, popular places)
+- Posts: bold, five colours, align left/centre/right (also places a single picture), six colour frames for text posts, a live "How it will look", a picture counter, YouTube links show a play card. Style is stored inside the text, so old posts are unchanged. Single pictures now keep their own shape.
+- SQL 111: team delete sends the points given to the post to the Snacktic account; "Boosting now" list with progress and time left; Planner badge (like N different posts; the owner sets N in Admin > Spread, default 3); place popularity (most used places first).
+- Admin > Spread: find a post by ID, name or words; Set boost now confirms what was saved; every post shows its ID; "Copy post ID" in the post menu for the team.
+- Billboards tab renamed Snacktic page. Schools list shows schools first, "None of these" last.
+- Crash screen shows the error for the team; a stale file after an update now fixes itself once.
+- Share card: only the corner tag remains in the picture.
+- Composer no longer lets the page show through when the keyboard opens.

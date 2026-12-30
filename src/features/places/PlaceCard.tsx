@@ -8,6 +8,7 @@ import { recordInterest } from '../recommendations';
 import './place.css';
 import { trackOpen } from '../badges/badgeService';
 import type { Place } from './places.types';
+import { placeHit } from './placesService';
 
 const PLACE_TAG: ContentTag = { kind: 'place', label: 'PLACES TO VISIT' };
 
@@ -35,8 +36,8 @@ export function PlaceCard({ place }: PlaceCardProps) {
   const link = safeLink(place.link);
   const phone = phoneHref(place.phone);
   const links: DetailLink[] = [];
-  if (link) links.push({ href: link, label: linkLabel(link), primary: true, onClick: () => recordInterest(place.categoryId, 3) });
-  if (phone) links.push({ href: phone, label: `Call ${place.phone.trim()}`, onClick: () => recordInterest(place.categoryId, 3) });
+  if (link) links.push({ href: link, label: linkLabel(link), primary: true, onClick: () => (recordInterest(place.categoryId, 3), placeHit(place.id)) });
+  if (phone) links.push({ href: phone, label: `Call ${place.phone.trim()}`, onClick: () => (recordInterest(place.categoryId, 3), placeHit(place.id)) });
 
   const mapUrl = googleMapsUrl({ latitude: place.latitude, longitude: place.longitude, address: place.address });
   const map = mapUrl ? { openUrl: mapUrl } : undefined;
@@ -54,10 +55,11 @@ export function PlaceCard({ place }: PlaceCardProps) {
         status={actions.status}
         onToggleSaved={actions.toggle}
         onShare={() => void actions.share()}
-        extra={mapUrl ? <a className="place-go" href={mapUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordInterest(place.categoryId, 3)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z" /><circle cx="12" cy="9.500" r="2.500" /></svg>Directions</a> : undefined}
+        extra={mapUrl ? <a className="place-go" href={mapUrl} target="_blank" rel="noopener noreferrer" onClick={() => (recordInterest(place.categoryId, 3), placeHit(place.id))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z" /><circle cx="12" cy="9.500" r="2.500" /></svg>Directions</a> : undefined}
         onOpen={() => {
           trackOpen('place', place.id);
           recordInterest(place.categoryId, 2);
+          placeHit(place.id);
           setOpen(true);
         }}
       />

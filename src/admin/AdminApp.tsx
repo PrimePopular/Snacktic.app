@@ -86,7 +86,7 @@ interface Section {
 
 const sections: Section[] = [
   { id: 'announcements', label: 'Announcements', group: 'Content', hint: 'Short notices every student sees at the top of Discover.' },
-  { id: 'billboards', label: 'Billboards', group: 'Content', hint: 'Posts with pictures or video that students can like and comment on.' },
+  { id: 'billboards', label: 'Snacktic page', group: 'Content', hint: 'Posts for the Snacktic page: pictures, video, links, quotes. Bigger layouts than a normal post.' },
   { id: 'news', label: 'News', group: 'Content', hint: 'News sources the app reads from.' },
   { id: 'eventrequests', label: 'Event requests', group: 'Content', hint: 'Events students sent in. Approve them to show on Discover, or reject with a reason.' },
   { id: 'events', label: 'Events', group: 'Content', hint: 'Things happening on campus. Ended events are removed for you.' },

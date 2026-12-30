@@ -3,8 +3,10 @@ import { POINTS_CHANGED_EVENT } from '../points';
 import { useAuth } from '../authentication';
 import { shareCard } from '../share/shareCard';
 import { toast } from '../../shared/toast';
-import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, toggleRepost, toggleSave } from './spreadService';
+import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl, setSpreadShowViews, takeBackContribution, teamDeletePost, toggleRepost, toggleSave } from './spreadService';
 import type { SpreadPost } from './spreadService';
+import { firstYoutube, parsePost, plainText, RichBody } from './richText';
+import { youtubeThumb } from '../../shared/video';
 
 /** "5m", "3h", "2d", or a date for older posts. */
 function ago(iso: string): string {
@@ -56,6 +58,8 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   const [text, setText] = useState(post.body);
   const [error, setError] = useState('');
   const [tip, setTip] = useState('');
+  const ytUrl = firstYoutube(parsePost(post.body).text);
+  const yt = ytUrl ? { url: ytUrl, thumb: youtubeThumb(ytUrl) } : null;
 
   // Close the menu on scroll, on any tap outside it, on Escape, or when another post's menu opens.
   useEffect(() => {
@@ -157,7 +161,8 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             {!post.mine && onHide && <button type="button" role="menuitem" onClick={() => { setMenu(false); onHide(post); }}>Not interested in this</button>}
             {post.mine && <button type="button" role="menuitem" onClick={() => { setEditing(true); setMenu(false); }}>Edit</button>}
             {post.mine && <button type="button" role="menuitem" onClick={() => void run(() => setSpreadShowViews(post.id, !post.showViews))}>{post.showViews ? 'Hide views from others' : 'Show views to others'}</button>}
-            {!post.mine && isTeam && <button type="button" role="menuitem" className="sp-menu__danger" onClick={() => { if (window.confirm('Delete this post for everyone? Points people gave it go back to them.')) void run(() => deleteSpreadPost(post.id)); }}>Delete (team)</button>}
+            {isTeam && <button type="button" role="menuitem" onClick={() => { setMenu(false); void navigator.clipboard?.writeText(post.id).then(() => { setTip('Post ID copied'); window.setTimeout(() => setTip(''), 3000); }, () => setTip(post.id)); }}>Copy post ID</button>}
+            {!post.mine && isTeam && <button type="button" role="menuitem" className="sp-menu__danger" onClick={() => { if (window.confirm('Delete this post for everyone? Points people gave it go to the Snacktic account.')) void run(async () => { await teamDeletePost(post.id); }); }}>Delete (team)</button>}
             {post.mine && <button type="button" role="menuitem" className="sp-menu__danger" onClick={() => { if (window.confirm('Delete this post?')) void run(() => deleteSpreadPost(post.id)); }}>Delete</button>}
           </div>
         )}
@@ -170,10 +175,16 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             </div>
           </div>
         ) : (
-          post.body && <p className="sp-post__body">{post.body}</p>
+          post.body && <RichBody body={post.body} hasPictures={post.images.length > 0} />
+        )}
+        {yt && yt.thumb && post.images.length === 0 && (
+          <a className="sp-yt" href={yt.url} target="_blank" rel="noopener noreferrer" aria-label="Watch the video on YouTube">
+            <img src={yt.thumb} alt="" loading="lazy" decoding="async" />
+            <span className="sp-yt__play" aria-hidden="true">▶</span>
+          </a>
         )}
         {post.images.length > 0 && (
-          <div className={`sp-pics ${post.images.length === 1 ? 'sp-pics--1' : 'sp-pics--strip'}`}>
+          <div className={`sp-pics ${post.images.length === 1 ? `sp-pics--1 sp-pics--${parsePost(post.body).align}` : 'sp-pics--strip'}`}>
             {post.images.map((p) => <img key={p} src={imageUrl(p)} alt="" loading="lazy" decoding="async" />)}
           </div>
         )}
@@ -186,7 +197,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
                 {up.official ? <SnackticAvatar /> : <span className="sp-avatar sp-avatar--tiny" aria-hidden="true">{up.avatarUrl ? <img src={up.avatarUrl} alt="" loading="lazy" /> : up.username.charAt(0).toUpperCase()}</span>}
                 <strong>{up.username}</strong>{up.official && <Official />}
               </div>
-              {up.body && <p>{up.body}</p>}
+              {up.body && <p>{plainText(up.body)}</p>}
               {!up.body && up.images.length > 0 && <p className="text-secondary">Picture</p>}
               {up.images.length > 0 && up.body && <img className="sp-qbox__pic" src={imageUrl(up.images[0])} alt="" loading="lazy" decoding="async" />}
             </div>
@@ -213,7 +224,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
             >
               <Heart filled={post.myGiven > 0} />{post.generated > 0 ? nice(post.generated) : ''}
             </button>
-          <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareCard({ kind: 'Post', title: post.body ? post.body.slice(0, 120) : `A post by ${post.username}`, body: post.body, imageUrl: post.images[0] ? imageUrl(post.images[0]) : null, author: { name: post.official ? 'Snacktic' : post.username, avatarUrl: post.official ? null : post.avatarUrl, official: post.official }, quote: up && !up.gone ? { name: up.official ? 'Snacktic' : up.username, body: up.body, imageUrl: up.images[0] ? imageUrl(up.images[0]) : null, avatarUrl: up.official ? null : up.avatarUrl } : undefined }, post.body ? `${post.body.slice(0, 200)}${post.body.length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
+          <button type="button" className="sp-act" aria-label="Share this post outside Snacktic" onClick={() => void shareCard({ kind: 'Post', title: post.body ? plainText(post.body).slice(0, 120) : `A post by ${post.username}`, body: plainText(post.body), imageUrl: post.images[0] ? imageUrl(post.images[0]) : null, author: { name: post.official ? 'Snacktic' : post.username, avatarUrl: post.official ? null : post.avatarUrl, official: post.official }, quote: up && !up.gone ? { name: up.official ? 'Snacktic' : up.username, body: plainText(up.body), imageUrl: up.images[0] ? imageUrl(up.images[0]) : null, avatarUrl: up.official ? null : up.avatarUrl } : undefined }, post.body ? `${plainText(post.body).slice(0, 200)}${plainText(post.body).length > 200 ? '…' : ''}` : `A post by ${post.username} on Snacktic`).then((r) => { if (r === 'copied') setTip('Link copied'); if (r === 'failed') setError("Couldn't share"); })}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
           </button>
           {post.views !== null ? (

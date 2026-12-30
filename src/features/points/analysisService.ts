@@ -141,3 +141,29 @@ export const scanOutcomeLabels: Record<string, string> = {
 export async function getFriendScans(offset: number): Promise<FriendScan[]> {
   return (await rows('owner_friend_scan_log', { p_limit: 40, p_offset: offset })).map((r) => ({ at: String(r.at), referrer: String(r.referrer), scanner: String(r.scanner), outcome: String(r.outcome) }));
 }
+
+export interface PointsKind { kind: string; people: number; entries: number; earned: number; spent: number }
+export interface PointMove { at: string; username: string; kind: string; amount: number }
+export interface PlayEntry { at: string; username: string; gameId: string; mode: string; score: number; points: number }
+export interface PersonActivity { username: string; joinedAt: string; lastAt: string | null; minutes: number; daysActive: number; plays: number }
+
+/** Plain words for where points come from. Anything not listed shows its raw name. */
+export const pointsKindLabels: Record<string, string> = {
+  game_award: 'Game plays', campaign_award: 'Campaign', gift_sent: 'Gifts sent', gift_received: 'Gifts received', redemption: 'Rewards bought',
+  admin_adjustment: 'Added or taken by the team', ad_view: 'Watching ads', game_retry: 'Game retry', game_purchase: 'Game items', game_speed: 'Game speed',
+  treasure: 'Treasure', signup_bonus: 'Sign-up bonus', daily_login: 'Daily login', event_view: 'Opening events', tour: 'Tour', reversal: 'Reversal',
+  referral: 'Find a Friend', gallery: 'Game gallery', duo: 'Duo', spread_give: 'Feed boost given', spread_claim: 'Feed boost received', spread_refund: 'Feed boost refund', banner_buy: 'Banner',
+};
+
+export async function getPointsBreakdown(hours: number): Promise<PointsKind[]> {
+  return (await rows('admin_points_breakdown', { p_hours: hours })).map((r) => ({ kind: String(r.kind), people: num(r.people), entries: num(r.entries), earned: num(r.earned), spent: num(r.spent) }));
+}
+export async function getRecentPoints(hours: number, offset: number): Promise<PointMove[]> {
+  return (await rows('admin_recent_points', { p_hours: hours, p_limit: 40, p_offset: offset })).map((r) => ({ at: String(r.at), username: String(r.username), kind: String(r.kind), amount: num(r.amount) }));
+}
+export async function getRecentPlays(offset: number): Promise<PlayEntry[]> {
+  return (await rows('admin_recent_plays', { p_limit: 40, p_offset: offset })).map((r) => ({ at: String(r.at), username: String(r.username), gameId: String(r.game_id), mode: String(r.mode), score: num(r.score), points: num(r.points) }));
+}
+export async function getPeopleActivity(days: number): Promise<PersonActivity[]> {
+  return (await rows('admin_people_activity', { p_days: days })).map((r) => ({ username: String(r.username), joinedAt: String(r.joined_at), lastAt: (r.last_at as string | null) ?? null, minutes: num(r.minutes), daysActive: num(r.days_active), plays: num(r.plays) }));
+}

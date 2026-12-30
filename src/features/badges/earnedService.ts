@@ -13,7 +13,7 @@ export const EARNED_INFO: Record<EarnedSlug, { name: string; emoji: string; colo
   squad: { name: 'Squad', emoji: '🫂', color: '#2b8a6e', about: 'Not everyone has this one.', how: '', moment: 'Welcome to the Squad.' },
   'squad-100': { name: 'Squad 100', emoji: '🏟️', color: '#1c7ed6', about: 'Very few people have this.', how: '', moment: 'A crowd follows you.' },
   'squad-1000': { name: 'Squad 1000', emoji: '🌍', color: '#7048e8', about: 'Hardly anyone has this.', how: '', moment: 'A whole community follows you.' },
-  planner: { name: 'Planner', emoji: '🗓️', about: 'Thinks ahead.', how: '', moment: 'Take a look at where you write posts.' },
+  planner: { name: 'Planner', emoji: '🗓️', color: '#0b7285', about: 'Thinks ahead.', how: '', moment: 'Take a look at where you write posts.' },
   gamer: { name: 'Gamer', emoji: '🎮', color: '#e8590c', about: 'Good game.', how: '', moment: 'You know your way around a game.' },
 };
 

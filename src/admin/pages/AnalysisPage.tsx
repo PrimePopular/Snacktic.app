@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { listAllAds } from '../../features/ads';
 import type { Ad } from '../../features/ads';
-import { areaLabels, getFriendScans, getFriendStats, scanOutcomeLabels, getGameStats, getOverview, getRewardStats, getRewardViewStats, getStaffActions, getStaffSummary, getTopPlayers } from '../../features/points';
-import type { FriendScan, FriendStat, GameStat, Overview, RewardStat, RewardViewStat, StaffAction, StaffSummary, TopPlayer } from '../../features/points';
+import { areaLabels, getFriendScans, getFriendStats, scanOutcomeLabels, getGameStats, getOverview, getRewardStats, getRewardViewStats, getStaffActions, getStaffSummary, getTopPlayers, getPeopleActivity, getPointsBreakdown, getRecentPlays, getRecentPoints, pointsKindLabels } from '../../features/points';
+import type { PersonActivity, PlayEntry, PointMove, PointsKind, FriendScan, FriendStat, GameStat, Overview, RewardStat, RewardViewStat, StaffAction, StaffSummary, TopPlayer } from '../../features/points';
 import { Button, Card, EmptyState, Loading, SelectField } from '../../shared/components';
 import { AdAnalyticsPanel } from './AdAnalyticsPanel';
 import { PlayerAnalysis } from './PlayerAnalysis';
 import { PointsAnalysisPage } from './PointsAnalysisPage';
 
-type Tab = 'overview' | 'games' | 'ads' | 'points' | 'rewards' | 'friends' | 'staff';
+type Tab = 'overview' | 'activity' | 'games' | 'ads' | 'points' | 'rewards' | 'friends' | 'staff';
 const tabs: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'activity', label: 'Activity' },
   { id: 'games', label: 'Games' },
   { id: 'ads', label: 'Ads' },
   { id: 'points', label: 'Points' },
@@ -308,6 +309,84 @@ function StaffTab() {
   );
 }
 
+const minutesText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+
+/** Who is around, who is playing what, and exactly where every point came from. Nicknames only. */
+function ActivityTab() {
+  const [days, setDays] = useState('7');
+  const [hours, setHours] = useState('24');
+  const [pOff, setPOff] = useState(0);
+  const [gOff, setGOff] = useState(0);
+  const people = useLoad<PersonActivity[]>(() => getPeopleActivity(Number(days)), [days]);
+  const kinds = useLoad<PointsKind[]>(() => getPointsBreakdown(Number(hours)), [hours]);
+  const entries = useLoad<PointMove[]>(() => getRecentPoints(Number(hours), pOff), [hours, pOff]);
+  const plays = useLoad<PlayEntry[]>(() => getRecentPlays(gOff), [gOff]);
+  const now = Date.now();
+  const list = people.data ?? [];
+  const cameIn = list.filter((p) => now - new Date(p.joinedAt).getTime() < Number(days) * 86400000);
+  const wentQuiet = list.filter((p) => p.lastAt && now - new Date(p.lastAt).getTime() >= Number(days) * 86400000);
+  const around = list.filter((p) => p.lastAt && now - new Date(p.lastAt).getTime() < Number(days) * 86400000);
+  const fix = (e: string) => e.replace('028', '112');
+  return (
+    <>
+      <p className="text-secondary text-small">Needs supabase/112. Only nicknames are shown. Time spent counts only while Snacktic is open on screen, from update 178 on.</p>
+      <SelectField label="People: period" value={days} onChange={(e) => setDays(e.target.value)}>
+        <option value="1">Last 24 hours</option>
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+      </SelectField>
+      {people.error && <Problem text={fix(people.error)} />}
+      {!people.data && !people.error && <Loading label="Loading" />}
+      {people.data && (
+        <>
+          <h3>Came in ({cameIn.length})</h3>
+          {cameIn.length === 0 ? <p className="text-secondary text-small">Nobody new in this period.</p> : (
+            <ul className="activity-list">{cameIn.map((p) => <li key={`in-${p.username}`} className="activity-row"><strong>{p.username}</strong><span className="text-xs text-secondary">joined {whenFmt.format(new Date(p.joinedAt))}</span></li>)}</ul>
+          )}
+          <h3>Around in this period ({around.length})</h3>
+          {around.length === 0 ? <p className="text-secondary text-small">Nobody.</p> : (
+            <ul className="activity-list">{around.map((p) => <li key={`ar-${p.username}`} className="activity-row"><strong>{p.username}</strong><span className="text-xs text-secondary">last seen {p.lastAt ? whenFmt.format(new Date(p.lastAt)) : 'never'} · {minutesText(p.minutes)} on Snacktic · {p.daysActive} days · {p.plays} games</span></li>)}</ul>
+          )}
+          <h3>Gone quiet, not seen in this period ({wentQuiet.length})</h3>
+          {wentQuiet.length === 0 ? <p className="text-secondary text-small">Nobody.</p> : (
+            <ul className="activity-list">{wentQuiet.map((p) => <li key={`out-${p.username}`} className="activity-row"><strong>{p.username}</strong><span className="text-xs text-secondary">last seen {p.lastAt ? whenFmt.format(new Date(p.lastAt)) : 'never'}</span></li>)}</ul>
+          )}
+        </>
+      )}
+      <h3>Where points came from</h3>
+      <SelectField label="Points: period" value={hours} onChange={(e) => { setPOff(0); setHours(e.target.value); }}>
+        <option value="24">Last 24 hours</option>
+        <option value="168">Last 7 days</option>
+        <option value="720">Last 30 days</option>
+      </SelectField>
+      <p className="text-secondary text-small">The Overview number counts every point that landed in someone's account, not only game points. Sign-up bonus, daily login, gifts and feed boosts are included, so this list shows each source.</p>
+      {kinds.error && <Problem text={fix(kinds.error)} />}
+      {kinds.data && kinds.data.length === 0 && <p className="text-secondary text-small">No point movement in this period.</p>}
+      {kinds.data && kinds.data.length > 0 && (
+        <ul className="activity-list">{kinds.data.map((k) => <li key={k.kind} className="activity-row"><strong>{pointsKindLabels[k.kind] ?? k.kind}</strong><span className="text-xs text-secondary">{n(k.earned)} earned · {n(k.spent)} spent · {n(k.entries)} entries · {n(k.people)} people</span></li>)}</ul>
+      )}
+      <h3>Every point movement, newest first</h3>
+      {entries.data && entries.data.length > 0 && (
+        <ul className="activity-list">{entries.data.map((e, i) => <li key={`${e.at}-${i}`} className="activity-row"><span><strong>{e.username}</strong> · {pointsKindLabels[e.kind] ?? e.kind}</span><span className="text-xs text-secondary">{e.amount > 0 ? '+' : ''}{n(e.amount)} · {whenFmt.format(new Date(e.at))}</span></li>)}</ul>
+      )}
+      <div className="game-result__actions">
+        <Button variant="secondary" disabled={pOff === 0} onClick={() => setPOff(Math.max(0, pOff - 40))}>Newer</Button>
+        <Button variant="secondary" disabled={!entries.data || entries.data.length < 40} onClick={() => setPOff(pOff + 40)}>Older</Button>
+      </div>
+      <h3>Every game played, newest first</h3>
+      {plays.error && <Problem text={fix(plays.error)} />}
+      {plays.data && plays.data.length === 0 && <p className="text-secondary text-small">No games played yet.</p>}
+      {plays.data && plays.data.length > 0 && (
+        <ul className="activity-list">{plays.data.map((g, i) => <li key={`${g.at}-${i}`} className="activity-row"><span><strong>{g.username}</strong> · {g.gameId}{g.mode !== 'default' ? ` · ${g.mode}` : ''}</span><span className="text-xs text-secondary">score {n(g.score)} · {n(g.points)} points · {whenFmt.format(new Date(g.at))}</span></li>)}</ul>
+      )}
+      <div className="game-result__actions">
+        <Button variant="secondary" disabled={gOff === 0} onClick={() => setGOff(Math.max(0, gOff - 40))}>Newer</Button>
+        <Button variant="secondary" disabled={!plays.data || plays.data.length < 40} onClick={() => setGOff(gOff + 40)}>Older</Button>
+      </div>
+    </>
+  );
+}
+
 /**
  * One place for everything: the numbers right now, games (who plays what), ads, points (with the flag rule for cheating),
  * rewards and Find a Friend. Owner only. Only nicknames are shown.
@@ -325,6 +404,7 @@ export function AnalysisPage() {
         ))}
       </div>
       {tab === 'overview' && <OverviewTab />}
+      {tab === 'activity' && <ActivityTab />}
       {tab === 'games' && <GamesTab />}
       {tab === 'ads' && <AdsTab />}
       {tab === 'points' && <PointsAnalysisPage embedded />}

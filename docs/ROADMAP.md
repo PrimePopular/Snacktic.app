@@ -1040,3 +1040,11 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Share cards now look like the feed: app theme (light or dark, pure black), the person, the full words, the picture in its own shape (wide stays wide, tall stays tall, never cropped), the post being answered underneath, and a Snacktic tag. Same layout for events, places, shops, rewards, games and news.
 - Event cards: a calendar button next to Going, Save, Directions and Share.
 - SQL 109: give an earned badge to a friend by username; you lose it. Event Creator cannot be given.
+
+## Update 177 (schedule, admin delete, slow admin points, watermark)
+- SQL 110: scheduled posts for accounts the owner allows (clock button in the post window; many in a row; waiting list with Cancel; as you or as Snacktic). They go out when the first student opens the Feed after the time.
+- The team can delete any post from its menu ("Delete (team)"); points given to it go back.
+- Admin points above the normal most land at once up to that most, then the rest arrives over about 3 days. Taking it back within 3 minutes returns everything, and posts that end early return what had not arrived.
+- Feed: older posts count a bit more (fresh dial 1.0 to 0.5, luck 0.7 to 1.0, only if still at the starting value).
+- Share cards: Snacktic is printed into the picture itself (a faint mark across the middle and a clear one in the corner).
+- Laptop banners: removed the 1500px cap inside the animated banners so they fill the strip.

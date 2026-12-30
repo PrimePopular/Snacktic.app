@@ -64,6 +64,29 @@ function themeColors() {
   };
 }
 
+/** Snacktic printed into the picture itself, so cropping the footer off does not remove it. */
+function stamp(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, x: number, y: number, w: number, h: number): void {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  // A faint mark across the middle.
+  ctx.globalAlpha = 0.16; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.22);
+  ctx.font = `800 ${Math.max(44, Math.min(w / 6, 150))}px "Space Grotesk", system-ui, sans-serif`;
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 6;
+  ctx.fillText('Snacktic', 0, 0);
+  ctx.restore();
+  // A clear mark in the corner.
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const s = Math.max(30, Math.min(w / 14, 52));
+  ctx.font = `800 ${s}px "Space Grotesk", system-ui, sans-serif`;
+  const label = 'snacktic.com'; const tw = ctx.measureText(label).width; const pad = s * 0.5; const ls = logo ? s * 1.5 : 0;
+  const bx = x + w - tw - ls - pad * 3; const by = y + h - s * 1.3 - pad;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect(bx, by, tw + ls + pad * 2, s * 1.3, s * 0.65); ctx.fill();
+  if (logo) ctx.drawImage(logo, bx + pad * 0.6, by + s * 0.1, s * 1.1, s * 1.1);
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, bx + pad + ls * 0.85, by + s * 0.68);
+  ctx.restore();
+}
+
 const BODY = '500 44px "DM Sans", system-ui, sans-serif';
 const HEAD = '800 62px "Space Grotesk", system-ui, sans-serif';
 
@@ -96,7 +119,7 @@ export async function makeCard(spec: CardSpec): Promise<Blob | null> {
     const text = (str: string, x: number, yy: number, font: string, color: string) => { if (draw) { ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.fillText(str, x, yy); } };
     const pic = () => {
       if (!picBox || !img) return;
-      if (draw) { ctx.save(); ctx.beginPath(); ctx.roundRect(picBox.x, y, picBox.w, picBox.h, 28); ctx.clip(); ctx.drawImage(img, picBox.x, y, picBox.w, picBox.h); ctx.restore(); }
+      if (draw) { ctx.save(); ctx.beginPath(); ctx.roundRect(picBox.x, y, picBox.w, picBox.h, 28); ctx.clip(); ctx.drawImage(img, picBox.x, y, picBox.w, picBox.h); ctx.restore(); stamp(ctx, logo, picBox.x, y, picBox.w, picBox.h); }
       y += picBox.h + 36;
     };
     // Who: the person for a post, the kind of thing for everything else.
@@ -160,6 +183,7 @@ export async function makeCard(spec: CardSpec): Promise<Blob | null> {
         const sc = Math.max(inner / qimg.width, qpic.h / qimg.height);
         ctx.drawImage(qimg, qx + 32 + (inner - qimg.width * sc) / 2, qy + (qpic.h - qimg.height * sc) / 2, qimg.width * sc, qimg.height * sc);
         ctx.restore();
+        stamp(ctx, logo, qx + 32, qy, inner, qpic.h);
       }
       y += hh + 36;
     }

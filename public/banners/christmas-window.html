@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas tree</title>
-<style>html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{image-rendering:pixelated;width:min(100%,1500px);aspect-ratio:3/1}</style></head><body><canvas id="c" width="750" height="250"></canvas><script>
+<style>html,body{height:100%;margin:0;background:#000}body{display:flex;align-items:center;justify-content:center}canvas{image-rendering:pixelated;width:100%;aspect-ratio:3/1}</style></head><body><canvas id="c" width="750" height="250"></canvas><script>
 const GW0=750,GH0=250,Y0=178,OX=GW0/2-135|0,{sin,cos,PI,min,max,sqrt,hypot,abs,floor,round,exp,atan2,pow}=Math;
 let seed=12;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,uni=(a,b)=>a+R()*(b-a),clip=(v,a,b)=>max(a,min(b,v));
 const interp=(x,X,Y)=>{const n=X.length;if(x<=X[0])return Y[0];if(x>=X[n-1])return Y[n-1];let l=0,h=n-1;while(h-l>1){const m=l+h>>1;X[m]<=x?l=m:h=m}return Y[l]+(Y[h]-Y[l])*(x-X[l])/(X[h]-X[l])};

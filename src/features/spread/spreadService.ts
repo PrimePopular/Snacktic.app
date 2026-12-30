@@ -108,9 +108,9 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error('That picture is too big. Try a smaller one.');
 }
 
-export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, replyTo: string | null = null): Promise<void> {
+async function uploadPics(userId: string, files: File[], max: number): Promise<string[]> {
   const paths: string[] = [];
-  for (const f of files.slice(0, asSnacktic ? 10 : 4)) {
+  for (const f of files.slice(0, max)) {
     if (!f.type.startsWith('image/')) throw new Error('Only pictures for now.');
     const blob = await shrink(f);
     const path = `${userId}/${Date.now()}-${paths.length}.jpg`;
@@ -118,11 +118,28 @@ export async function createSpreadPost(userId: string, body: string, files: File
     if (up.error) throw new Error(up.error.message.toLowerCase().includes('bucket') ? 'Pictures are not set up yet (run supabase/077).' : up.error.message);
     paths.push(path);
   }
+  return paths;
+}
+
+export async function createSpreadPost(userId: string, body: string, files: File[], asSnacktic = false, replyTo: string | null = null): Promise<void> {
+  const paths = await uploadPics(userId, files, asSnacktic ? 10 : 4);
   const args: Record<string, unknown> = { p_body: body, p_images: paths };
   if (asSnacktic) args.p_as_snacktic = true;
   if (replyTo) args.p_reply_to = replyTo;
   await call('feed_create_post', args);
 }
+
+// ── Scheduled posts (only for accounts the owner has allowed) ──
+export interface ScheduledPost { id: string; body: string; images: string[]; at: string; asSnacktic: boolean; by: string; mine: boolean }
+export const canSchedule = async (): Promise<boolean> => !!(await call<boolean | null>('can_schedule'));
+export async function schedulePost(userId: string, body: string, files: File[], asSnacktic: boolean, at: Date): Promise<void> {
+  const paths = await uploadPics(userId, files, asSnacktic ? 10 : 4);
+  await call('schedule_post', { p_body: body, p_images: paths, p_as_snacktic: asSnacktic, p_at: at.toISOString() });
+}
+export async function myScheduled(): Promise<ScheduledPost[]> { return (await call<ScheduledPost[] | null>('my_scheduled')) ?? []; }
+export const cancelScheduled = (id: string) => call<void>('cancel_scheduled', { p_id: id });
+export const ownerSetScheduler = (username: string, on: boolean) => call<string>('owner_set_scheduler', { p_username: username, p_on: on });
+export async function ownerSchedulers(): Promise<{ username: string }[]> { return (await call<{ username: string }[] | null>('owner_schedulers')) ?? []; }
 
 export const editSpreadPost = (id: string, body: string) => call<void>('feed_edit_post', { p_id: id, p_body: body });
 export const deleteSpreadPost = (id: string) => call<void>('feed_delete_post', { p_id: id });

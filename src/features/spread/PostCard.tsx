@@ -48,7 +48,8 @@ const TIP_KEY = 'snacktic.spread.tipSeen';
 const MENU_EVENT = 'snacktic:post-menu';
 
 export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onRespond, onOpenPerson, onHide, big = false }: { post: SpreadPost; onChanged: () => void; big?: boolean } & PostActions) {
-  const { status } = useAuth();
+  const { status, profile } = useAuth();
+  const isTeam = profile?.role === 'admin' || profile?.role === 'owner';
   const guest = status !== 'signed-in';
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -145,17 +146,18 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
           <button type="button" className={`sp-mark${post.mySaved ? ' sp-mark--on' : ''}`} aria-pressed={post.mySaved} aria-label={post.mySaved ? 'Remove from your saved posts' : 'Save this post. Only you can see it.'} onClick={() => void flip(() => toggleSave(post.id), { mySaved: !post.mySaved })}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill={post.mySaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z" /></svg>
           </button>
-          {(post.mine || (onHide && !guest)) && (
+          {(post.mine || isTeam || (onHide && !guest)) && (
             <button type="button" className="sp-dots" aria-label="Post options" aria-expanded={menu} onClick={toggleMenu}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
             </button>
           )}
         </header>
-        {(post.mine || (onHide && !guest)) && menu && (
+        {(post.mine || isTeam || (onHide && !guest)) && menu && (
           <div className="sp-menu" role="menu">
             {!post.mine && onHide && <button type="button" role="menuitem" onClick={() => { setMenu(false); onHide(post); }}>Not interested in this</button>}
             {post.mine && <button type="button" role="menuitem" onClick={() => { setEditing(true); setMenu(false); }}>Edit</button>}
             {post.mine && <button type="button" role="menuitem" onClick={() => void run(() => setSpreadShowViews(post.id, !post.showViews))}>{post.showViews ? 'Hide views from others' : 'Show views to others'}</button>}
+            {!post.mine && isTeam && <button type="button" role="menuitem" className="sp-menu__danger" onClick={() => { if (window.confirm('Delete this post for everyone? Points people gave it go back to them.')) void run(() => deleteSpreadPost(post.id)); }}>Delete (team)</button>}
             {post.mine && <button type="button" role="menuitem" className="sp-menu__danger" onClick={() => { if (window.confirm('Delete this post?')) void run(() => deleteSpreadPost(post.id)); }}>Delete</button>}
           </div>
         )}

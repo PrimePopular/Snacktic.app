@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { deleteSpreadPost, getSnackticProfile, ownerDeleteBillboardPosts, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
+import { deleteSpreadPost, getSnackticProfile, ownerDeleteBillboardPosts, ownerSchedulers, ownerSetScheduler, ownerSetSnackticPoster, ownerSetSnackticProfile, ownerSnackticPool, ownerSnackticPosters, ownerSpreadBoost, ownerSpreadOverview, ownerSpreadRules, ownerSpreadViewsFrom } from '../../features/spread';
 import type { OwnerSpreadPost, PosterRow } from '../../features/spread';
 import { BANNERS } from '../../pages/profile/profileLook';
 import { Button, Card, Loading, TextField } from '../../shared/components';
@@ -20,6 +20,8 @@ export function SpreadAdminPage() {
   const [pool, setPool] = useState<number | null>(null);
   const [bio, setBio] = useState('');
   const [banner, setBanner] = useState('sunrise');
+  const [schedulers, setSchedulers] = useState<{ username: string }[]>([]);
+  const [schedName, setSchedName] = useState('');
   const [total, setTotal] = useState<Record<string, string>>({});
   const [days, setDays] = useState<Record<string, string>>({});
 
@@ -42,6 +44,8 @@ export function SpreadAdminPage() {
     setBanner(info.banner);
   }, []);
   useEffect(() => { void loadPosters(); }, [loadPosters]);
+  const loadSchedulers = useCallback(async () => { try { setSchedulers(await ownerSchedulers()); } catch { setSchedulers([]); } }, []);
+  useEffect(() => { void loadSchedulers(); }, [loadSchedulers]);
 
   async function run(fn: () => Promise<void>, ok: string) {
     setMessage('');
@@ -82,6 +86,19 @@ export function SpreadAdminPage() {
           {BANNERS.map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}
         </select>
         <Button onClick={() => void run(() => ownerSetSnackticProfile(bio, banner), 'Profile saved.')}>Save profile</Button>
+      </Card>
+      <Card>
+        <h2>Who can schedule posts</h2>
+        <p className="text-secondary">These accounts get a clock button in the post window. They can line up many posts, each for its own day and time, and see or cancel what is waiting. You can always schedule. Scheduled posts go out when the first student opens the Feed after the time.</p>
+        {schedulers.length === 0 && <p className="text-secondary">Nobody yet.</p>}
+        {schedulers.map((u) => (
+          <div key={u.username} className="sp-poster">
+            <span>{u.username}</span>
+            <Button variant="secondary" onClick={() => void run(async () => { await ownerSetScheduler(u.username, false); await loadSchedulers(); }, 'Removed.')}>Remove</Button>
+          </div>
+        ))}
+        <TextField label="Add an account by username" value={schedName} onChange={(e) => setSchedName(e.target.value)} autoComplete="off" />
+        <Button disabled={schedName.trim().length < 2} onClick={() => void run(async () => { await ownerSetScheduler(schedName, true); setSchedName(''); await loadSchedulers(); }, 'Added.')}>Allow scheduling</Button>
       </Card>
       <Card>
         <h2>Old Billboard posts</h2>

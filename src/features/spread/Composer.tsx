@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { createSpreadPost } from './spreadService';
+import { toast } from '../../shared/toast';
+import { canSchedule, cancelScheduled, createSpreadPost, myScheduled, schedulePost } from './spreadService';
+import type { ScheduledPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import type { SpreadPost } from './spreadService';
 
 const MAX = 500;
+const pad = (n: number) => String(n).padStart(2, '0');
+const inputValue = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const atNine = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(9, 0, 0, 0); return d; };
+const whenText = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** Full-screen composer, like X: close on the left, Post on the right, your avatar and a big empty box, tools along the bottom. */
 export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, onClose, onPosted }: {
@@ -19,8 +25,17 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [height, setHeight] = useState<number | null>(null);
+  const [canSched, setCanSched] = useState(false);
+  const [schedOn, setSchedOn] = useState(false);
+  const [when, setWhen] = useState(() => inputValue(atNine(1)));
+  const [waiting, setWaiting] = useState<ScheduledPost[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
   const pick = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (replyTo) return;
+    void canSchedule().then((ok) => { setCanSched(ok); if (ok) void myScheduled().then(setWaiting); }).catch(() => undefined);
+  }, [replyTo]);
 
   // Keep the toolbar above the keyboard on phones.
   useEffect(() => {
@@ -51,6 +66,15 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
     setBusy(true);
     setError('');
     try {
+      if (schedOn) {
+        const at = new Date(when);
+        if (Number.isNaN(at.getTime())) throw new Error('Pick a date and time first.');
+        await schedulePost(userId, text, files, asSnacktic, at);
+        toast(`Scheduled for ${whenText(at.toISOString())}`, 'ok');
+        setText(''); setFiles([]); setBusy(false);
+        setWaiting(await myScheduled());
+        return;
+      }
       await createSpreadPost(userId, text, files, asSnacktic, replyTo ? replyTo.id : null);
       onPosted();
     } catch (e) {
@@ -94,6 +118,31 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
             </div>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
+          {schedOn && (
+            <div className="sp-sched">
+              <label htmlFor="sp-when">Send it on</label>
+              <input id="sp-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+              <div className="sp-sched__quick">
+                <button type="button" onClick={() => setWhen(inputValue(atNine(1)))}>Tomorrow 9:00</button>
+                <button type="button" onClick={() => setWhen(inputValue(atNine(2)))}>In 2 days</button>
+                <button type="button" onClick={() => setWhen(inputValue(atNine(7)))}>Next week</button>
+              </div>
+              <p className="sp-sched__note">Post, then change the date and post again. Each one goes out by itself, as {asSnacktic ? 'Snacktic' : 'you'}.</p>
+              {waiting.length > 0 && (
+                <>
+                  <strong>Waiting ({waiting.length})</strong>
+                  <ul className="sp-sched__list">
+                    {waiting.map((w) => (
+                      <li key={w.id}>
+                        <span><b>{whenText(w.at)}</b>{w.asSnacktic ? ' · Snacktic' : ''}{w.mine ? '' : ` · ${w.by}`}<i>{w.body || `${w.images.length} picture${w.images.length === 1 ? '' : 's'}`}</i></span>
+                        <button type="button" onClick={() => void cancelScheduled(w.id).then(() => myScheduled()).then(setWaiting).catch(() => toast('Could not cancel.', 'bad'))}>Cancel</button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
       {canPostAsSnacktic && (
@@ -108,11 +157,16 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.800" /><path d="m21 16-5-5-9 9" /></svg>
         </button>
         <input ref={pick} type="file" accept="image/*" multiple hidden onChange={add} />
+        {canSched && !replyTo && (
+          <button type="button" className="sp-tool" aria-label="Schedule for later" aria-pressed={schedOn} onClick={() => setSchedOn(!schedOn)}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </button>
+        )}
         <span className="sp-sheet__meter" aria-label={`${MAX - text.length} characters left`}>
           {MAX - text.length <= 60 && <b className={MAX - text.length <= 10 ? 'is-low' : ''}>{MAX - text.length}</b>}
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--border)" strokeWidth="2.500" /><circle cx="13" cy="13" r="10" fill="none" stroke={MAX - text.length <= 10 ? 'var(--color-rose)' : 'var(--color-orange)'} strokeWidth="2.500" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - used)} transform="rotate(-90 13 13)" /></svg>
         </span>
-        <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? 'Posting…' : 'Post'}</button>
+        <button type="button" className="sp-sheet__post" disabled={busy || empty} onClick={() => void post()}>{busy ? (schedOn ? 'Scheduling…' : 'Posting…') : schedOn ? 'Schedule' : 'Post'}</button>
       </div>
     </div>,
     document.body,

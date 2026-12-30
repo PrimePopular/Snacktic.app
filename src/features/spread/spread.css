@@ -301,3 +301,13 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
   .sp-skel__dot, .sp-skel__line { animation: sp-skel-pulse 1.4s ease-in-out infinite; }
   @keyframes sp-skel-pulse { 50% { opacity: .55; } }
 }
+
+.sp-sched { display: grid; gap: 8px; margin-top: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.sp-sched input { min-height: 44px; font: inherit; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); }
+.sp-sched__quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.sp-sched__quick button, .sp-sched__list button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+.sp-sched__note { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.sp-sched__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sp-sched__list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sp-sched__list span { display: grid; min-width: 0; }
+.sp-sched__list i { font-style: normal; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

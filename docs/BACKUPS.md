@@ -12,5 +12,8 @@ Points are real value to students, so the database must be recoverable. The free
 - **Bad migration or lost data:** Supabase, Database, Backups, pick the last good day, Restore. This replaces the whole database with that day, so points earned since are lost. Post a notice in the app first if you can, and tell students.
 - After any restore, run `supabase/check_migrations.sql`. Every line should say true.
 
+
+
+
 ## Keep a copy of the SQL
 The `supabase/` folder in GitHub is the recipe for the whole database. Keep GitHub as your second copy of everything except the data itself.

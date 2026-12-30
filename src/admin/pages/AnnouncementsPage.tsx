@@ -211,7 +211,7 @@ export function AnnouncementsPage() {
       <div className="ann__head">
         <div>
           <h1 id="ann-heading">Announcements</h1>
-          <p className="text-secondary">These are the messages you control: updates, campus notices and reminders. Students see them in the Announcements tab of Discover, and they normally disappear after 24 hours. Major items also show as a slim bar at the top of Home. News is separate and fetched automatically.</p>
+          <p className="text-secondary">These are the messages you control: updates, campus notices and reminders. Students see them in the Announcements tab of Discover, and they normally disappear after 24 hours. Major items also pop up on every student's screen, wherever they are, until they tap Got it. News is separate and fetched automatically.</p>
         </div>
         <Button onClick={startNew}>New announcement</Button>
       </div>

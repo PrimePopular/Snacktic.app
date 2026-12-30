@@ -338,3 +338,11 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .loading__run, .loading__speed i { animation: none; } }
 /* Buttons placed on a banner (Back, actions) stay readable in light and dark. */
 .page-header--banner .btn, .games-hero .btn, .weather-card .btn--secondary { background: rgb(255 255 255 / 0.24); color: #fff; border: 1px solid rgb(255 255 255 / 0.5); }
+
+/* Major announcement popup */
+.ann-pop { max-width: min(92vw, 420px); padding: 0; border: 0; border-radius: 22px; background: var(--bg-surface); color: var(--text-primary); }
+.ann-pop__in { display: grid; gap: 12px; padding: 20px; }
+.ann-pop__in h2 { margin: 0; font-size: 1.3rem; }
+.ann-pop__in p { margin: 0; white-space: pre-wrap; line-height: 1.45; }
+.ann-pop__img { width: 100%; height: auto; max-height: 260px; object-fit: contain; border-radius: 14px; background: var(--bg-sunken); }
+.ann-pop__ok { min-height: 48px; border: 0; border-radius: 999px; background: var(--color-orange); color: #35231f; font: inherit; font-weight: 800; cursor: pointer; }

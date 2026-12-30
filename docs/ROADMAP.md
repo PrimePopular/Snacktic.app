@@ -1057,3 +1057,6 @@ Fix: the full-size profile picture and the composer now open on top of everythin
 - Crash screen shows the error for the team; a stale file after an update now fixes itself once.
 - Share card: only the corner tag remains in the picture.
 - Composer no longer lets the page show through when the keyboard opens.
+
+## Update 179
+- Major announcements now pop up on the screen, wherever the person is (checked every 3 minutes and when they return), until they tap Got it. Replaces the slim bar.

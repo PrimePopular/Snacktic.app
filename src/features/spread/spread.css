@@ -353,3 +353,11 @@ html[data-section='feed'][data-nav='away'] .app-nav { transform: translateY(140%
 .sp-pollform__row button { width: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font-size: 1.3rem; cursor: pointer; }
 .sp-pollform__add { min-height: 44px; border-radius: 12px; border: 1.5px dashed var(--border); background: transparent; color: var(--text-primary); font: inherit; font-weight: 700; cursor: pointer; }
 html[data-theme='dark'] .sp-poll__bar, html[data-theme='dark'] .sp-poll__opt { background: transparent; }
+
+/* ---------- Text that reads like X (update 183) ---------- */
+.sp-post__body { letter-spacing: -0.003em; line-height: 1.45; font-size: 1.0625rem; }
+.sp-post__body--short { font-size: 1.45rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+.sp-post--big .sp-post__body--short { font-size: 1.7rem; }
+.sp-link { color: var(--color-blue, #2b6fd8); text-decoration: none; overflow-wrap: anywhere; }
+.sp-link:hover, .sp-link:focus-visible { text-decoration: underline; }
+html[data-theme='dark'] .sp-link { color: #6aa8ff; }

@@ -6,6 +6,7 @@ import { canSchedule, cancelScheduled, createSpreadPost, myScheduled, schedulePo
 import type { ScheduledPost } from './spreadService';
 import { SnackticAvatar } from './PostCard';
 import type { SpreadPost } from './spreadService';
+import { listStyleItems } from '../styleshop/styleService';
 import { COLORS, FRAMES, headerFor, plainText, pollBlock, RichBody } from './richText';
 import type { Align } from './richText';
 
@@ -24,6 +25,8 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
   // Students can add up to 4 pictures; the Snacktic team can add up to 10 for a swipeable album.
   const [asSnacktic, setAsSnacktic] = useState(false);
   const [pollOn, setPollOn] = useState(false);
+  const [ownedFrames, setOwnedFrames] = useState<string[]>([]);
+  useEffect(() => { void listStyleItems().then((l) => setOwnedFrames(l.filter((i) => i.kind === 'postframe' && i.owned).map((i) => i.slug))); }, []);
   const [opts, setOpts] = useState(['', '']);
   const maxPics = asSnacktic ? 10 : 4;
   const [busy, setBusy] = useState(false);
@@ -139,7 +142,8 @@ export function Composer({ userId, name, avatarUrl, canPostAsSnacktic, replyTo, 
           {files.length === 0 && !replyTo && (
             <div className="sp-frames" role="group" aria-label="Colour background for a text post">
               <button type="button" aria-pressed={frame === null} style={{ background: 'var(--bg-sunken)', color: 'var(--text-primary)' }} onClick={() => setFrame(null)}>No colour</button>
-              {FRAMES.map((f) => <button key={f.id} type="button" aria-pressed={frame === f.id} style={{ background: f.bg, color: f.fg }} onClick={() => setFrame(f.id)}>{f.name}</button>)}
+              {FRAMES.filter((f) => !f.shop || ownedFrames.includes(f.shop) || asSnacktic).map((f) => <button key={f.id} type="button" aria-pressed={frame === f.id} style={{ background: f.bg, color: f.fg }} onClick={() => setFrame(f.id)}>{f.name}</button>)}
+              {!asSnacktic && FRAMES.some((f) => f.shop && !ownedFrames.includes(f.shop)) && <button type="button" style={{ background: 'var(--bg-sunken)', color: 'var(--text-primary)' }} onClick={() => toast('More colours are in Rewards, under Style, Post colours.', 'ok')}>🔒 More</button>}
             </div>
           )}
           {(frame || built.includes('**') || built.includes('[[') || align !== 'l') && (

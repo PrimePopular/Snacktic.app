@@ -102,4 +102,6 @@ select
   to_regclass('public.place_hits') is not null as "111 Admin tools, Planner, places",
   exists (select 1 from pg_proc where proname = 'admin_people_activity') as "112 Activity view",
   exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'style') as "113 Profile style",
-  to_regclass('public.feed_poll_votes') is not null as "114 Polls";
+  to_regclass('public.feed_poll_votes') is not null as "114 Polls",
+  to_regclass('public.style_shop') is not null as "115 Style shop",
+  exists (select 1 from pg_proc where proname = 'feed_author_styles') as "116 Avatars and post looks";

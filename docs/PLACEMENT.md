@@ -10,3 +10,6 @@ Before writing code for any new button, row, card or setting:
 5. Say the placement to the owner before building when it changes how a screen looks.
 6. Never change or remove something the owner has not seen yet. If a change is already in his hands, leave it until he has judged it.
 7. Check: loading, empty, error, success; dark mode stays pure black; no sideways scroll; works with reduced motion.
+
+## Style shop
+Rewards > Style (third tab next to Items and Digital). Your look and status sit on top, sections as chips, then a grid of cards. The profile Style button and About row open that tab. Admin > Style shop (owner only) is under Store.

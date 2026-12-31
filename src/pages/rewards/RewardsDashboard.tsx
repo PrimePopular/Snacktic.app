@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
 import { BannerShop } from '../../features/banners';
+import { StyleShop } from '../../features/styleshop';
 import { useAuth } from '../../features/authentication';
 import { validatePhone } from '../../features/authentication/validation';
 import { AdCard, useRotatedAds, weaveAds } from '../../features/ads';
@@ -24,7 +25,8 @@ import { RewardCard } from './RewardCard';
 import { RewardDetails } from './RewardDetails';
 import { trackPageX } from '../../features/page-x/pageXService';
 
-type Tab = 'physical' | 'digital';
+type Tab = 'physical' | 'digital' | 'style';
+const TABS: Tab[] = ['physical', 'digital', 'style'];
 
 type LoadState =
   | { kind: 'loading' }
@@ -46,7 +48,11 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
   const profile = auth.profile;
   const ads = useRotatedAds('rewards');
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
-  const [tab, setTab] = useState<Tab>('physical');
+  const [tab, setTab] = useState<Tab>(() => {
+    // The Style button on your profile sends you here to the Style tab.
+    try { if (sessionStorage.getItem('snacktic.rewardsTab') === 'style') { sessionStorage.removeItem('snacktic.rewardsTab'); return 'style'; } } catch { /* fine */ }
+    return 'physical';
+  });
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [categories, setCategories] = useState<RewardCategory[]>([]);
   useEffect(() => {
@@ -157,7 +163,11 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
     if (!start || !end) return;
     const dx = end.clientX - start.x;
     const dy = end.clientY - start.y;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) switchTab(dx < 0 ? 'digital' : 'physical');
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      const at = TABS.indexOf(tab);
+      const next = TABS[Math.max(0, Math.min(TABS.length - 1, at + (dx < 0 ? 1 : -1)))];
+      if (next && next !== tab) switchTab(next);
+    }
   }
 
   function startBuying(reward: Reward) {
@@ -292,9 +302,13 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
         <button type="button" role="tab" aria-selected={tab === 'digital'} className={`market-tab ${tab === 'digital' ? 'market-tab--on' : ''}`} onClick={() => switchTab('digital')}>
           Digital
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'style'} className={`market-tab ${tab === 'style' ? 'market-tab--on' : ''}`} onClick={() => switchTab('style')}>
+          Style
+        </button>
       </div>
 
-      <div key={tab} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="market-swipe swap-in">
+      {tab === 'style' && <div className="market-swipe swap-in"><StyleShop /></div>}
+      {tab !== 'style' && <div key={tab} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="market-swipe swap-in">
         {tab === 'digital' && profile && <BannerShop userId={profile.id} />}
         {state.kind === 'ready' && <CategoryChips categories={categories} rewards={state.rewards.filter((r) => r.kind === tab)} selected={categoryId} onSelect={setCategoryId} />}
       {items.length === 0 ? (
@@ -332,7 +346,7 @@ export function RewardsDashboard({ focusId }: { focusId?: string }) {
           </>
         )}
         {visible < rest.length && <div ref={sentinel} className="market-more" aria-hidden="true" />}
-      </div>
+      </div>}
 
       <CrossEvent chance={0.4} />
 

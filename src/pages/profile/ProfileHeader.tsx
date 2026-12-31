@@ -11,7 +11,7 @@ import { BannerStrip } from '../../features/banners';
 import { uploadAvatar } from './profileLook';
 import { ImageFit, PhotoViewer } from '../../shared/ImageFit';
 import type { MyLook } from './profileLook';
-import { PinnedBadge, styleClasses, styleVars } from './profileStyle';
+import { PinnedBadge, styleAttrs } from './profileStyle';
 import type { ProfileStyle } from './profileStyle';
 import { publicBadgesOf } from '../../features/badges';
 import type { PublicBadge } from '../../features/badges';
@@ -64,9 +64,9 @@ export function ProfileHeader({ look, style, onEdit, onSend, onStyle, sendOpen, 
 
   const initial = profile.username.charAt(0).toUpperCase();
   return (
-    <header className={styleClasses(style, 'pf-head')} style={styleVars(style)}>
+    <header className="pf-head" {...styleAttrs(style)}>
       <BannerStrip className="pf-banner" banner={look.banner} name={profile.username} />
-      <div className={`pf-who${style.align === 'left' ? ' pf-who--left' : ''}`}>
+      <div className="pf-who">
         <div className="pf-photo">
           <button type="button" className={`pf-avatar${busy ? ' pf-avatar--busy' : ''}`} aria-label="View profile picture" disabled={!look.avatarUrl} onClick={() => setViewing(true)}>
             {look.avatarUrl ? <img src={look.avatarUrl} alt="" /> : <span aria-hidden="true">{initial}</span>}

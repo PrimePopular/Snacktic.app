@@ -9,7 +9,7 @@ import { EARNED_INFO, publicBadgesOf } from '../badges';
 import type { PublicBadge } from '../badges';
 import { Medal } from '../gallery';
 import '../gallery/medal.css';
-import { PinnedBadge, parseStyle, styleClasses, styleVars } from '../../pages/profile/profileStyle';
+import { PinnedBadge, parseStyle, styleAttrs } from '../../pages/profile/profileStyle';
 
 function Back({ onBack }: { onBack: () => void }) {
   return (
@@ -29,11 +29,11 @@ export function PersonHeader({ userId, onBack }: { userId: string; onBack: () =>
   const [viewing, setViewing] = useState(false);
   const st = parseStyle(info?.style);
   return (
-    <header className={styleClasses(st, 'sp-prof')} style={styleVars(st)}>
+    <header className="sp-prof" {...styleAttrs(st)}>
       <Back onBack={onBack} />
       <BannerStrip className="sp-prof__banner" banner={info?.banner} name={name} />
-      <div className={`sp-prof__who${st.align === 'center' ? ' sp-prof__who--center' : ''}`}>
-        <button type="button" className="sp-avatar sp-avatar--xl sp-avatar--btn" aria-label={`View ${name}'s picture`} disabled={!info?.avatarUrl} onClick={() => setViewing(true)}>{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</button>
+      <div className="sp-prof__who">
+        <span className="st-av"><button type="button" className="sp-avatar sp-avatar--xl sp-avatar--btn" aria-label={`View ${name}'s picture`} disabled={!info?.avatarUrl} onClick={() => setViewing(true)}>{info?.avatarUrl ? <img src={info.avatarUrl} alt="" /> : name.charAt(0).toUpperCase()}</button></span>
         {viewing && info?.avatarUrl && <PhotoViewer src={info.avatarUrl} name={name} onClose={() => setViewing(false)} />}
         <h2 className="pf-name">{name}<PinnedBadge pin={st.pin} badges={badges} size={26} /></h2>
         {st.status && <p className="pf-status">{st.status}</p>}

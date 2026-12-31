@@ -5,56 +5,39 @@ import { EARNED_INFO } from '../../features/badges';
 import type { PublicBadge } from '../../features/badges';
 import { Medal } from '../../features/gallery';
 import '../../features/gallery/medal.css';
+import { CATALOG, kindOf } from '../../features/styleshop/catalog';
+import '../../features/styleshop/styleshop.css';
 
-/** Everything a person can change about how their page looks. Every field is optional; unset means "the normal look". */
-export interface ProfileStyle { accent?: string; font?: string; align?: string; card?: string; intro?: string; status?: string; pin?: string }
+/** What a person has put on their page from the Style shop. Every field is optional; unset means the normal look. */
+export interface ProfileStyle { theme?: string; color?: string; bg?: string; frame?: string; deco?: string; layout?: string; fx?: string; post?: string; pin?: string; status?: string }
 
-export const ACCENTS: { key: string; name: string; hex: string }[] = [
-  { key: 'orange', name: 'Orange', hex: '#ff9f43' },
-  { key: 'pink', name: 'Pink', hex: '#ff8fab' },
-  { key: 'lilac', name: 'Lilac', hex: '#c9a7ff' },
-  { key: 'mint', name: 'Mint', hex: '#7bd88f' },
-  { key: 'sky', name: 'Sky', hex: '#7cc4ff' },
-  { key: 'lemon', name: 'Lemon', hex: '#ffd23f' },
-  { key: 'coral', name: 'Coral', hex: '#ff7f6e' },
-  { key: 'sand', name: 'Sand', hex: '#e8c9a0' },
-];
-/** System fonts only, so nothing extra is downloaded on mobile data. */
-export const FONTS: { key: string; name: string; css: string }[] = [
-  { key: 'normal', name: 'Normal', css: 'var(--font-heading)' },
-  { key: 'round', name: 'Round', css: 'ui-rounded, "Nunito", "Varela Round", system-ui, sans-serif' },
-  { key: 'serif', name: 'Serif', css: 'Georgia, "Times New Roman", serif' },
-  { key: 'mono', name: 'Mono', css: 'ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace' },
-  { key: 'hand', name: 'Hand', css: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive' },
-  { key: 'bold', name: 'Heavy', css: '"Arial Black", "Helvetica Neue", Impact, sans-serif' },
-];
-export const CARDS = [['bold', 'Bold'], ['flat', 'Flat'], ['tint', 'Tinted']] as const;
-export const INTROS = [['none', 'None'], ['rise', 'Rise'], ['pop', 'Pop']] as const;
+const known = (v: unknown, kind: string): string | undefined => (typeof v === 'string' && CATALOG[v] && kindOf(v) === kind ? v : undefined);
 
-const pick = (v: unknown, list: readonly string[]): string | undefined => (typeof v === 'string' && list.includes(v) ? v : undefined);
-
-/** Reads whatever the database sent and keeps only values we know. Anything else is dropped. */
+/** Reads whatever the database sent and keeps only things we know. Anything else is dropped. */
 export function parseStyle(raw: unknown): ProfileStyle {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const status = typeof o.status === 'string' ? o.status.trim().slice(0, 60) : '';
-  const pin = typeof o.pin === 'string' && /^(earned|special|gallery):[A-Za-z0-9_-]{1,60}$/.test(o.pin) ? o.pin : undefined;
+  const pin = typeof o.pin === 'string' && /^(earned|special|gallery|shop):[A-Za-z0-9_-]{1,60}$/.test(o.pin) ? o.pin : undefined;
   return {
-    accent: pick(o.accent, ACCENTS.map((a) => a.key)), font: pick(o.font, FONTS.map((f) => f.key)), align: pick(o.align, ['center', 'left']),
-    card: pick(o.card, CARDS.map((c) => c[0])), intro: pick(o.intro, INTROS.map((c) => c[0])), status: status || undefined, pin,
+    theme: known(o.theme, 'theme'), color: typeof o.color === 'string' && /^#[0-9a-f]{6}$/.test(o.color) ? o.color : undefined,
+    bg: known(o.bg, 'background'), frame: known(o.frame, 'frame'), deco: known(o.deco, 'decoration'), layout: known(o.layout, 'layout'), fx: known(o.fx, 'effect'), post: known(o.post, 'poststyle'),
+    pin, status: status || undefined,
   };
 }
 
-/** CSS variables for the page: accent colour and the name font. */
-export function styleVars(s: ProfileStyle): CSSProperties {
-  const out: Record<string, string> = {};
-  const a = ACCENTS.find((x) => x.key === s.accent);
-  if (a) out['--pf-accent'] = a.hex;
-  const f = FONTS.find((x) => x.key === s.font);
-  if (f && f.key !== 'normal') out['--pf-name-font'] = f.css;
-  return out as CSSProperties;
+const short = (slug?: string): string | undefined => (slug ? slug.slice(slug.indexOf('-') + 1) : undefined);
+const darkText = (hex: string): boolean => {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.55;
+};
+
+/** Everything a header needs to look the part: the accent colour as CSS variables, and one data-* word per item for the stylesheet. */
+export function styleAttrs(s: ProfileStyle): { style: CSSProperties; 'data-bg'?: string; 'data-frame'?: string; 'data-deco'?: string; 'data-layout'?: string; 'data-fx'?: string } {
+  const hex = s.theme === 'theme-custom' ? s.color : s.theme ? CATALOG[s.theme]?.hex : undefined;
+  const vars: Record<string, string> = {};
+  if (hex) { vars['--pf-accent'] = hex; vars['--pf-on-accent'] = darkText(hex) ? '#35231f' : '#ffffff'; }
+  return { style: vars as CSSProperties, 'data-bg': short(s.bg), 'data-frame': short(s.frame), 'data-deco': short(s.deco), 'data-layout': short(s.layout), 'data-fx': short(s.fx) };
 }
-export const styleClasses = (s: ProfileStyle, base: string): string =>
-  [base, s.card ? `${base}--${s.card}` : '', s.intro && s.intro !== 'none' ? `${base}--in-${s.intro}` : ''].filter(Boolean).join(' ');
 
 const CHANGED = 'snacktic:style-changed';
 
@@ -74,17 +57,14 @@ export function useMyStyle(userId: string | undefined): ProfileStyle {
   return style;
 }
 
-export async function saveStyle(s: ProfileStyle): Promise<string | null> {
-  if (!supabase) return 'The app is not connected to its database yet.';
-  const { error } = await supabase.rpc('set_my_style', { p_style: s });
-  if (error) return error.message.includes('set_my_style') || error.message.includes('schema') ? 'Run supabase/113_profile_style.sql first.' : error.message;
-  window.dispatchEvent(new Event(CHANGED));
-  return null;
-}
-
-/** The medal a person chose to show beside their name. Only shows if it is still one of their public badges. */
+/** The medal a person chose to show beside their name. Earned badges show only if still one of their public badges; shop badges are cosmetic. */
 export function PinnedBadge({ pin, badges, size = 30 }: { pin?: string; badges: PublicBadge[]; size?: number }) {
   if (!pin) return null;
+  if (pin.startsWith('shop:')) {
+    const d = CATALOG[pin.slice(5)];
+    if (!d || !d.emoji) return null;
+    return <span className="st-pin" title={d.name}><Medal emoji={d.emoji} color={d.color ?? '#f28c28'} seed={pin} size={size} label={d.name} /></span>;
+  }
   const b = badges.find((x) => `${x.kind}:${x.ref}` === pin);
   if (!b) return null;
   const e = b.kind === 'earned' ? EARNED_INFO[b.ref as keyof typeof EARNED_INFO] : undefined;

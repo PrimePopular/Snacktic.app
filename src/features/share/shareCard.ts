@@ -133,10 +133,14 @@ export async function makeCard(spec: CardSpec): Promise<Blob | null> {
       y += 64 + 32;
     }
     if (isPost) {
-      ctx.font = BODY;
+      // A short post with no picture reads best big, like on X. Longer ones keep the normal size.
+      const big = !spec.imageUrl && bodyText.length > 0 && bodyText.length <= 90;
+      const font = big ? '600 66px "DM Sans", system-ui, sans-serif' : BODY;
+      const step = big ? 90 : 62;
+      ctx.font = font;
       const lines = wrap(ctx, bodyText, IW, 14);
-      lines.forEach((l, k) => text(l, M, y + 44 + k * 62, BODY, t.text));
-      if (lines.length) y += lines.length * 62 + 20;
+      lines.forEach((l, k) => text(l, M, y + (big ? 62 : 44) + k * step, font, t.text));
+      if (lines.length) y += lines.length * step + 20;
       pic();
     } else {
       pic();

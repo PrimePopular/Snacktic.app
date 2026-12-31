@@ -1069,3 +1069,12 @@ Profile style: accent colour, name font, layout, card look, status line, pinned 
 
 ## Update 182 (polls, SQL 114)
 Polls for students and Snacktic: 2 to 4 options at the end of the post text after a [[poll]] line. One final vote each, results appear after voting (or for the author), nobody sees who voted what. Poll button in the composer toolbar.
+
+## Update 183 (text like X)
+Post text: tighter type, short text-only posts shown big, web addresses become short tappable links. Share cards show short posts big too.
+
+## Update 184 (Style shop, SQL 115)
+Rewards has a third tab, Style: colours (and your own colour), backgrounds, frames, decorations, layouts, effects and cosmetic badges, bought with points (spent points go to the Snacktic account). Admin > Style shop sets price, limit and on/off per item or per section. The free Style panel from 181 is gone; the Style button and the About row open the Style tab. Status line and pinned badge stay free.
+
+## Update 185 (Style shop 2, SQL 116)
+Style tab gains Avatars (8 drawn avatars that replace your photo; Back to my photo), Post looks (6 looks for how your posts appear to everyone) and Post colours (6 extra colour backgrounds for text posts, chosen in the composer). Same Admin > Style shop controls.

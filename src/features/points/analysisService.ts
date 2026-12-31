@@ -152,7 +152,7 @@ export const pointsKindLabels: Record<string, string> = {
   game_award: 'Game plays', campaign_award: 'Campaign', gift_sent: 'Gifts sent', gift_received: 'Gifts received', redemption: 'Rewards bought',
   admin_adjustment: 'Added or taken by the team', ad_view: 'Watching ads', game_retry: 'Game retry', game_purchase: 'Game items', game_speed: 'Game speed',
   treasure: 'Treasure', signup_bonus: 'Sign-up bonus', daily_login: 'Daily login', event_view: 'Opening events', tour: 'Tour', reversal: 'Reversal',
-  referral: 'Find a Friend', gallery: 'Game gallery', duo: 'Duo', spread_give: 'Feed boost given', spread_claim: 'Feed boost received', spread_refund: 'Feed boost refund', banner_buy: 'Banner',
+  referral: 'Find a Friend', gallery: 'Game gallery', duo: 'Duo', spread_give: 'Feed boost given', spread_claim: 'Feed boost received', spread_refund: 'Feed boost refund', banner_buy: 'Banner', style_buy: 'Style shop',
 };
 
 export async function getPointsBreakdown(hours: number): Promise<PointsKind[]> {

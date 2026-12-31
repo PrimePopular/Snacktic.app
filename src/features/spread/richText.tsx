@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
  * Older posts have none of this and look exactly as before.
  */
 export type Align = 'l' | 'c' | 'r';
-export interface Frame { id: string; name: string; bg: string; fg: string }
+export interface Frame { id: string; name: string; bg: string; fg: string; shop?: string }
 
 export const FRAMES: Frame[] = [
   { id: 'f1', name: 'Sunset', bg: 'linear-gradient(135deg, #ff8a3d, #e8456b)', fg: '#ffffff' },
@@ -18,6 +18,13 @@ export const FRAMES: Frame[] = [
   { id: 'f4', name: 'Night', bg: 'linear-gradient(135deg, #12121a, #4a2f9a)', fg: '#ffffff' },
   { id: 'f5', name: 'Rose', bg: 'linear-gradient(135deg, #ffd9e2, #ffb3c7)', fg: '#5a1230' },
   { id: 'f6', name: 'Paper', bg: '#fbf3e6', fg: '#35231f' },
+  // Bought in Rewards > Style > Post colours.
+  { id: 'f7', name: 'Sakura', bg: 'linear-gradient(135deg, #ffe3ee, #ffb7d0 60%, #ff9bbd)', fg: '#5a1230', shop: 'pframe-sakura' },
+  { id: 'f8', name: 'Fresh mint', bg: 'linear-gradient(135deg, #d6f7e3, #8fe3b4)', fg: '#0d3b25', shop: 'pframe-mint' },
+  { id: 'f9', name: 'Sunburst', bg: 'repeating-conic-gradient(from 0deg at 50% 60%, #ffd23f 0 10deg, #ffb703 10deg 20deg)', fg: '#3b2300', shop: 'pframe-sunburst' },
+  { id: 'f10', name: 'Midnight', bg: 'radial-gradient(circle at 20% 15%, #3b2a8a, #0b0b1f 70%)', fg: '#f3efff', shop: 'pframe-midnight' },
+  { id: 'f11', name: 'Ink', bg: '#111111', fg: '#ffffff', shop: 'pframe-ink' },
+  { id: 'f12', name: 'Gold', bg: 'linear-gradient(135deg, #f9e08a, #d9a21b 55%, #fbe9a0)', fg: '#3b2a00', shop: 'pframe-gold' },
 ];
 export const COLORS = ['#ff8a3d', '#1c9d62', '#2b6fd8', '#e8456b', '#7a3fd8'];
 
@@ -68,12 +75,21 @@ export function hasStyle(body: string): boolean {
 }
 
 const TOKEN = /(\*\*[^*]+?\*\*|\[\[[1-5]:[\s\S]+?\]\])/g;
+const URL_RE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/g;
+/** Web addresses become tappable links, shown short like on X: no https://, cut after 28 characters. */
+function withLinks(text: string): ReactNode {
+  return text.split(URL_RE).map((part, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
+    const shown = part.replace(/^https?:\/\/(www\.)?/, '');
+    return <a key={i} className="sp-link" href={part} target="_blank" rel="noopener noreferrer nofollow ugc" onClick={(e) => e.stopPropagation()}>{shown.length > 28 ? `${shown.slice(0, 27)}…` : shown}</a>;
+  });
+}
 export function renderInline(text: string): ReactNode {
   return text.split(TOKEN).map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i}>{renderInline(part.slice(2, -2))}</strong>;
     const c = part.match(/^\[\[([1-5]):([\s\S]+)\]\]$/);
     if (c) return <span key={i} style={{ color: COLORS[Number(c[1]) - 1], fontWeight: 600 }}>{renderInline(c[2])}</span>;
-    return <Fragment key={i}>{part}</Fragment>;
+    return <Fragment key={i}>{withLinks(part)}</Fragment>;
   });
 }
 
@@ -90,7 +106,8 @@ export function RichBody({ body, hasPictures }: { body: string; hasPictures: boo
       </div>
     );
   }
-  return <p className="sp-post__body" style={{ textAlign: ALIGN[p.align] }}>{renderInline(p.text)}</p>;
+  const short = !hasPictures && p.text.length <= 90 && !/https?:\/\//.test(p.text);
+  return <p className={`sp-post__body${short ? ' sp-post__body--short' : ''}`} style={{ textAlign: ALIGN[p.align] }}>{renderInline(p.text)}</p>;
 }
 
 /** The first YouTube address in a post, if any. */

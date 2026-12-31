@@ -7,6 +7,7 @@ import { claimPost, contributeToPost, deleteSpreadPost, editSpreadPost, imageUrl
 import type { SpreadPost } from './spreadService';
 import { firstYoutube, parsePost, plainText, RichBody, splitPoll } from './richText';
 import { PollBox } from './PollBox';
+import { authorPostStyle } from '../styleshop/styleService';
 import { youtubeThumb } from '../../shared/video';
 
 /** "5m", "3h", "2d", or a date for older posts. */
@@ -54,6 +55,13 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   const { status, profile } = useAuth();
   const isTeam = profile?.role === 'admin' || profile?.role === 'owner';
   const guest = status !== 'signed-in';
+  const [pst, setPst] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (post.official || guest || !post.authorId) { setPst(null); return; }
+    void authorPostStyle(post.authorId).then((v) => live && setPst(v && /^pstyle-[a-z]+$/.test(v) ? v.slice(7) : null));
+    return () => { live = false; };
+  }, [post.authorId, post.official, guest]);
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const poll = splitPoll(post.body);
@@ -134,7 +142,7 @@ export function PostCard({ post, onChanged, onPatch, onOpenSnacktic, onOpen, onR
   const up = post.orig;
   return (
     <div>
-    <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input, .sp-post__foot, .sp-claimrow, .sp-tip, .sp-menu')) onOpen(post); }}>
+    <article className={`sp-post${big ? ' sp-post--big' : ''}`} data-pst={pst ?? undefined} data-post-id={post.id} onClick={(e) => { if (onOpen && !(e.target as HTMLElement).closest('button, a, textarea, input, .sp-post__foot, .sp-claimrow, .sp-tip, .sp-menu')) onOpen(post); }}>
       {post.official ? (
         <button type="button" className="sp-who" aria-label="Open the Snacktic profile" onClick={onOpenSnacktic}><SnackticAvatar /></button>
       ) : (
